@@ -193,7 +193,7 @@ This is a log of significant technical decisions, kept as lightweight ADRs.
   - GloFAS (modelled discharge in m³/s), IMERG (catchment rainfall in mm) and Sentinel-1 (water extent per image) have different variables, units and provenance (product version, run, scene).
   - Fitting them into the WAPDA-shaped `daily_observations` would mean many mostly empty columns.
 - Decision:
-  - Each new source gets its own table, shaped for that source: `glofas_discharge`, `imerg_rainfall`, `sentinel1_scenes` and `sentinel1_reach_water`.
+  - Each new source gets its own table, shaped for that source: `glofas_discharge`, `imerg_rainfall`, `sentinel1_scenes` and `sentinel1_reach_water` (per reach and pass, ADR-027).
   - All tables still key on `node_id` (or reach) and `observed_on`, keep native units in column names, and carry `flags`, `source_file` and `ingested_at`.
   - `daily_observations` stays as the WAPDA table.
   - All 21 prototype nodes are seeded in `nodes`, so gridded sources can cover the whole network.
@@ -289,17 +289,60 @@ This is a log of significant technical decisions, kept as lightweight ADRs.
   - `extreme_rainfall` rows need a short manual check before training.
   - If PMD confirms the trace codes (`-1`, `0.01`) or the shifted months, the rules change here and the data is reloaded.
 
+## ADR-025: A reach is a strip along the river between two nodes
+- Date: 2026-12-05
+- Status: Accepted
+- Context: Sentinel-1 measures water over an area, but the network so far is only points (nodes). The twin's basic unit is the reach (`docs/ARCHITECTURE.md`), so each reach needs a shape.
+- Decision:
+  - A reach runs between two consecutive nodes on the river graph (upstream → downstream).
+  - Its shape is the river line between the two nodes, taken from HydroRIVERS, widened by **10 km on each side** (wide enough for the Indus floodplain in Sindh).
+  - Where a tributary joins a bigger river before reaching its downstream node (e.g. the Kabul at Attock), its reach stops at the confluence. The shared stretch belongs to the main river's reach, so no stretch is counted twice. Strips are also trimmed where they overlap at junctions.
+  - The node pairs are listed in `app/ingest/hydrorivers/reach_edges.csv`. Reaches get stable slugs, e.g. `chashma_taunsa`.
+- Consequences:
+  - Water and flooded area are measured along the river, which matches how the twin and the map talk about reaches.
+  - It needs HydroRIVERS once, plus a hand check of each reach, because the river line must connect the two nodes.
+  - A box around each node was simpler but measures water near a point, not along a reach.
+
+## ADR-026: PostGIS for geometry
+- Date: 2026-12-05
+- Status: Accepted (resolves P-1)
+- Context: Reach shapes (ADR-025) and Sentinel-1 scene footprints are geometry. They could live in files and text columns, or in the database as real geometry.
+- Decision:
+  - Turn on the PostGIS extension through an Alembic migration (Supabase supports it).
+  - Store reach shapes and scene footprints as PostGIS `geometry` columns in WGS84 (EPSG:4326).
+  - Use GeoAlchemy2 for the SQLAlchemy column types.
+- Consequences:
+  - The database can answer spatial questions directly (which reaches a scene covers, map tiles later with `ST_AsMVT`).
+  - It adds GeoAlchemy2 as a dependency, and every database the project runs on needs the PostGIS extension.
+
+## ADR-027: Google Earth Engine for Sentinel-1 water per reach
+- Date: 2026-12-05
+- Status: Accepted (resolves P-8)
+- Context:
+  - Planetary Computer's terrain-corrected `sentinel-1-rtc` needs an approved account, and has had no new images since 2026-11-25 (GitHub issue microsoft/PlanetaryComputer#521).
+  - Copernicus Data Space (openEO) is current but has a monthly processing quota, queued jobs and the most complex code.
+- Decision:
+  - Use Earth Engine's `COPERNICUS/S1_GRD` (IW mode, VV, dB), with a Google Cloud project registered for noncommercial use (Community tier, 150 EECU-hours a month). The project id is `GEE_PROJECT` in `.env`; the login is stored by `earthengine authenticate`, outside the repo.
+  - All images from one satellite on the same UTC day and relative orbit form one **pass**, mosaicked into one picture.
+  - For each reach and pass, Earth Engine returns a histogram of VV inside the reach strip, at 40 m pixels after a 3×3 median filter. The water threshold is found with Otsu's method in our code; it falls back to −18 dB when the result is implausible.
+  - Permanent water is JRC Global Surface Water `seasonality` ≥ 10 months (GEE copy). Flood area = water outside permanent water.
+  - We store numbers per reach and pass (areas in km², threshold in dB), not water-mask images. Masks can be exported later when the map needs them.
+- Consequences:
+  - Current images and no large downloads. The image processing runs on Google's servers, so only our part (threshold, flags, loading) is unit-tested.
+  - The images are not corrected for brightness on slopes, which matters in the mountains but hardly on the flood plains.
+  - We depend on Google's terms and quota, which changed in 2026.
+
 ---
 
 ## Proposed (not yet decided)
 | # | Proposal | Notes |
 |---|---|---|
-| P-1 | **PostGIS** extension | Spatial queries per reach and vector tiles via `ST_AsMVT`. Probably needed once water extents arrive |
+| P-1 | ~~**PostGIS** extension~~ | Accepted as ADR-026 |
 | P-2 | **PyTorch + PyTorch Geometric** | For the LSTM and GNN. Check Python version compatibility before adding |
 | P-3 | ~~**Rasterio / GDAL / GeoPandas**~~ | Accepted as ADR-020 |
 | P-4 | ~~**MapLibre GL via react-map-gl**, OpenFreeMap basemap~~ | Accepted as ADR-010 |
 | P-5 | **Scheduler** | APScheduler in its own worker container, or cron calling CLI scripts. Avoid Celery unless needed |
 | P-6 | **Docker Compose** (db, backend, frontend) | Gives one-command start and a repeatable demo |
 | P-7 | ~~**GloFAS reanalysis** as the historical fallback~~ | Accepted as ADR-021 |
-| P-8 | **Sentinel-1 access platform** | CDSE vs Planetary Computer RTC vs GEE (see `docs/DATA.md`) |
+| P-8 | ~~**Sentinel-1 access platform**~~ | Accepted as ADR-027 (Google Earth Engine) |
 | P-9 | ~~**Frontend tooling**~~ | Accepted as ADR-011 (styling) and ADR-012 (data fetching) |
