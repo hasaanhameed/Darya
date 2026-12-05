@@ -12,6 +12,7 @@ pydantic-settings==2.16.0
 sqlalchemy[asyncio]==2.1.4
 alembic==1.20.0
 asyncpg==0.32.0         # async PostgreSQL driver
+GeoAlchemy2==0.20.0     # PostGIS geometry columns (ADR-026)
 
 # --- Data ingestion ---
 httpx==0.28.1
@@ -33,6 +34,7 @@ harmony-py==1.8.0        # NASA Harmony subsetter (IMERG, our bbox only)
 pystac-client==0.9.1     # STAC search (Sentinel-1)
 planetary-computer==1.0.0  # signs Planetary Computer asset URLs
 odc-stac==0.5.3          # loads STAC items into xarray
+earthengine-api==1.7.55  # Google Earth Engine (Sentinel-1, ADR-027)
 
 # --- Dev ---
 pytest==9.1.1

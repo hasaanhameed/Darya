@@ -15,6 +15,7 @@ class Settings(BaseSettings):
     ewds_api_key: str | None = None  # Copernicus EWDS (GloFAS)
     earthdata_username: str | None = None  # NASA Earthdata (IMERG)
     earthdata_password: str | None = None
+    gee_project: str | None = None  # Google Earth Engine (Sentinel-1); login via `earthengine authenticate`
 
 
 settings = Settings()
