@@ -5,5 +5,10 @@ from app.models.node import Node
 from app.models.pmd_rainfall import PmdRainfall
 from app.models.rain_station import RainStation
 from app.models.reach import Reach
+from app.models.sentinel1_reach_water import Sentinel1ReachWater
+from app.models.sentinel1_scene import Sentinel1Scene
 
-__all__ = ["DailyObservation", "GlofasDischarge", "ImergRainfall", "Node", "PmdRainfall", "RainStation", "Reach"]
+__all__ = [
+    "DailyObservation", "GlofasDischarge", "ImergRainfall", "Node", "PmdRainfall", "RainStation", "Reach",
+    "Sentinel1ReachWater", "Sentinel1Scene",
+]
