@@ -39,14 +39,16 @@ sequenceDiagram
 | A5 | Normalize | Map each record to a node id and a standard field name with its unit. Re-running must be safe: a source's loader replaces only its own rows (ADR-018). WAPDA: `ingest/wapda/load_to_db.py`. GloFAS: `ingest/glofas/load_to_db.py` replaces only the loaded days of its version; `ingest/imerg/load_to_db.py` does the same per run. PMD: `ingest/pmd/load_to_db.py` replaces both PMD tables in one transaction. |
 | A6 | Output | One table per source (ADR-019), each row with `observed_on`, `ingested_at`, `flags` (meanings in `docs/DATA.md`) and its file. WAPDA: `daily_observations`. GloFAS: `glofas_discharge`. IMERG: `imerg_rainfall`. PMD: `pmd_rainfall`, keyed on `station_id` from `rain_stations` (weather stations, not river nodes; ADR-023). |
 
-## B. Satellite water detection (when a new Sentinel-1 scene covers the study area)
+## B. Satellite water detection (when a new Sentinel-1 pass covers a reach)
+Runs by hand until the scheduler exists: `python -m scripts.ingest_sentinel1 --start YYYY-MM-DD --end YYYY-MM-DD [--dry-run]` (ADR-027). The reach strips come first, once: `python -m scripts.build_reaches` (ADR-025).
+
 | # | Step | Detail |
 |---|---|---|
-| B1 | Discover | Search the catalog (CDSE, Planetary Computer, …) for new scenes over the study area. |
-| B2 | Preprocess | Calibrate, filter speckle and terrain-correct the scene, or use ready-made RTC data. Then clip to a buffer around each reach. |
-| B3 | Detect water | Use Otsu thresholding first. Add a U-Net trained on Sen1Floods11 later. |
-| B4 | Separate floodwater | Subtract the normal channel taken from JRC Global Surface Water. |
-| B5 | Output | One `WaterExtent` per reach per scene: water area, flooded area and change since the last scene. |
+| B1 | Discover | List the Sentinel-1 images over the study area for each month in Earth Engine, and group them into passes (`ingest/sentinel1/earth_engine_reader.py`, `pass_grouper.py`). |
+| B2 | Preprocess | Earth Engine's images are already calibrated and in dB. Each pass is mosaicked, median-filtered against speckle and read at 40 m, only inside each reach strip. |
+| B3 | Detect water | Otsu's method on pixels near the normal river's edge, with a −16 dB fallback (`water_threshold.py`). Add a U-Net trained on Sen1Floods11 later. |
+| B4 | Separate floodwater | Subtract the normal river from JRC Global Surface Water (`seasonality` ≥ 10 months). |
+| B5 | Output | One row per reach and pass in `sentinel1_reach_water` (water, normal water and flood area in km², coverage, threshold, flags), plus the images in `sentinel1_scenes` (`cleaning.py`, `load_to_db.py`). The change since the last pass is left to the twin (C). |
 
 ## C. Twin update (after A or B writes new data)
 | # | Step | Detail |

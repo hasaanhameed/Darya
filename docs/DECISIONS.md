@@ -324,7 +324,8 @@ This is a log of significant technical decisions, kept as lightweight ADRs.
 - Decision:
   - Use Earth Engine's `COPERNICUS/S1_GRD` (IW mode, VV, dB), with a Google Cloud project registered for noncommercial use (Community tier, 150 EECU-hours a month). The project id is `GEE_PROJECT` in `.env`; the login is stored by `earthengine authenticate`, outside the repo.
   - All images from one satellite on the same UTC day and relative orbit form one **pass**, mosaicked into one picture.
-  - For each reach and pass, Earth Engine returns a histogram of VV inside the reach strip, at 40 m pixels after a 3×3 median filter. The water threshold is found with Otsu's method in our code; it falls back to −18 dB when the result is implausible.
+  - For each reach and pass, Earth Engine returns a histogram of VV at 40 m pixels after a 3×3 median filter, counting only pixels **within 300 m of the normal river's edge** (JRC), where water and land are balanced ("edge Otsu"). The water threshold is found with Otsu's method in our code.
+  - It falls back to **−16 dB** when Otsu lands outside −24…−13 dB or there are too few edge pixels. In Aug 2022 monsoon images, water peaks near −20 dB and land near −9 dB with the dip at −16 to −15 dB; a fixed −18 dB missed about a fifth of the normal river, and Otsu over the whole strip often split wet from dry land instead (the developer chose edge Otsu on 2026-12-05).
   - Permanent water is JRC Global Surface Water `seasonality` ≥ 10 months (GEE copy). Flood area = water outside permanent water.
   - We store numbers per reach and pass (areas in km², threshold in dB), not water-mask images. Masks can be exported later when the map needs them.
 - Consequences:

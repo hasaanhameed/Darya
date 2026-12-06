@@ -29,7 +29,7 @@ The first priority is a thin end-to-end slice: one river, one data source of eac
 ## Next up
 - [ ] Send the historical gauge data request (2015 onward) to FFD/WAPDA through our advisor
 - [ ] Confirm the data sources and access accounts: Copernicus EWDS, CDSE or Planetary Computer, NASA Earthdata
-- [ ] Decide on the proposed ADRs that block M2 (PostGIS, scheduler, Sentinel-1 platform)
+- [ ] Decide on the scheduler ADR that blocks M2 (PostGIS and the Sentinel-1 platform are decided: ADR-026, ADR-027)
 - [ ] Scaffold the backend (FastAPI app, settings, DB connection, Alembic)
 - [ ] Frontend: time slider, `/alerts` page, then the node, reach, sources, about, evaluation, terms and privacy pages
 - [x] Write the WAPDA parser and load Jul 2022 – Oct 2026 into PostgreSQL
@@ -37,7 +37,7 @@ The first priority is a thin end-to-end slice: one river, one data source of eac
 - [x] Satellite and model ingestion phase 0: all nodes seeded, geo libraries, ADR-019/020
 - [x] Phase 1: GloFAS v4.0 reanalysis (2015 onward) into `glofas_discharge`
 - [x] Phase 2: IMERG Late catchment rainfall into `imerg_rainfall`
-- [ ] Phase 3: Sentinel-1 water extent per reach (needs reach and PostGIS decisions first)
+- [x] Phase 3: Sentinel-1 water extent per reach into `sentinel1_reach_water`
 - [x] PMD rainfall: load 1981–2015 into `rain_stations` and `pmd_rainfall` (branch `feat/pmd-rainfall-ingestion`)
 - [ ] PMD rainfall: manual check of the 5 `extreme_rainfall` values and the review files in `data/pmd/processed/`
 - [ ] PMD rainfall: link each station to the node catchments (ADR-022), replacing the hand-made `basin` tag
@@ -56,6 +56,7 @@ An independent review checked the planned sources (table in `docs/DATA.md`). Not
 - **For the later water-detection model,** consider Kuro Siwo, which is much larger than Sen1Floods11.
 
 ## Log
+- **2026-12-06** (Hasaan): Satellite ingestion phase 3, Sentinel-1. 20 river reaches built from HydroRIVERS as 10 km strips in PostGIS (ADR-025, ADR-026). Water and flood area per reach and pass via Google Earth Engine with an edge-Otsu threshold (ADR-027). Loaded Jun–Oct 2022–2026: 4,245 rows in `sentinel1_reach_water`, 3,655 in `sentinel1_scenes`, no duplicates. Flood area rises in Aug–Sep and falls by Oct each year; Punjab values include rice paddies. Details in `docs/DATA.md`.
 - **2026-11-27** (Hasaan): Satellite ingestion phase 1, GloFAS. v4.0 river discharge (ADR-021) at each node's matched grid cell. Loaded 91,182 rows into `glofas_discharge` (21 nodes, 2015-01-01 to 2026-11-21; consolidated to 2026-06-30, intermediate after; no flags, no duplicates). Against WAPDA (Jul–Dec 2022) it tracks Tarbela well (r 0.88) but misses the 2022 flood peaks; details in `docs/DATA.md`.
 - **2026-11-26** (Hasaan): Satellite ingestion phase 2, IMERG. Daily Late V07 rainfall via NASA Harmony, averaged over each node's full catchment and local area (traced on the GloFAS river map, ADR-022). Loaded 91,266 rows into `imerg_rainfall` (21 nodes, 2015-01-01 to 2026-11-24, no flags, no duplicates). Aug 2022 local rain is highest at Sukkur and Kotri (about 10 mm/day). Downloads now retry after network errors.
 - **2026-11-26** (Rohail): Loaded the PMD daily rainfall history (1981–2015) into the dev DB: 120 stations in `rain_stations` and 651,552 rows in `pmd_rainfall` (116 stations with data), with flags. Survey, rules and results in `docs/DATA.md`; ADR-023 (storage) and ADR-024 (cleaning). Command: `python -m scripts.ingest_pmd` from `apps/backend`. Station coordinates are approximate; verify them before modelling. Next steps: `docs/handovers/pmd-rainfall.md`.

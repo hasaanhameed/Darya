@@ -26,6 +26,8 @@ pip install -r requirements.txt
 | GloFAS cells | `python -m scripts.match_glofas_cells` (re-creates `app/ingest/glofas/node_grid_cells.csv`; review it before committing) |
 | Catchments | `python -m scripts.build_node_catchments` (writes `data/imerg/processed/catchment_weights.csv`; run once, before the IMERG load) |
 | IMERG load | `python -m scripts.ingest_imerg --start 2015-01-01 [--end YYYY-MM-DD] [--dry-run]` (needs `EARTHDATA_USERNAME`/`EARTHDATA_PASSWORD`; files are cached in `data/imerg/raw/`) |
+| Reaches | `python -m scripts.build_reaches [--dry-run]` (HydroRIVERS → `reaches`; downloads to `data/hydrorivers/raw/` once; review files in `data/hydrorivers/processed/`) |
+| Sentinel-1 load | `python -m scripts.ingest_sentinel1 --start YYYY-MM-DD --end YYYY-MM-DD [--dry-run]` (needs `GEE_PROJECT` and `earthengine authenticate` once; run `build_reaches` first) |
 
 Configuration lives in `app/core/config.py`, which reads environment variables through `pydantic-settings`.
 - Put local values in `.env`, which is git-ignored. Keep `.env.example` committed and up to date.
@@ -38,7 +40,8 @@ app/
   main.py          FastAPI app factory, router registration (planned)
   core/            settings, async DB engine/session
   models/          SQLAlchemy tables: Node, DailyObservation, GlofasDischarge, ImergRainfall,
-                   RainStation, PmdRainfall (PMD gauges are stations, not nodes; ADR-023)
+                   RainStation, PmdRainfall (PMD gauges are stations, not nodes; ADR-023),
+                   Reach, Sentinel1Scene, Sentinel1ReachWater (PostGIS geometry; ADR-026)
   routes/          API routers + Pydantic request/response schemas (empty)
   ingest/wapda/    station_aliases → sheet_finder → sheet_parser → cleaning → load_to_db
   ingest/glofas/   request_builder → file_downloader → grid_reader → cleaning → load_to_db
@@ -47,7 +50,10 @@ app/
                    (catchment_builder: each node's catchment and local area, as IMERG cell weights)
   ingest/pmd/      station_names (+ rain_stations.csv: station catalog with approx. coordinates and basin)
                    → sheet_parser → cleaning → load_to_db
-  ingest/<source>/ one package per further source (sentinel1, ...) (planned)
+  ingest/hydrorivers/ reach_builder (+ reach_edges.csv: the node pairs) → load_to_db (ADR-025)
+  ingest/sentinel1/ earth_engine_reader (the only Earth Engine caller) → pass_grouper → water_threshold
+                   → cleaning → load_to_db (ADR-027)
+  ingest/<source>/ one package per further source (planned)
   twin/            reach state updates, history (planned)
   forecast/        baselines, LSTM/GNN wrappers, forecast runs (planned)
   risk/            category mapping, reasons, alert rules (planned)
@@ -72,7 +78,8 @@ The API never imports `ingest`. Only scripts (and a scheduler, later) call it.
 - **Data handling uses pandas.** Parsing, cleaning and reshaping work on DataFrames, the same way for every source, so the pipelines look alike. Prefer column operations and boolean masks over loops through rows.
   - Gridded and raster data (NetCDF, GeoTIFF) is read with xarray or rioxarray and turned into a DataFrame at the module boundary, e.g. one row per node per day (ADR-020). Everything after that is pandas.
 - **One table per satellite or model source** (ADR-019), e.g. `glofas_discharge`, `imerg_rainfall`. `daily_observations` is the WAPDA gauge table.
-- **Credentials** for data sources (`EWDS_API_KEY`, `EARTHDATA_USERNAME`, `EARTHDATA_PASSWORD`) are optional settings in `app/core/config.py`. They are read from `.env` and never committed.
+- **Credentials** for data sources (`EWDS_API_KEY`, `EARTHDATA_USERNAME`, `EARTHDATA_PASSWORD`, `GEE_PROJECT`) are optional settings in `app/core/config.py`. They are read from `.env` and never committed. Earth Engine's login itself is stored by `earthengine authenticate` in the user folder.
+- **Geometry (ADR-026):** PostGIS through GeoAlchemy2 (`Geometry(..., srid=4326)`). Write with `geoalchemy2.shape.from_shape`, read with `to_shape`. `alembic/env.py` uses GeoAlchemy2's helpers so autogenerate ignores PostGIS's own tables.
 - **Collectors:**
   - Each collector is idempotent: fetch raw data, store it untouched, parse, validate, then upsert. Re-running it for the same date must not create duplicates.
   - Validation flags bad values and does not silently drop them. Record why a row was rejected.

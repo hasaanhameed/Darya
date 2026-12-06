@@ -14,11 +14,11 @@ Raw data is **not in git**. Get it from the team drive and place it under `data/
 | IRSA daily flows | Rim-station inflows and barrage flows | Tarbela, Mangla, Nowshera, Marala, Indus barrages | Daily | pakirsa.gov.pk (unreachable during research); republished in news | To investigate |
 | Historical gauge records | Long gauge history (2015 onward) | All prototype nodes | Daily | Formal request to FFD/WAPDA through our advisor | To request (first M1 task) |
 | GloFAS reanalysis | Modelled daily river discharge (m³/s) | Global, 0.05° grid | 1979 – near real time | Copernicus **EWDS**, `cdsapi` | **Loaded** (v4.0, 2015-01-01 to 2026-11-21; ADR-021) |
-| Sentinel-1 SAR | Radar backscatter that sees through cloud, for water detection | Global, 10 m | 6-day repeat (S1C+S1D); 12-day during 2022–25 | CDSE / Planetary Computer / GEE / ASF | Planned |
+| Sentinel-1 SAR | Radar backscatter that sees through cloud, for water detection | Global, 10 m | 6-day repeat (S1C+S1D); 12-day during 2022–25 | Google **Earth Engine** (`earthengine-api`) | **Loaded** (water per reach and pass, monsoons 2022–2026; ADR-027) |
 | Sentinel-2 | Optical imagery for checking water maps on clear days | Global, 10–20 m | ~5 days | CDSE / Planetary Computer / GEE | Planned |
 | GPM IMERG | Satellite rainfall | Global, 0.1°, half-hourly / daily | 2000 onward | NASA GES DISC via Harmony (`harmony-py`) | **Loaded** (daily Late V07, 2015-01-01 to 2026-11-24; ADR-022) |
-| HydroRIVERS | River network with flow direction | Global vector | Static | hydrosheds.org | Planned (river graph) |
-| JRC Global Surface Water | Where water is normally present | Global, 30 m | 1984–2021 (v1.4) + 2022–24 | JRC download / GEE | Planned (channel mask) |
+| HydroRIVERS | River network with flow direction | Global vector | Static | hydrosheds.org | **Used** (20 reach strips in `reaches`; ADR-025) |
+| JRC Global Surface Water | Where water is normally present | Global, 30 m | 1984–2021 (v1.4) + 2022–24 | GEE `JRC/GSW1_4/GlobalSurfaceWater` | **Used** (normal-water mask for Sentinel-1; ADR-027) |
 | Sen1Floods11 | Labelled Sentinel-1 flood chips for training U-Net | 11 global events | Static, ~14 GB | `gs://sen1floods11` | Planned |
 
 ### What each planned source is for
@@ -29,7 +29,7 @@ Raw data is **not in git**. Get it from the team drive and place it under `data/
 | **GloFAS** | Computer-modelled river flow (not a satellite) | Daily | River flow for model input, and history for training (available from 1979; we need 2015 onward) |
 | **Sentinel-2** | Optical satellite (normal photos) | Every new clear image (about every 5 days), optional | Checking the Sentinel-1 water maps on clear days |
 | **JRC Global Surface Water** | Map of where water normally is | Once | Telling flood water apart from the usual river |
-| **HydroRIVERS** | River network map | Once | Checking our river graph (which point flows into which) |
+| **HydroRIVERS** | River network map | Once | Drawing the reach strips between nodes, and checking our river graph |
 | **Sen1Floods11** | Labelled flood images | Once, when needed | Training the water-detection model (later) |
 
 All of these are free; most need a free account. They feed the forecast, and WAPDA's dam data is what forecasts are checked against. The first version needs only Sentinel-1, IMERG and GloFAS. Open suggestions from the 2026-11-10 review are in `docs/PROGRESS.md`.
@@ -392,15 +392,45 @@ These figures were taken from the FFD page in Oct 2026. Re-check them against th
 
 **Limits:** GloFAS doesn't know dam operations. Expect it to be weak below Tarbela, Mangla and the barrages, and better for the rivers flowing into the dams (see the review findings in `docs/PROGRESS.md`).
 
-### Sentinel-1 / Sentinel-2
-- **Sentinel-1 constellation:**
-  - Sentinel-1A was retired in Jun 2026. 1C and 1D now give a 6-day repeat.
-  - Between Dec 2021 and 2025 only 1A was flying, so the 2022 floods have a **12-day** revisit.
-- **Where to get Sentinel-1 data:**
-  - Copernicus Data Space (CDSE): GRD via STAC or openEO, with terrain correction available on demand.
-  - Planetary Computer `sentinel-1-rtc`: ready terrain-corrected (RTC) data, CC-BY-4.0, account needed. S1D was not listed *(to verify)*.
-  - GEE `COPERNICUS/S1_GRD`: values in dB, orthorectified but **not** terrain-corrected.
-  - ASF HyP3: on-demand RTC.
+### Sentinel-1
+**What it is:** ESA radar satellites. Radar sees through cloud, and calm or muddy water reflects little of it back, so water looks dark.
+- **Constellation:** Sentinel-1A was retired in Jun 2026; 1C and 1D now give a 6-day repeat. Between Dec 2021 and 2025 only 1A was flying, so the 2022 floods have a **12-day** revisit.
+- **Platforms checked (Dec 2026):**
+  - Planetary Computer `sentinel-1-rtc` (terrain-corrected): needs an **approved PC account**, and has had **no new images since 2026-11-25** (GitHub issue microsoft/PlanetaryComputer#521).
+  - Copernicus Data Space (openEO): current, terrain-corrected on request, but a monthly processing quota and queued jobs.
+  - Google Earth Engine `COPERNICUS/S1_GRD`: current (newest image 2026-12-02 when checked), values already in dB. **Chosen** (ADR-027).
+  - ASF HyP3: on-demand RTC, one job per image.
+
+**What we ingest (ADR-027)**
+- **Access:** a Google Cloud project registered for noncommercial Earth Engine use (Community tier, 150 EECU-hours a month). `GEE_PROJECT` goes in `apps/backend/.env`; run `earthengine authenticate` once (the login is stored in your user folder, not the repo).
+- **Images:** IW mode, VV band, in dB. Positioned on the map, but brightness on slopes is not corrected, which matters only in the mountains.
+- **Pass:** all images from one satellite on the same UTC day and relative orbit (consecutive slices along one track), mosaicked into one picture. `pass_id` looks like `S1A_20220825_005`.
+- **Per reach and pass** (one Earth Engine request per pass, 4 in flight; the free tier refuses requests that bundle many passes):
+  1. A histogram of VV (3×3 median filter, 40 m pixels) **within 300 m of the normal river's edge**, where water and land are balanced.
+  2. Otsu's method on that histogram gives the water threshold; outside −24…−13 dB, or with too few edge pixels, it falls back to **−16 dB**.
+  3. Areas from Earth Engine's true pixel area (not pixel counts, which overstate area by ~15% at our latitude): valid, water, normal water and flood water.
+- **Normal water:** JRC Global Surface Water `seasonality` ≥ 10 months. Flood area = water outside it.
+- **Aug 2022 check (Taunsa → Guddu):** water peaks near −20 dB and land near −9 dB, with the dip at −16 to −15 dB. Monsoon water is wind-roughened and muddy, so it is brighter than the textbook −18 to −20 dB; a fixed −18 dB missed about a fifth of the normal river. Otsu over the whole strip often split wet from dry land (59% of passes fell back); edge Otsu fell back on 9%.
+
+**Tables:**
+- `sentinel1_scenes`: one row per image used (scene_id, platform, acquired_at, orbit_direction, relative_orbit, footprint geometry).
+- `sentinel1_reach_water`: one row per reach and pass: `covered_fraction`, `valid_area_km2`, `water_area_km2`, `permanent_water_km2`, `flood_area_km2`, `threshold_db`, `method_version` (`edge_otsu_v1`), `scene_ids`, `flags`.
+
+| Flag | Meaning | Exclude? |
+|---|---|---|
+| `partial_coverage` | The pass saw under 90% of the strip; areas are for the seen part only | compare with care |
+| `threshold_fallback` | Otsu was implausible, so −16 dB was used | keep |
+| `no_valid_pixels` | The pass touches the strip but has no data over it | **exclude** |
+
+**Loaded (2026-12-06):** Jun–Oct of 2022–2026. 4,245 rows in `sentinel1_reach_water` (20 reaches, 567 passes) and 3,655 scenes; no duplicates. About 40% of rows are `partial_coverage`, 4–9% `threshold_fallback` a year, none `no_valid_pixels`. Normal-water area stays constant from pass to pass. Median flood area on Sukkur → Kotri (full-coverage passes) peaks at 1,905 km² in Sep 2022 and 2,325 km² in Sep 2025, against 330–700 km² in October. The load took about 8 hours; Earth Engine refused 39 requests, all of which succeeded on retry.
+
+**Limits:**
+- **Rice paddies:** flooded rice fields in Punjab (Jul–Sep) look like water, so `flood_area_km2` there includes paddies. Compare a season with the same months in other years, not with zero.
+- **Mountains:** radar shadow on steep slopes can look dark like water (Tarbela, Warsak, Mangla reaches).
+- **Wind and heavy rain** roughen water and make it brighter; the edge threshold adapts, but some passes will undercount.
+
+### Sentinel-2
+Optical images for checking the Sentinel-1 water maps on clear days (CDSE / Planetary Computer / GEE). Not ingested.
 
 ### GPM IMERG
 **What it is:** NASA satellite rainfall estimates, merged from many satellites.
@@ -470,8 +500,14 @@ These figures were taken from the FFD page in Oct 2026. Re-check them against th
 - **Plains:** rain over the flat irrigated plains adds little to river flow.
 
 ### HydroRIVERS, Global Surface Water, Sen1Floods11
-- **HydroRIVERS v1.0:** Asia shapefile (~91 MB). Free with attribution. Used to build the river graph and draw reach geometry.
-- **JRC Global Surface Water:** 30 m tiles or GEE `JRC/GSW1_4/*`. Used as the normal-water mask so permanent water isn't counted as floodwater. Cite Pekel et al. (2016).
+- **HydroRIVERS v1.0:** Asia shapefile (zip ~380 MB, in `data/hydrorivers/raw/`). Free with attribution (Lehner & Grill 2013). Each segment has `HYRIV_ID`, `NEXT_DOWN` (the segment it flows into; 0 = sea) and `UPLAND_SKM` (upstream area, km²).
+- **Reaches (ADR-025):** `python -m scripts.build_reaches` turns the 20 node pairs in `app/ingest/hydrorivers/reach_edges.csv` into strips in the `reaches` table:
+  - each node snaps to its segment with the same rule as the GloFAS cells (within 5 km, on the main river, closest); Panjnad is set by hand to the segment just below the Chenab–Sutlej junction;
+  - the river is followed downstream to the next node, or stops at a confluence where it joins a bigger river (Nowshera → Jinnah, Qadirabad → Trimmu, Sidhnai, Islam and Panjnad → their junctions);
+  - the line is widened by 10 km on each side (flat ends), and strips are trimmed so they never overlap. Total: 58,500 km².
+  - **Check:** 19 of 21 nodes match GloFAS's upstream area within 3%. Balloki and Sidhnai (Ravi) are about 23% smaller in HydroRIVERS: both sit on the Ravi, but the two maps draw its flat-plain catchment differently.
+  - Review files: `data/hydrorivers/processed/node_segments.csv`, `reaches.csv` and `reaches.geojson` (view on geojson.io or QGIS).
+- **JRC Global Surface Water:** read in Earth Engine (`JRC/GSW1_4/GlobalSurfaceWater`, `seasonality` band). Used as the normal-water mask so the usual river isn't counted as floodwater. Cite Pekel et al. (2016).
 - **Sen1Floods11:** `gsutil -m rsync -r gs://sen1floods11 <dir>`. 512×512 chips of S1 VV/VH, 446 hand-labelled. Cite Bonafilia et al. (2020).
 
 ## Prototype nodes (approximate)
