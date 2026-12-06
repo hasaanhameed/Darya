@@ -211,7 +211,7 @@ This is a log of significant technical decisions, kept as lightweight ADRs.
     - rasterio and rioxarray read rasters;
     - geopandas reads polygons;
     - pyflwdir traces catchments on flow-direction grids (ADR-022).
-  - **Clients:** `cdsapi` (GloFAS), `harmony-py` (IMERG), and `pystac-client`, `planetary-computer` and `odc-stac` (Sentinel-1).
+  - **Clients:** `cdsapi` (GloFAS), `harmony-py` (IMERG), and `earthengine-api` (Sentinel-1, ADR-027).
   - **Gridded data becomes a pandas DataFrame at the module boundary** (e.g. one row per node per day). Cleaning and loading stay in pandas, as for WAPDA.
   - All of these install from wheels on the dev venv (Python 3.14, GDAL 3.12 bundled with rasterio), so no system GDAL is needed.
 - Consequences:
