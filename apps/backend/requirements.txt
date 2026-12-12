@@ -33,5 +33,12 @@ cdsapi==0.7.7            # GloFAS via Copernicus EWDS
 harmony-py==1.8.0        # NASA Harmony subsetter (IMERG, our bbox only)
 earthengine-api==1.7.55  # Google Earth Engine (Sentinel-1, ADR-027)
 
+# --- Forecasting experiments (ADR-028, ADR-029, ADR-036, ADR-037) ---
+torch==2.15.0
+mlflow-skinny==3.18.0
+
+# --- Experiment reports (ADR-035; scripts only, never imported by the API) ---
+matplotlib==3.11.2
+
 # --- Dev ---
 pytest==9.1.1
