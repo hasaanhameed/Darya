@@ -3,7 +3,7 @@
 import numpy as np
 import pandas as pd
 
-WINDOWS = {"may_sep": ((5, 1), (9, 30)), "early_melt": ((4, 15), (6, 30)), "jul_sep": ((7, 1), (9, 30))}
+WINDOWS = {"may_sep": ((5, 1), (9, 30)), "early_melt": ((4, 15), (6, 30)), "jul_sep": ((7, 1), (9, 30)), "all_year": ((1, 1), (12, 31))}
 
 
 def in_window(dates: pd.Series, window: str) -> np.ndarray:
