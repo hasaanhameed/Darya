@@ -1,0 +1,10 @@
+reach_id,date,flood_area_km2,water_area_km2,covered_fraction,problem
+balloki_sidhnai,2025-06-09,235.7,236,0.9249,lone_spike
+islam_panjnad,2025-09-09,587.1,589.5,0.9007,lone_spike
+mangla_rasul,2024-07-03,76.94,121.7,0.9992,lone_spike
+marala_khanki,2024-06-09,121.7,134,0.9993,lone_spike
+nowshera_jinnah,2026-06-16,54.12,56.4,0.9978,lone_spike
+nowshera_jinnah,2026-08-22,51.07,53.42,0.9978,lone_spike
+sulemanki_islam,2022-06-25,409.4,415,0.9922,lone_spike
+sulemanki_islam,2022-08-24,195.3,201.2,0.9925,lone_spike
+sulemanki_islam,2022-10-11,253,258.5,0.9926,lone_spike
