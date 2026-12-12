@@ -84,3 +84,14 @@ R5 missed its bar (1 cell), but kernel ridge was positive at every Jinnah and Ch
 **Cells (6), named now:** Chashma lead 1, Jinnah leads 1 and 14, Tarbela outflow leads 3, 7, 14; target days 1 May to 30 September (2022: from 1 July, when the record starts).
 
 **Confirmed** if at least **3 of the 6 cells** have a difference of at least +0.03 (lead 1, 3) or +0.05 (leads 7, 14) with the 95% interval above 0 in **both** checks, and no cell of the six is clearly worse (interval below 0) in either check. Mangla is excluded from any use of kernel ridge because R5 showed it is unsafe there; this is stated as a limit, not hidden.
+
+## Amendment 2 (12 Dec 2026, after R7, before any R8 model was fitted): R8 becomes transfer from a simulator
+
+**Why the planned R8 cannot run.** GRDC-Caravan (Zenodo 15349031, CC BY 4.0, no account) was inspected: it has **no station in Pakistan or the Indus basin** (no gauge in 24 to 37.5° N, 60 to 80° E). 851 of its basins are snow-fed (snow fraction at least 0.3, area at least 1,000 km²), mostly in Canada, the USA and Scandinavia. Zenodo served this machine at about **5 KB/s** (measured: 0.58 MB in 120 s), so the roughly 300 MB of time series for those basins would take about 17 hours. Cross-basin transfer from Caravan is recorded as **not run, for bandwidth**, not for lack of merit.
+
+**R8 instead: transfer from a simulator to the gauges.** The idea is the same, pretraining where data is plentiful and adapting where it is scarce, but the plentiful data is GloFAS's simulated flow from 2015 (about 10 years per node) instead of other basins.
+
+- **Network.** One small LSTM (hidden size 32, 60-day input window) with three outputs, the log change of flow at leads 3, 7 and 14. Inputs per day: the series' log flow minus its mean on the training data, catchment weather (ERA5 sea-level temperature and precipitation, as in R7) lagged so that only weather up to T-5 is seen, and day of year (sine, cosine).
+- **Pretraining** on GloFAS flow at Tarbela, Mangla, Warsak, Jinnah and Chashma, 2015 to the test year minus a 30-day purge. **Fine-tuning** on the gauge flows of the three Grid H series before the test year (30-day purge), with a lower learning rate. Fixed epochs and rates, set now; mean of 5 seeds.
+- **Variants:** `pretrained_finetuned`; `pretrained_only` (GloFAS-trained network applied to gauge flows, zero-shot). **Control:** `scratch` (the same network and epochs, trained on the gauges only).
+- **Grid H and bars as for R7:** `tarbela_inflow`, `mangla_inflow`, `warsak_outflow` × leads 3, 7, 14, May to September, against the default ridge. Bar U: `pretrained_finetuned` passes 2 cells. Bar N adds: `scratch` does not pass 2 cells (so the gain comes from pretraining).
