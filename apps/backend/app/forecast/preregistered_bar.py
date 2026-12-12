@@ -24,3 +24,15 @@ def passing_cells(differences: pd.DataFrame, min_difference: float, years: tuple
                for year in years):
             passing.append((series, int(lead)))
     return passing
+
+
+def grid_verdict(differences: pd.DataFrame, series: list[str], min_difference_by_lead: dict[int, float], window: str,
+                 years: tuple[int, ...] = (2025, 2026)) -> dict:
+    """Round 6 grids (docs/PLAN_ROUND6.md): passing cells with a lead-dependent minimum, and cells clearly worse in every year."""
+    cells = differences[(differences["window"] == window) & differences["series"].isin(series)
+                        & differences["lead"].isin(list(min_difference_by_lead))]
+    passing = [cell for lead, minimum in min_difference_by_lead.items()
+               for cell in passing_cells(cells[cells["lead"] == lead], minimum, years)]
+    worse = [(s, int(l)) for (s, l), cell in cells.groupby(["series", "lead"])
+             if set(years) <= set(cell["fold_year"]) and (cell[cell["fold_year"].isin(years)]["ci_high"] < 0).all()]
+    return {"passing": passing, "clearly_worse": worse}
