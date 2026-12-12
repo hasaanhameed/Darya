@@ -487,6 +487,12 @@ This is a log of significant technical decisions, kept as lightweight ADRs.
 - Decision: for Jinnah and Chashma, ridge with sample weights that grow with flow rank (1 to 5) is preferred over plain ridge. Scaled-event augmentation is used only for pass-through reaches, never at dams. Tree models are not used for extrapolation.
 - Consequences: gains are consistent in 2022 and 2025 but untested by bootstrap; confirm when more flood years exist.
 
+## ADR-044: Chronos-Bolt zero-shot forecasts, as a benchmark only
+- Date: 2026-12-06
+- Status: Accepted (E10)
+- Decision: add `chronos-forecasting==3.0.0` (with the pinned packages in `requirements.txt`) and use `amazon/chronos-bolt-tiny` and `-small` (Apache-2.0, weights from the Hugging Face Hub, not committed) only to benchmark. They are not part of the forecasting path.
+- Consequences: roughly 220 MB of weights on first run; `from_pretrained` is not yet pinned to a revision (`a0e552de` tiny, `772f3d25` small).
+
 ## Proposed (not yet decided)
 | # | Proposal | Notes |
 |---|---|---|
