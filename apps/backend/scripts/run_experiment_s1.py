@@ -12,12 +12,12 @@ from pathlib import Path
 
 import pandas as pd
 
-from app.forecast import metrics
 from app.forecast.baselines import Ridge
 from app.forecast.evaluation import ModelSpec
 from app.forecast.forward_evaluation import forward_frame
+from app.forecast.paired_scores import paired_differences
 from app.forecast.panel import build_views, load_panel
-from app.forecast.preregistered_bar import WINDOWS, in_window, passing_cells
+from app.forecast.preregistered_bar import WINDOWS, passing_cells
 from app.forecast.snow_features import (DEGREE_DAY_NAMES, FEATURE_NAMES, add_long_leads, calendar_harmonics,
                                         catchment_features, issue_day_features)
 from app.forecast.tabular import DEFAULT_GROUPS, build_table
@@ -63,24 +63,6 @@ def forecasts(name: str, tables) -> pd.DataFrame:
     return frame
 
 
-def paired_differences(frames: dict[str, pd.DataFrame], variant: str) -> pd.DataFrame:
-    """Persistence-NSE of `variant` minus the baseline, per series, lead, year and window, with a 95% block-bootstrap interval."""
-    rows = []
-    for window in WINDOWS:
-        parts = {name: frame[in_window(frame["date"], window)] for name, frame in frames.items() if name in ("baseline", variant)}
-        for (series, lead, year), block in parts[variant].groupby(["series", "lead", "fold_year"]):
-            reference = parts["baseline"][(parts["baseline"]["series"] == series) & (parts["baseline"]["lead"] == lead)
-                                          & (parts["baseline"]["fold_year"] == year)]
-            if len(block) < 20 or len(reference) < 20:
-                continue
-            estimate, low, high = metrics.block_bootstrap_delta(block.set_index("date").sort_index(), reference.set_index("date").sort_index(),
-                                                               metrics.pnse_of_table, block_days=CONFIG["bootstrap"]["block_days"],
-                                                               resamples=CONFIG["bootstrap"]["resamples"])
-            rows.append({"variant": variant, "window": window, "series": series, "lead": lead, "fold_year": year, "n": len(block),
-                         "difference": estimate, "ci_low": low, "ci_high": high})
-    return pd.DataFrame(rows)
-
-
 def headline(differences: pd.DataFrame, variant: str) -> pd.DataFrame:
     cells = differences[(differences["variant"] == variant) & (differences["window"] == BAR["window"])
                         & differences["series"].isin(BAR["headline_series"]) & differences["lead"].isin(BAR["headline_leads"])]
@@ -105,7 +87,7 @@ def main() -> None:
     weather = pd.read_csv(REPO_ROOT / CONFIG["dataset"]["weather"], parse_dates=["date"])
     tables = variant_tables(build_views(load_panel(dataset)), catchment_features(weather))
     frames = {name: forecasts(name, tables[name]) for name in VARIANTS}
-    differences = pd.concat([paired_differences(frames, v) for v in VARIANTS[1:]], ignore_index=True)
+    differences = pd.concat([paired_differences(frames, v, list(WINDOWS), CONFIG["bootstrap"]["block_days"], CONFIG["bootstrap"]["resamples"]) for v in VARIANTS[1:]], ignore_index=True)
     differences.to_csv(REPORT_DIR / "paired_differences.csv", index=False)
 
     verdict = {}
