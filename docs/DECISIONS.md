@@ -508,6 +508,14 @@ This is a log of significant technical decisions, kept as lightweight ADRs.
 
 ---
 
+## ADR-047: Open-Meteo ERA5-Land and ECMWF archive as experiment inputs (files, not the database)
+- Date: 2026-12-12
+- Status: Accepted for Round 3 experiments only (S1, S2); the developer asked for it
+- Decision: temperature, snow and rain at 16 fixed points are read from Open-Meteo's archive API (ERA5-Land) and previous-runs API (ECMWF IFS forecasts, from Jan 2024). No key or account is used. Raw responses are cached in `data/openmeteo/raw/` and daily tables written to `data/derived/openmeteo/`; nothing is loaded into PostgreSQL. ERA5-Land values are treated as known 5 days late. Data are CC BY 4.0 and non-commercial use only, so attribution is required and a commercial product would need a licence check.
+- Consequences: a product version needs a decision on a supported source and a real-time feed (the archive is not the live feed).
+
+---
+
 ## Proposed (not yet decided)
 | # | Proposal | Notes |
 |---|---|---|
