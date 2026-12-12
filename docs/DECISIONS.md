@@ -462,6 +462,13 @@ This is a log of significant technical decisions, kept as lightweight ADRs.
   - Settings are chosen inside each fold on the supplementary years only, with fits that also leave the fold's test year out and a 30-day purge. Architecture choices (hidden size, learning rate) were made on the supplementary folds only.
 - Consequences: log-space training emphasises relative errors; scores are still in cfs.
 
+## ADR-040: Sentinel-1 analyses use full-coverage passes only
+- Date: 2026-12-06
+- Status: Accepted (suggested by the EO-1 run)
+- Decision: passes with `covered_fraction` below 0.9 are left out of peaks and models, and flood area is reported as "at least X km2 on date D", never as the true peak.
+
+---
+
 ## Proposed (not yet decided)
 | # | Proposal | Notes |
 |---|---|---|
