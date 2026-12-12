@@ -59,6 +59,7 @@ An independent review checked the planned sources (table in `docs/DATA.md`). Not
 - **For the later water-detection model,** consider Kuro Siwo, which is much larger than Sen1Floods11.
 
 ## Log
+- **2026-12-12** (Claude Code): Wrote the paper draft `docs/PAPER_DRAFT.md` covering every round, its bars and the confirmed kernel ridge result.
 - **2026-12-12** (Claude Code): Ran Round 6 (`docs/PLAN_ROUND6.md`): online learning, combination, error correction, pooling, kernel ridge and analogues, a full-pool switch, an HBV snow and glacier model with ESP, and transfer from GloFAS (reports `R1` to `R8`). Only kernel ridge passed, confirmed on 2022, 2024, 2025 and 2026 at Chashma lead 1 and Tarbela outflow leads 3 and 7 (`R5C`). GRDC-Caravan has no Indus stations.
 - **2026-12-12** (Claude Code): Ran Round 3 to 5 experiments S1 (snow and degree-day features), S2 (archived ECMWF rain forecasts), S3 (GloFAS-prior ridge) and S4 (GloFAS seasonal-change column) (`docs/PLAN_ROUND3.md` to `PLAN_ROUND5.md`). All missed their pre-registered bars. Added Open-Meteo as an experiment input (ADR-047). MODIS snow cover not used (needs an Earthdata login).
 - **2026-12-12** (Claude Code): Ran Round 2 experiments N2, N4, N5, N10 and N6 (`docs/PLAN_ROUND2.md`), reports in `apps/backend/experiments/reports/N*/`, results in `SUMMARY.md`. N6 replays the candidate system on 2025 and 2026: about 10% better than calibrated persistence on CRPS and flood-category probabilities; intervals under-cover on flood-level days; fill-first rescues Chashma when Tarbela is dark.
