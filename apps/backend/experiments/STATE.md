@@ -1,7 +1,7 @@
-# Experiments state (round 2)
+# Experiments state (rounds 2 to 5)
 
-Handover note for whoever continues the experiments, for example a cloud session. Plan: `docs/PLAN_ROUND2.md`.
-Updated 12 Dec 2026 (after N10). Branch: `experiments`.
+Handover note for whoever continues the experiments, for example a cloud session. Plans: `docs/PLAN_ROUND2.md` to `docs/PLAN_ROUND5.md`.
+Updated 12 Dec 2026 (after S4). Branch: `experiments`.
 
 ## Done
 - Round 1: E0 to E11 and EO-1. Reports in `experiments/reports/`, overall results in `SUMMARY.md`.
@@ -17,8 +17,10 @@ Updated 12 Dec 2026 (after N10). Branch: `experiments`.
 
 - **N6** end-to-end backtest: run and reported (`reports/N6/REPORT.md`). Candidate system is about 10% better than calibrated persistence on CRPS and category probabilities in both years; 80% intervals under-cover on flood-level days; fill-first rescues Chashma when Tarbela is dark. Round 2 is complete.
 
+- **Rounds 3 to 5** (S1 snow and degree-day features, S2 archived ECMWF rain forecasts, S3 GloFAS-prior ridge, S4 GloFAS seasonal-change column): all run and reported (`reports/S1` to `S4`). None met its pre-registered bar. Weather inputs come from Open-Meteo files in `data/derived/openmeteo/` (`python -m scripts.ingest_openmeteo`, ADR-047).
+
 ## Next, in order
-Nothing is queued. Open questions are in `docs/PLAN_ROUND2.md` (decisions that belong to the developer).
+Nothing is queued. The developer chooses the next direction. Open questions are in `docs/PLAN_ROUND2.md`.
 
 N1, N7, N8, N9 and N11 need new data and are not part of this round.
 
