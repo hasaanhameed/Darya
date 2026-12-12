@@ -333,6 +333,8 @@ Claims marked *(to verify)* came from desk research and have not been confirmed 
 
 These figures were taken from the FFD page in Oct 2026. Re-check them against the live page before relying on them.
 
+**Forecasting uses the FFC table instead.** That table is the FFC "Flood classification of major rivers" page, read on 2026-12-06. It is committed with design capacities and historic peaks as `apps/backend/app/forecast/reference/ffc_flood_thresholds.csv`. It differs from the FFD figures above at Panjnad (150 / 200 / 300 / 450 / 600) and gives Warsak and Nowshera an Exceptional level of 400 (see `apps/backend/experiments/reports/E0/REPORT.md`).
+
 ### FFC / IRSA / provincial irrigation
 - **FFC daily flood situation reports:** PDFs with a table per structure listing inflow, outflow and flood class. Best structured source found so far for the barrages that WAPDA doesn't cover. Whether they are issued year-round, and how far back they go, is *(to verify)*.
 - **IRSA:** publishes daily rim-station and barrage flows. Its site was unreachable during research; the same figures are republished in news articles.

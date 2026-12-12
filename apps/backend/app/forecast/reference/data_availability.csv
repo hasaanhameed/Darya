@@ -1,0 +1,10 @@
+source,variable,day_covered,available_after_hours,basis
+wapda_hydel_synopsis,level_ft,WAPDA reporting day,27,Sheet issued the next day (DATA.md cell B46); assumed out by 08:00 PKT (03:00 UTC). To verify with WAPDA
+wapda_hydel_synopsis,inflow_cfs,WAPDA reporting day,27,Sheet issued the next day (DATA.md cell B46); assumed out by 08:00 PKT (03:00 UTC). To verify with WAPDA
+wapda_hydel_synopsis,outflow_cfs,WAPDA reporting day,27,Sheet issued the next day (DATA.md cell B46); assumed out by 08:00 PKT (03:00 UTC). To verify with WAPDA
+glofas_v4_0,discharge_m3s,UTC day,120,Intermediate product is about 4 days behind real time (ADR-021); consolidated values are given the same delay
+imerg_late,catchment_rainfall_mm,UTC day,38,Day ends 00 UTC; the Late run arrives about 14 h later (ADR-022)
+imerg_late,local_rainfall_mm,UTC day,38,Day ends 00 UTC; the Late run arrives about 14 h later (ADR-022)
+sentinel1_edge_otsu_v1,flood_area_km2,UTC day of the pass,72,Earth Engine GRD images appear within about 1-2 days of the pass; 72 h from 00:00 UTC of the pass day is a conservative assumption. To verify
+sentinel1_edge_otsu_v1,water_area_km2,UTC day of the pass,72,Earth Engine GRD images appear within about 1-2 days of the pass; 72 h from 00:00 UTC of the pass day is a conservative assumption. To verify
+sentinel1_edge_otsu_v1,covered_fraction,UTC day of the pass,72,Earth Engine GRD images appear within about 1-2 days of the pass; 72 h from 00:00 UTC of the pass day is a conservative assumption. To verify
