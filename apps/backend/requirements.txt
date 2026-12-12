@@ -35,6 +35,7 @@ earthengine-api==1.7.55  # Google Earth Engine (Sentinel-1, ADR-027)
 
 # --- Forecasting experiments (ADR-028, ADR-029, ADR-036, ADR-037) ---
 torch==2.15.0
+lightgbm==4.7.0
 mlflow-skinny==3.18.0
 
 # --- Experiment reports (ADR-035; scripts only, never imported by the API) ---
