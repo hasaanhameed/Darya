@@ -512,7 +512,7 @@ This is a log of significant technical decisions, kept as lightweight ADRs.
 | # | Proposal | Notes |
 |---|---|---|
 | P-1 | ~~**PostGIS** extension~~ | Accepted as ADR-026 |
-| P-2 | **PyTorch + PyTorch Geometric** | For the LSTM and GNN. Check Python version compatibility before adding |
+| P-2 | ~~**PyTorch + PyTorch Geometric**~~ | Accepted as ADR-028 |
 | P-3 | ~~**Rasterio / GDAL / GeoPandas**~~ | Accepted as ADR-020 |
 | P-4 | ~~**MapLibre GL via react-map-gl**, OpenFreeMap basemap~~ | Accepted as ADR-010 |
 | P-5 | **Scheduler** | APScheduler in its own worker container, or cron calling CLI scripts. Avoid Celery unless needed |
