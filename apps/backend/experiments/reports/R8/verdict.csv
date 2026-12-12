@@ -1,0 +1,4 @@
+variant,cells_passing,passing,clearly_worse,meets_bar_u
+pretrained_finetuned,0,[],[],False
+pretrained_only,0,[],"[('tarbela_inflow', 3), ('tarbela_inflow', 7)]",False
+scratch,0,[],[],False
