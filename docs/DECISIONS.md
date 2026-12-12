@@ -440,6 +440,28 @@ This is a log of significant technical decisions, kept as lightweight ADRs.
 - Decision: add `lightgbm==4.7.0` for the gradient-boosted baseline in E1.
 - Consequences: E1 showed it is no better than ridge on this small data, so it stays a reference baseline only.
 
+## ADR-037: Message passing written in plain PyTorch; PyTorch Geometric not installed
+- Date: 2026-12-06
+- Status: Accepted (refines ADR-028)
+- Context: the graph has 21 nodes and fits in one small adjacency matrix. `torch==2.15.0` installs from a CPU wheel on Python 3.14.
+- Decision: write the few lines of message passing directly in `app/forecast/neural_models.py`. Do not install PyG.
+- Consequences: one dependency fewer. Revisit if a graph with thousands of nodes (reach level) is needed.
+
+## ADR-038: Sentinel-1 reach water joins the as-of dataset (version 2)
+- Date: 2026-12-06
+- Status: Accepted
+- Decision: `scripts.build_forecast_dataset` now also reads `sentinel1_reach_water`. One value per reach and day (the pass that saw most of the strip); `node_id` holds the reach id. A value is assumed known 72 h after 00:00 UTC of the pass day (minimum lag 3 days). The frozen file is now `observations_4950843294d9.csv`.
+- Consequences: the 72 h delay is an assumption to verify. The E0 file `observations_9b70d2cb1f16.csv` is kept for reproducing E0.
+
+## ADR-039: Models predict the log change from the last known flow; folds and selection rules
+- Date: 2026-12-06
+- Status: Accepted (plan E2 scaling decision, refines ADR-033)
+- Decision:
+  - Targets are `log1p(observed) - log1p(last known)`, so 0 is persistence. Neural targets are divided by the training spread per series and lead.
+  - Five folds, one held-out year each. 2022 and 2025 are primary; 2023, 2024 and 2026 are supplementary.
+  - Settings are chosen inside each fold on the supplementary years only, with fits that also leave the fold's test year out and a 30-day purge. Architecture choices (hidden size, learning rate) were made on the supplementary folds only.
+- Consequences: log-space training emphasises relative errors; scores are still in cfs.
+
 ## Proposed (not yet decided)
 | # | Proposal | Notes |
 |---|---|---|
