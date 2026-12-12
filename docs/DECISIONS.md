@@ -469,6 +469,12 @@ This is a log of significant technical decisions, kept as lightweight ADRs.
 
 ---
 
+## ADR-041: The regulation-aware routing network is a research model, not the main forecaster
+- Date: 2026-12-06
+- Status: Accepted (E8 result)
+- Decision: keep `app/forecast/routing_model.py` as the physically structured research model. It did not beat the ridge baseline (E8), so the ridge-based models stay the reference for the risk layer.
+- Consequences: its value is the diagnosis (release decisions, not routing, limit skill) and plausible response to larger flows. Revisit when barrage outflows and longer records exist.
+
 ## Proposed (not yet decided)
 | # | Proposal | Notes |
 |---|---|---|
