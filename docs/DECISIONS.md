@@ -475,6 +475,12 @@ This is a log of significant technical decisions, kept as lightweight ADRs.
 - Decision: keep `app/forecast/routing_model.py` as the physically structured research model. It did not beat the ridge baseline (E8), so the ridge-based models stay the reference for the risk layer.
 - Consequences: its value is the diagnosis (release decisions, not routing, limit skill) and plausible response to larger flows. Revisit when barrage outflows and longer records exist.
 
+## ADR-042: A dark gauge is never replaced by the average
+- Date: 2026-12-06
+- Status: Accepted (E5 result)
+- Decision: when a gauge is missing, the forecast must either estimate the missing features from the remaining gauges (fill-first) or use a model trained with random gauges hidden (node dropout with a "was missing" flag). Mean-filling is not allowed.
+- Consequences: the plain ridge lost all skill with one gauge missing; both remedies kept most of it (`experiments/reports/E5/`).
+
 ## Proposed (not yet decided)
 | # | Proposal | Notes |
 |---|---|---|
