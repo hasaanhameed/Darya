@@ -1,0 +1,13 @@
+# N6: end-to-end backtest of the candidate system, replayed in real time (docs/PLAN_ROUND2.md)
+[dataset]
+file = "data/derived/forecast_dataset/observations_4950843294d9.csv"
+[folds]
+test_years = [2025, 2026]            # forward in time: each year is forecast from earlier years only
+[ridge]
+alpha_grid = [1.0, 10.0, 100.0, 1000.0, 10000.0, 100000.0]
+[outage]
+upstream = { jinnah_outflow = ["tarbela", "ghazi_barotha", "warsak"], chashma_outflow = ["jinnah", "tarbela", "ghazi_barotha", "warsak"] }
+scenarios = { tarbela_dark = ["tarbela"], all_upstream_dark = ["jinnah", "tarbela", "ghazi_barotha", "warsak"] }
+[bootstrap]
+block_days = 10
+resamples = 1000
