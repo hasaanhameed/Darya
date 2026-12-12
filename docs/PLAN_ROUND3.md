@@ -17,6 +17,12 @@ Open-Meteo (https://open-meteo.com, free for non-commercial use, no key, CC BY 4
 
 **Not used, and what it would need:** MODIS snow cover needs a NASA Earthdata login, or the Google Earth Engine project already in `.env`. Neither is used here. If you want it, say so.
 
+## Amendments made before any Round 3 model was run
+
+Both are about data quality and were found while checking the downloaded files. No forecast, score or bar had been looked at.
+1. Open-Meteo's `era5_land` model has no hourly snowfall or precipitation. The archive product is therefore `era5_seamless` (ERA5-Land temperature and snow depth, ERA5 snowfall and rain). Where the plan says ERA5-Land, read this.
+2. ERA5-Land reports glacier ice as snow depth (33 m on average at the Baltoro point). Each point's snow depth is capped at 3 m before averaging.
+
 ## Rules that apply to every experiment
 
 - Same frozen dataset (`observations_4950843294d9`), 30-day purge, ridge penalty chosen on earlier supplementary years only (`forward_choose_parameter`).

@@ -1,7 +1,8 @@
 """Download hourly weather from Open-Meteo, one file per point, product and year, skipping files we already have.
 
 Two products, both without a key (ADR-047):
-- `era5land`: the archive API, ERA5-Land reanalysis (temperature, snowfall, snow depth, precipitation).
+- `era5seamless`: the archive API; ERA5-Land for temperature and snow depth, ERA5 for snowfall and precipitation
+  (ERA5-Land alone has no hourly snowfall or precipitation in Open-Meteo).
 - `ifs_previous`: the previous-runs API, ECMWF IFS precipitation as forecast 1, 2 and 3 days earlier (from 2024).
 """
 
@@ -14,8 +15,8 @@ import requests
 from app.ingest.openmeteo.catchment_points import WeatherPoint
 
 PRODUCTS = {
-    "era5land": {"url": "https://archive-api.open-meteo.com/v1/archive",
-                 "hourly": "temperature_2m,snowfall,snow_depth,precipitation", "models": "era5_land"},
+    "era5seamless": {"url": "https://archive-api.open-meteo.com/v1/archive",
+                     "hourly": "temperature_2m,snowfall,snow_depth,precipitation", "models": "era5_seamless"},
     "ifs_previous": {"url": "https://previous-runs-api.open-meteo.com/v1/forecast",
                      "hourly": "precipitation_previous_day1,precipitation_previous_day2,precipitation_previous_day3",
                      "models": "ecmwf_ifs025"},

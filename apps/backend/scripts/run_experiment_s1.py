@@ -1,6 +1,6 @@
 """Run S1: temperature, snow and degree-day melt features. From apps/backend: python -m scripts.run_experiment_s1
 
-Needs data/derived/openmeteo/era5land_daily.csv (python -m scripts.ingest_openmeteo). Each variant's forward forecasts are
+Needs data/derived/openmeteo/era5seamless_daily.csv (python -m scripts.ingest_openmeteo). Each variant's forward forecasts are
 saved to experiments/runs/S1/ when done, so an interrupted run resumes. The pass rule is in docs/PLAN_ROUND3.md.
 """
 

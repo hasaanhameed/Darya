@@ -12,6 +12,7 @@ from app.forecast.panel import target_day_values
 from app.ingest.openmeteo.catchment_points import CATCHMENTS_OF_NODE
 
 ERA5_LAG_DAYS = 5
+MAX_SNOW_DEPTH_M = 3.0                  # ERA5-Land reports glacier ice as snow (33 m at Baltoro); depths are capped
 MELT_START_MONTH = 3                    # cumulative degree-days count from 1 March
 FEATURE_NAMES = ["temperature_c", "pdd7", "pdd30", "pdd_since_march", "snow_depth_m", "snow_depth_change7_m", "snowfall7_cm"]
 DEGREE_DAY_NAMES = ["temperature_c", "pdd7", "pdd30", "pdd_since_march"]
@@ -24,7 +25,7 @@ def catchment_features(daily: pd.DataFrame) -> dict[str, pd.DataFrame]:
     for catchment, rows in daily.groupby("catchment"):
         temperature = rows.pivot(index="date", columns="point", values="temperature_c").reindex(days)
         snowfall = rows.pivot(index="date", columns="point", values="snowfall_cm").reindex(days)
-        depth = rows.pivot(index="date", columns="point", values="snow_depth_m").reindex(days)
+        depth = rows.pivot(index="date", columns="point", values="snow_depth_m").reindex(days).clip(upper=MAX_SNOW_DEPTH_M)
         degree_days = temperature.clip(lower=0)
         counted = degree_days.mul((days.month >= MELT_START_MONTH).astype(float), axis=0)
         since_march = counted.groupby(days.year).cumsum()

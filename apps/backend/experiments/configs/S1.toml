@@ -1,7 +1,7 @@
 # S1: temperature, snow and degree-day melt features (docs/PLAN_ROUND3.md; pre-registered 12 Dec 2026)
 [dataset]
 file = "data/derived/forecast_dataset/observations_4950843294d9.csv"
-weather = "data/derived/openmeteo/era5land_daily.csv"
+weather = "data/derived/openmeteo/era5seamless_daily.csv"
 [folds]
 test_years = [2025, 2026]
 [leads]
