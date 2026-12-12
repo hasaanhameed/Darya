@@ -84,8 +84,8 @@ def build_table(views: dict[str, AsOfView], target: Target, groups: set[str] = D
         raise ValueError(f"Unknown feature groups {unknown}")
     values = views[target.variable]
     table = feature_columns(views, target, groups)
-    table["base_cfs"] = values.lagged(1)[target.node_id]
-    table["prev_cfs"] = values.lagged(2)[target.node_id]
+    table["base_cfs"] = values.lagged(values.minimum_lag)[target.node_id]     # the newest known day (T-1 unless a sensitivity run delays it)
+    table["prev_cfs"] = values.lagged(values.minimum_lag + 1)[target.node_id]
     for lead in LEADS:
         table[f"obs_h{lead}_cfs"] = target_day_values(values.observed, lead)[target.node_id]
     return table[table["base_cfs"].notna()]

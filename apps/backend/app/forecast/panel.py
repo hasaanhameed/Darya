@@ -83,8 +83,10 @@ class AsOfView:
         return value.where(known)
 
 
-def build_views(panel: dict[str, pd.DataFrame], max_gap_days: int = 2) -> dict[str, AsOfView]:
-    lags = minimum_lags_by_variable()
+def build_views(panel: dict[str, pd.DataFrame], max_gap_days: int = 2,
+                lag_overrides: dict[str, int] | None = None) -> dict[str, AsOfView]:
+    """`lag_overrides` replaces the minimum lag of named variables (used by sensitivity runs such as N2)."""
+    lags = {**minimum_lags_by_variable(), **(lag_overrides or {})}
     return {variable: AsOfView(values, lags[variable], max_gap_days) for variable, values in panel.items()}
 
 
