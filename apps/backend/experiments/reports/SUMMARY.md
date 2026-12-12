@@ -51,3 +51,14 @@ Tier (ii) archived rain forecasts (no archive), IMERG Early and PMD gauges (not 
 1. Get measured flows for the other 15 nodes (FFC barrage reports, and the 2015+ gauge data request). Everything above is limited by this.
 2. Verify when WAPDA sheets are published each day.
 3. Build the first end-to-end dashboard slice: ridge (peak-weighted only for the main stem and boundary inflows), fill-first for missing gauges, AgACI intervals (N6). Show interval coverage on flood-level days honestly: it is below nominal.
+
+## Round 3 and 4 (snow, rain forecasts, GloFAS prior): nothing cleared its bar
+Plans: `docs/PLAN_ROUND3.md`, `docs/PLAN_ROUND4.md`. Each result counts only if it beats a pre-registered bar forward in time in both 2025 and 2026.
+
+| ID | Idea | Cells passing | Verdict |
+|---|---|---|---|
+| S1 | ERA5 temperature, snow depth, snowfall and degree-day melt features (16 points) | 0 of 6 | Fails. Tarbela and Chashma get clearly worse. The early-melt gain at Jinnah is matched by a placebo (weather from another year), so it is the seasonal cycle. |
+| S2 | Archived ECMWF rain forecast (perfect-prognosis training) | 1 of 6 (not forecast-specific) | Fails. The one passing cell also passes with shuffled and climatological rain. Small real gain at Chashma lead 1 (+0.04, not a headline cell). |
+| S3 | Ridge pulled toward a prior learned on GloFAS 2015 to 2021 | 0 of 6 | Fails. GloFAS dynamics from 2015 to 2020 predict GloFAS 2021 worse than a constant, so the prior is zero. |
+
+Lesson: the short gauge record (from July 2022) is the bottleneck. More columns hurt; the only repeatable signal is the seasonal cycle at 14 days.
