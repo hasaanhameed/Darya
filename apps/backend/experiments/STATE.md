@@ -1,7 +1,7 @@
 # Experiments state (round 2)
 
 Handover note for whoever continues the experiments, for example a cloud session. Plan: `docs/PLAN_ROUND2.md`.
-Updated 12 Dec 2026 (after N4). Branch: `experiments`.
+Updated 12 Dec 2026 (after N5). Branch: `experiments`.
 
 ## Done
 - Round 1: E0 to E11 and EO-1. Reports in `experiments/reports/`, overall results in `SUMMARY.md`.
@@ -11,10 +11,11 @@ Updated 12 Dec 2026 (after N4). Branch: `experiments`.
 - **N2** WAPDA publication-time sensitivity: run and reported (`reports/N2/REPORT.md`). A sheet one day late makes the main-stem lead-1 forecast worse than timely persistence; all 24 main-stem delay costs are significant in both years.
 - **N4** dam release prediction: run and reported (`reports/N4/REPORT.md`). The hurdle model ties ridge; the move itself is barely predictable; the hard hurdle is a safe fallback at Mangla.
 
+- **N5** heteroscedastic intervals: run and reported (`reports/N5/REPORT.md`). A flow-level multiplier is about 1; scaled + AgACI equals AgACI; keep CMAL + AgACI. Uses stored E6 forecasts (copy `runs/E6/quantiles.npz` and `quantile_rows.csv.gz` from the base checkout if missing).
+
 ## Next, in order
-1. N5 heteroscedastic uncertainty (CMAL scale head plus AgACI)
-2. N10 fair foundation-model row (ridge on own lags only)
-3. N6 end-to-end backtest of the candidate system on 2025 and 2026
+1. N10 fair foundation-model row (ridge on own lags only)
+2. N6 end-to-end backtest of the candidate system on 2025 and 2026
 
 N1, N7, N8, N9 and N11 need new data and are not part of this round.
 
