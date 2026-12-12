@@ -1,0 +1,3 @@
+variant,cells_passing,passing,clearly_worse,meets_bar_u
+kernel_ridge,1,"[('chashma_outflow', 1)]",[],False
+analogues,1,"[('jinnah_outflow', 14)]",[],False
