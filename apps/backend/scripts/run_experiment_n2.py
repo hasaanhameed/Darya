@@ -45,10 +45,16 @@ def main() -> None:
 
     frames = []
     for lag in CONFIG["sensitivity"]["wapda_minimum_lags"]:
+        checkpoint = RUN_DIR / f"forecasts_lag{lag}.csv.gz"  # one checkpoint per lag, so an interrupted run resumes here
+        if checkpoint.exists():
+            frames.append(pd.read_csv(checkpoint, parse_dates=["date"]))
+            print(f"lag {lag} loaded from checkpoint", flush=True)
+            continue
         views = build_views(panel, lag_overrides={variable: lag for variable in WAPDA_VARIABLES})
         tables = {t.key: build_table(views, t, DEFAULT_GROUPS) for t in TARGETS}
-        for spec in specs:
-            frames.append(forecast_frame(spec, tables, years).assign(wapda_lag=lag))
+        lag_frame = pd.concat([forecast_frame(spec, tables, years) for spec in specs], ignore_index=True).assign(wapda_lag=lag)
+        lag_frame.to_csv(checkpoint, index=False)
+        frames.append(lag_frame)
         print(f"lag {lag} done at {time.perf_counter() - started:.0f}s", flush=True)
     frame = pd.concat(frames, ignore_index=True).drop(columns=["parameter"])
     frame.to_csv(RUN_DIR / "forecasts.csv.gz", index=False)
