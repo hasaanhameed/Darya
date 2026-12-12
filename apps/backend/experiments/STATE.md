@@ -1,7 +1,7 @@
 # Experiments state (round 2)
 
 Handover note for whoever continues the experiments, for example a cloud session. Plan: `docs/PLAN_ROUND2.md`.
-Updated 12 Dec 2026 (after N5). Branch: `experiments`.
+Updated 12 Dec 2026 (after N10). Branch: `experiments`.
 
 ## Done
 - Round 1: E0 to E11 and EO-1. Reports in `experiments/reports/`, overall results in `SUMMARY.md`.
@@ -13,9 +13,10 @@ Updated 12 Dec 2026 (after N5). Branch: `experiments`.
 
 - **N5** heteroscedastic intervals: run and reported (`reports/N5/REPORT.md`). A flow-level multiplier is about 1; scaled + AgACI equals AgACI; keep CMAL + AgACI. Uses stored E6 forecasts (copy `runs/E6/quantiles.npz` and `quantile_rows.csv.gz` from the base checkout if missing).
 
+- **N10** fair foundation-model row: run and reported (`reports/N10/REPORT.md`). On equal information Chronos is indistinguishable from an own-lags ridge; the E10 gap was the upstream inputs. Needs stored E10 forecasts (`runs/E10/forecasts.csv.gz` from the base checkout).
+
 ## Next, in order
-1. N10 fair foundation-model row (ridge on own lags only)
-2. N6 end-to-end backtest of the candidate system on 2025 and 2026
+1. N6 end-to-end backtest of the candidate system on 2025 and 2026
 
 N1, N7, N8, N9 and N11 need new data and are not part of this round.
 
