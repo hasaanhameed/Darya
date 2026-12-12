@@ -1,0 +1,14 @@
+# N5: heteroscedastic uncertainty, intervals whose width depends on the flow level (docs/PLAN_ROUND2.md)
+[dataset]
+file = "data/derived/forecast_dataset/observations_4950843294d9.csv"
+[inputs]
+# the stored E6 CMAL seed-ensemble quantiles; this experiment trains no network
+quantiles = "experiments/runs/E6/quantiles.npz"
+rows = "experiments/runs/E6/quantile_rows.csv.gz"
+quantile_key = "cmal_ens__seed-1"
+[folds]
+cross_validated_years = [2022, 2025]
+forward_years = [2024, 2025, 2026]
+[bootstrap]
+block_days = 10
+resamples = 1000
