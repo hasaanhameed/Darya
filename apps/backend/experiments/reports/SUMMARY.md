@@ -1,0 +1,42 @@
+# Experiment results, E0 to E11 and EO-1
+
+*Darya is a research prototype and decision-support tool, not an official flood-warning service.*
+Written 2026-12-06. Data: `observations_4950843294d9.csv` (WAPDA, GloFAS, IMERG Late, Sentinel-1). Every experiment has its own `REPORT.md` in its folder; `LEADERBOARD.md` ranks all models.
+
+## The short version
+1. **Only 6 of 21 nodes have measured flow, and only from Jul 2022.** Four monsoons, five High-category days in total, none in 2025 (E0). Almost every conclusion below is limited by this.
+2. **A linear model on the upstream flows is the model to beat.** On the main stem (Jinnah, Chashma) ridge gains about 0.4 persistence-NSE over "yesterday's flow" at leads 1–3, in both 2022 and 2025. At the dams the gain is 0.03–0.2 (E1).
+3. **Nothing more complicated beat it.** Pure neural networks (E2, ~0.1), graph models (E3, no better than reversed or random graphs), physics-structured routing (E8, 0.26–0.32), LightGBM (E1), Chronos foundation model (E10), GloFAS (E11), rainfall (E4) and satellite inputs (E4, EO-1) all ended at or below ridge. A neural correction on top of ridge ties it (E2, E3).
+4. **What does help:** a peak-weighted loss (+0.07 at the main stem in 2022, better on high flows, E9); estimating a dark gauge from the others instead of using the average (E5: plain ridge collapses to negative skill, both remedies keep most of it); adaptive conformal intervals (E6: 80% intervals cover 70–74% of days at Low and above, against 61–64% raw and 54–64% with frozen calibration).
+5. **The hard part is the dam release,** not the river routing. Given the true releases, the routing network matches or beats ridge (E8); the release decision itself is not predictable from the data (Mangla 2025 releases were flat; persistence is nearly perfect there and every model that moves loses).
+
+## Results by experiment
+| ID | Question | Answer | Report |
+|---|---|---|---|
+| E0 | What data exists, without leakage? | 6 nodes measured from Jul 2022; data frozen with availability times | `E0/` |
+| E1 | How good are simple baselines? | Ridge gains ~0.4 on the main stem; LightGBM, trend, climatology, Muskingum do not beat it | `E1/` |
+| E2 | Do neural sequence models add anything? | Pure networks 0.1 at the main stem; ridge + network ties ridge | `E2/` |
+| E3 | Does river topology help? | No; reversed and random graphs do as well | `E3/` |
+| E4 | Where does rain help? | A little at the main stem (+0.02 to +0.05); only future rain (upper bound) helps clearly | `E4/` |
+| E5 | Can it forecast with gauges dark? | Plain model collapses; fill-first and node dropout keep 0.3–0.4 with one lost | `E5/` |
+| E6 | Are the uncertainty ranges honest? | CMAL + AgACI is best but under-covers on high flows; frozen calibration fails in 2022; High+ not testable | `E6/` |
+| E7 | How much do observations correct a twin? | Gain 0.6–0.9 at lead 1, fades in 2–4 days, faster downstream; still worse than ridge | `E7/` |
+| E8 | Does the regulation-aware routing model win? | No (0.26–0.32 vs 0.45), but with true releases it matches ridge | `E8/` |
+| E9 | Can models forecast beyond the training range? | Trees cannot; peak weighting helps; scaled events help pass-through reaches only | `E9/` |
+| E10 | Do foundation models help? | Zero-shot Chronos ≈ persistence; ridge learning curve rises from k=1 to k=3 years | `E10/` |
+| E11 | How does GloFAS compare? | No skill at 1–3 days at gauged nodes; misses 2022 and 2025 peaks | `E11/` |
+| EO-1 | Sentinel-1 water-extent product | Shows the 2022 and 2025 patterns; peaks are lower bounds; not a forecast input | `EO1/` |
+
+## What this cannot tell us
+- Nothing at High category (5 days) and nothing on the eastern rivers of 2025 (no gauges).
+- Folds train on years after the test year, so scores are an optimistic upper bound (ADR-033).
+- Two test seasons of about 90 days: only large effects are visible. Several comparisons are "no clear difference".
+- The WAPDA release time (08:00 PKT the next day) and the 72-hour Sentinel-1 delay are assumptions to verify.
+
+## Not run, and why
+Tier (ii) archived rain forecasts (no archive), IMERG Early and PMD gauges (not ingested), ERA5 temperature and snow (not downloaded), pretraining on Caravan or LamaH (no data access), the recursive-versus-direct forecast ablation (E2), a neural open loop (E7), hand-labelled flood tiles, HAND and the Copernicus GFM comparison (EO-1; inputs do not exist).
+
+## Biggest next steps
+1. Get measured flows for the other 15 nodes (FFC barrage reports, and the 2015+ gauge data request). Everything above is limited by this.
+2. Verify when WAPDA sheets are published each day.
+3. Use the peak-weighted ridge plus node-dropout or fill-first for missing gauges plus CMAL/AgACI intervals as the first end-to-end forecasting slice for the dashboard.
