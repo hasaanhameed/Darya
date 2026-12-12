@@ -52,12 +52,12 @@ class FillFirstRidge:
     """Estimate the hidden nodes' features from the others, then use the plain ridge."""
     name = "ridge_fill_first"
 
-    def __init__(self, alpha: float, regression_alpha: float = 10.0):
-        self.alpha, self.regression_alpha = alpha, regression_alpha
+    def __init__(self, alpha: float, regression_alpha: float = 10.0, make_model=Ridge):
+        self.alpha, self.regression_alpha, self.make_model = alpha, regression_alpha, make_model
 
     def fit(self, table, lead):
         self.train = table.dropna(subset=[f"obs_h{lead}_cfs"])
-        self.model = Ridge(self.alpha).fit(self.train, lead)
+        self.model = self.make_model(self.alpha).fit(self.train, lead)
         return self
 
     def predict_hidden(self, table: pd.DataFrame, lead: int, hidden_nodes: list[str]) -> np.ndarray:

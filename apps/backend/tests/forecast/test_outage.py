@@ -44,3 +44,12 @@ def test_fill_first_imputes_values_on_the_scale_of_the_hidden_feature():
     # the imputed feature is close to the real one, not near zero
     prediction = model.predict_hidden(hidden, 1, ["a"])
     assert abs(np.log(prediction.mean() / t["obs_h1_cfs"].mean())) < 0.3
+
+
+def test_fill_first_can_wrap_the_peak_weighted_model():
+    from app.forecast.extrapolation import PeakWeighted
+
+    t = table()
+    model = FillFirstRidge(alpha=1.0, make_model=PeakWeighted).fit(t, 1)
+    assert isinstance(model.model, PeakWeighted)
+    assert np.corrcoef(model.predict_hidden(t, 1, ["a"]), t["obs_h1_cfs"])[0, 1] > 0.95
