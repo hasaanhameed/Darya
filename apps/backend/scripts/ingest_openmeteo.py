@@ -16,7 +16,7 @@ from app.ingest.openmeteo.file_downloader import fetch_file
 REPO_ROOT = Path(__file__).resolve().parents[3]
 RAW_DIR = REPO_ROOT / "data" / "openmeteo" / "raw"
 DERIVED_DIR = REPO_ROOT / "data" / "derived" / "openmeteo"
-FIRST_YEAR = {"era5seamless": 2021, "ifs_previous": 2024}
+FIRST_YEAR = {"era5seamless": 2000, "ifs_previous": 2024}      # 2000 on: spin-up and weather years for R7
 WORKERS = 4
 
 
