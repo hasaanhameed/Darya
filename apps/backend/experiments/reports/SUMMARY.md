@@ -1,4 +1,4 @@
-# Experiment results, E0 to E11 and EO-1
+# Experiment results, E0 to E11, EO-1 and Round 2 (N2 to N10)
 
 *Darya is a research prototype and decision-support tool, not an official flood-warning service.*
 Written 2026-12-06. Data: `observations_4950843294d9.csv` (WAPDA, GloFAS, IMERG Late, Sentinel-1). Every experiment has its own `REPORT.md` in its folder; `LEADERBOARD.md` ranks all models.
@@ -27,6 +27,17 @@ Written 2026-12-06. Data: `observations_4950843294d9.csv` (WAPDA, GloFAS, IMERG 
 | E11 | How does GloFAS compare? | No skill at 1–3 days at gauged nodes; misses 2022 and 2025 peaks | `E11/` |
 | EO-1 | Sentinel-1 water-extent product | Shows the 2022 and 2025 patterns; peaks are lower bounds; not a forecast input | `EO1/` |
 
+## Round 2 (N2 to N6, N10)
+Same frozen dataset, folds and both-years rule. Reports in `N2/` to `N6/`.
+| ID | Question | Answer |
+|---|---|---|
+| N2 | What if the WAPDA sheet is published late? | A sheet one day late makes the main-stem lead-1 forecast worse than timely persistence; all 24 main-stem delay costs are significant in both years. The ridge still beats equally stale persistence. |
+| N3 | How much does cross-validation flatter real-time skill? | Main-stem ridge at lead 2: 0.36 cross-validated, 0.23 forward in time. |
+| N4 | Can a hurdle model predict dam releases? | It ties ridge; whether a release moves is barely predictable. The hard hurdle is a safe fallback at Mangla. |
+| N5 | Do flow-dependent intervals fix under-coverage at high flows? | No. The multiplier is about 1; keep CMAL + AgACI. |
+| N10 | Is Chronos fair-compared to an own-lags ridge? | On equal information they are indistinguishable. The E10 gap came from the upstream inputs. |
+| N6 | How good is the whole system, replayed in real time on 2025 and 2026? | About 10% better CRPS and category probabilities than a calibrated persistence forecast, clearly so in both years. 80% intervals cover only 55 to 62% on flood-level days. Peak weighting is not a clear forward gain over plain ridge (Mangla worse than persistence in 2025). Fill-first rescues Chashma when Tarbela is dark (gain +0.5 and +1.6 pNSE over plain). |
+
 ## What this cannot tell us
 - Nothing at High category (5 days) and nothing on the eastern rivers of 2025 (no gauges).
 - Folds train on years after the test year, so scores are an optimistic upper bound (ADR-033).
@@ -39,4 +50,4 @@ Tier (ii) archived rain forecasts (no archive), IMERG Early and PMD gauges (not 
 ## Biggest next steps
 1. Get measured flows for the other 15 nodes (FFC barrage reports, and the 2015+ gauge data request). Everything above is limited by this.
 2. Verify when WAPDA sheets are published each day.
-3. Use the peak-weighted ridge plus node-dropout or fill-first for missing gauges plus CMAL/AgACI intervals as the first end-to-end forecasting slice for the dashboard.
+3. Build the first end-to-end dashboard slice: ridge (peak-weighted only for the main stem and boundary inflows), fill-first for missing gauges, AgACI intervals (N6). Show interval coverage on flood-level days honestly: it is below nominal.

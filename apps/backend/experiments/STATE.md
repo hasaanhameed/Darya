@@ -15,8 +15,10 @@ Updated 12 Dec 2026 (after N10). Branch: `experiments`.
 
 - **N10** fair foundation-model row: run and reported (`reports/N10/REPORT.md`). On equal information Chronos is indistinguishable from an own-lags ridge; the E10 gap was the upstream inputs. Needs stored E10 forecasts (`runs/E10/forecasts.csv.gz` from the base checkout).
 
+- **N6** end-to-end backtest: run and reported (`reports/N6/REPORT.md`). Candidate system is about 10% better than calibrated persistence on CRPS and category probabilities in both years; 80% intervals under-cover on flood-level days; fill-first rescues Chashma when Tarbela is dark. Round 2 is complete.
+
 ## Next, in order
-1. N6 end-to-end backtest of the candidate system on 2025 and 2026
+Nothing is queued. Open questions are in `docs/PLAN_ROUND2.md` (decisions that belong to the developer).
 
 N1, N7, N8, N9 and N11 need new data and are not part of this round.
 
