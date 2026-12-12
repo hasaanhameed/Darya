@@ -1,0 +1,4 @@
+variant,cells_passing,passing,clearly_worse,meets_bar_u
+pooled,1,"[('chashma_outflow', 1)]","[('tarbela_inflow', 1), ('tarbela_inflow', 7), ('tarbela_inflow', 14)]",False
+partial_pooling,1,"[('chashma_outflow', 1)]",[],False
+own_shared_inputs,1,"[('chashma_outflow', 1)]",[],False
