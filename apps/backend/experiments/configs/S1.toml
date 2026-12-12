@@ -1,0 +1,20 @@
+# S1: temperature, snow and degree-day melt features (docs/PLAN_ROUND3.md; pre-registered 12 Dec 2026)
+[dataset]
+file = "data/derived/forecast_dataset/observations_4950843294d9.csv"
+weather = "data/derived/openmeteo/era5land_daily.csv"
+[folds]
+test_years = [2025, 2026]
+[leads]
+all = [1, 2, 3, 7, 14]
+long = [7, 14]
+[ridge]
+alpha_grid = [1.0, 10.0, 100.0, 1000.0, 10000.0, 100000.0]
+[bar]
+headline_series = ["tarbela_inflow", "jinnah_outflow", "chashma_outflow"]
+headline_leads = [7, 14]
+window = "may_sep"                  # target days 1 May to 30 September
+min_cells = 2                       # of 6
+min_difference = 0.05
+[bootstrap]
+block_days = 10
+resamples = 1000
