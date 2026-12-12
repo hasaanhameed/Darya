@@ -434,6 +434,12 @@ This is a log of significant technical decisions, kept as lightweight ADRs.
 
 ---
 
+## ADR-036: LightGBM as a baseline model
+- Date: 2026-12-06
+- Status: Accepted (plan E1 decision)
+- Decision: add `lightgbm==4.7.0` for the gradient-boosted baseline in E1.
+- Consequences: E1 showed it is no better than ridge on this small data, so it stays a reference baseline only.
+
 ## Proposed (not yet decided)
 | # | Proposal | Notes |
 |---|---|---|
