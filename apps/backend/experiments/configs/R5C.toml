@@ -1,0 +1,22 @@
+# R5C: kernel ridge confirmed on years not used in Rounds 3 to 6 (docs/PLAN_ROUND6.md, amendment 1)
+[dataset]
+file = "data/derived/forecast_dataset/observations_4950843294d9.csv"
+[checks]
+forward_year = 2024
+cross_validated_year = 2022
+[leads]
+all = [1, 3, 7, 14]
+long = [7, 14]
+[ridge]
+alpha_grid = [1.0, 10.0, 100.0, 1000.0, 10000.0, 100000.0]
+[kernel]
+alpha_grid = [0.1, 1.0, 10.0, 100.0]
+gamma_grid = [0.01, 0.03, 0.1, 0.3]
+[bar]
+cells = [["chashma_outflow", 1], ["jinnah_outflow", 1], ["jinnah_outflow", 14], ["tarbela_outflow", 3], ["tarbela_outflow", 7], ["tarbela_outflow", 14]]
+min_difference_by_lead = { 1 = 0.03, 3 = 0.03, 7 = 0.05, 14 = 0.05 }
+window = "may_sep"
+min_cells = 3
+[bootstrap]
+block_days = 10
+resamples = 1000
