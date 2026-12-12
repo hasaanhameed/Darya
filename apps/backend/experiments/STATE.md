@@ -1,23 +1,25 @@
 # Experiments state (round 2)
 
 Handover note for whoever continues the experiments, for example a cloud session. Plan: `docs/PLAN_ROUND2.md`.
-Updated 12 Dec 2026. Branch: `experiments`.
+Updated 12 Dec 2026 (after N4). Branch: `experiments`.
 
 ## Done
 - Round 1: E0 to E11 and EO-1. Reports in `experiments/reports/`, overall results in `SUMMARY.md`.
 - **N3** forward-in-time evaluation: run and reported (`reports/N3/REPORT.md`). Main-stem ridge at lead 2 is 0.36 cross-validated and 0.23 forward.
 
-## In progress
-- **N2** WAPDA publication-time sensitivity: config `configs/N2.toml` and runner `scripts/run_experiment_n2.py` are committed but **never run to completion**. Run it first, check the output, write `reports/N2/REPORT.md`, then commit.
+## Done (continued)
+- **N2** WAPDA publication-time sensitivity: run and reported (`reports/N2/REPORT.md`). A sheet one day late makes the main-stem lead-1 forecast worse than timely persistence; all 24 main-stem delay costs are significant in both years.
+- **N4** dam release prediction: run and reported (`reports/N4/REPORT.md`). The hurdle model ties ridge; the move itself is barely predictable; the hard hurdle is a safe fallback at Mangla.
 
 ## Next, in order
-1. N2 (above)
-2. N4 dam release prediction (hurdle model; compare with "hold last release")
-3. N5 heteroscedastic uncertainty (CMAL scale head plus AgACI)
-4. N10 fair foundation-model row (ridge on own lags only)
-5. N6 end-to-end backtest of the candidate system on 2025 and 2026
+1. N5 heteroscedastic uncertainty (CMAL scale head plus AgACI)
+2. N10 fair foundation-model row (ridge on own lags only)
+3. N6 end-to-end backtest of the candidate system on 2025 and 2026
 
 N1, N7, N8, N9 and N11 need new data and are not part of this round.
+
+## Working copy
+The `experiments` branch is checked out in `C:\Darya`. A session in a git worktree cannot edit there, so work was done from a worktree at a detached HEAD on `origin/experiments`, pushing with `git push origin HEAD:experiments` (fast-forward only). `data/` is a junction to `C:\Darya\data`. Pull `experiments` in `C:\Darya` to catch up.
 
 ## Dataset and folds to use
 - Frozen dataset: `data/derived/forecast_dataset/observations_4950843294d9.csv`, SHA-256 `4950843294d9d6d6fa992c7e872d60be96f9c8f4e1b9ef81a5792d8c09aaddcf`, 309,427 rows, built 2026-12-06. WAPDA ends 2026-10-07, GloFAS 2026-11-21, IMERG 2026-11-24, Sentinel-1 2026-10-31.
