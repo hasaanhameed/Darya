@@ -332,6 +332,105 @@ This is a log of significant technical decisions, kept as lightweight ADRs.
   - Current images and no large downloads. The image processing runs on Google's servers, so only our part (threshold, flags, loading) is unit-tested.
   - The images are not corrected for brightness on slopes, which matters in the mountains but hardly on the flood plains.
   - We depend on Google's terms and quota, which changed in 2026.
+## ADR-028: PyTorch and PyTorch Geometric for neural forecasting models
+- Date: 2026-12-06
+- Status: Accepted (resolves P-2; plan decision D1 in `docs/EXPERIMENTS_PLAN.md`)
+- Context: The experiment plan needs LSTMs (E2) and graph models (E3, E8). The graph has 21 nodes.
+- Decision: Use PyTorch, with PyTorch Geometric for the graph layers. Install them when E2 starts, not before, after checking that both install on Python 3.14.
+- Consequences:
+  - Most graph-forecasting papers and their code use this stack, so their layers can be reused instead of written by hand.
+  - Both run on CPU at this graph size, so no GPU is needed for E2 and E3.
+  - E0 and E1 need neither library.
+
+## ADR-029: MLflow, run locally, for experiment tracking
+- Date: 2026-12-06
+- Status: Accepted (plan decision D2)
+- Context: Later experiments produce many runs that need comparing. Weights & Biases needs an account and uploads results to its cloud. CSV files alone make comparing runs slow.
+- Decision:
+  - Track model runs with MLflow, stored locally in `apps/backend/experiments/runs/` (git-ignored) and browsed with `mlflow ui`.
+  - Install it in E1, when the first model runs start. E0 trains no models; it records the git commit, config, dataset hash and run time in a manifest file.
+  - Every experiment also writes a plain `REPORT.md` with figures, so results can be read without MLflow.
+- Consequences: The tool is free and needs no account, and no data leaves the machine. Runs live on one laptop unless the folder is shared.
+
+## ADR-030: Layout for forecasting code, configs and experiment reports
+- Date: 2026-12-06
+- Status: Accepted (plan decision D3)
+- Decision:
+  - **Code:** reusable code goes in `apps/backend/app/forecast/` (the module `apps/backend/CLAUDE.md` already plans), for example dataset building, the river graph, metrics and, later, models. The API will serve the chosen model from there.
+  - **Reference tables:** small tables (FFC thresholds, node types, river edges, data availability) are committed CSVs in `app/forecast/reference/`, like `node_grid_cells.csv`.
+  - **Scripts:** command-line jobs go in `apps/backend/scripts/`.
+  - **Configs:** experiment configs go in `apps/backend/experiments/configs/` as TOML, which Python reads with no extra library.
+  - **Reports:** reports and figures go in `apps/backend/experiments/reports/<id>/` and are committed.
+  - **Run outputs:** run outputs and checkpoints go in `apps/backend/experiments/runs/`, which is git-ignored.
+  - **Derived data:** frozen datasets go in `data/derived/forecast_dataset/`, which is git-ignored like all of `data/`.
+- Consequences: Research code and production code are the same code. Reports travel with the repo, and large outputs stay out of it.
+
+## ADR-031: Forecast issue time and lead days
+- Date: 2026-12-06
+- Status: Accepted (plan decision D4)
+- Context:
+  - The plan assumed day *d*'s WAPDA value is known on day *d*.
+  - Each WAPDA sheet is normally issued the day after its reporting day (`docs/DATA.md`, cell `B46`).
+- Decision:
+  - A forecast is issued at **08:00 PKT (03:00 UTC) on day T**.
+  - It may use only values that `app/forecast/reference/data_availability.csv` says are available by then. For WAPDA, that means reporting days up to T−1.
+  - **Leads 1, 2 and 3 are days T, T+1 and T+2:** the next three daily values not yet reported.
+- Consequences:
+  - Lead 1 is a real forecast: day T's value is first reported on T+1.
+  - Persistence means "the last reported value", which is day T−1.
+  - The exact WAPDA release hour is unconfirmed. If it turns out to be later than 08:00 PKT, the availability table changes and the dataset is rebuilt.
+
+## ADR-032: Forecast targets: total outflow, plus inflow at Tarbela and Mangla
+- Date: 2026-12-06
+- Status: Accepted (plan decision D5)
+- Context:
+  - FFC flood categories are defined on outflow.
+  - At Tarbela and Mangla, though, outflow is mostly an operator's release decision, while inflow is the natural flood signal.
+- Decision:
+  - The main target at every node is daily **total outflow** in cusecs (`outflow_cfs`; WAPDA column U, the figure `docs/DATA.md` says to trust).
+  - Tarbela and Mangla also have **inflow** (`inflow_cfs`) as a second target.
+  - Level stays an input only.
+- Consequences:
+  - Flood categories come straight from the forecast outflow.
+  - The two dams get a hydrological target that doesn't depend on release decisions.
+  - Scores are reported per target, so there are two rows for those two dams.
+  - **Exception found in E0:** Ghazi Barotha's WAPDA flows are the power-channel flow, not river flow, so it is not scored. It can still be an input.
+
+## ADR-033: Training and test years while measured history starts in 2022
+- Date: 2026-12-06
+- Status: Accepted (plan decision D6)
+- Context:
+  - The plan's default is to train on years up to 2021 and test on 2022 and 2025.
+  - Measured flows (WAPDA) start in **Jul 2022** and cover only 6 of the 21 nodes. The back-fill from the "last year" columns would add Jul 2021 – Jun 2022, but it isn't built and needs the raw files.
+  - GloFAS covers 2015 onward but misses flood peaks (`docs/DATA.md`).
+- Decision:
+  - **For now: leave-one-season-out cross-validation over the measured years.**
+    - To score 2022, models train on the other measured years; the same goes for 2025.
+    - Every input still obeys the as-of rule (ADR-031).
+    - Training sees years *after* the test year, so reports call this "cross-validation", never "operational hindcast".
+    - Model selection happens inside the training years only, never on 2022 or 2025.
+  - **GloFAS is an input, never a target.** Models are scored only against measured flows.
+  - **Only nodes with measured flows are scored:** for now, the 6 WAPDA nodes. The other 15 join when FFC, FFD or the historical-records request gives measured data.
+  - **When measured history from 2015 arrives,** switch to the plan's default: frozen training up to 2021, plus the operational-update run.
+- Consequences:
+  - Results can be produced now, but they are an optimistic upper bound of what a real deployment would get, because training includes later years.
+  - With about 4 measured monsoons, every score has wide intervals. The significance rules in the plan matter all the more.
+
+## ADR-034: Gaps are masked, not imputed
+- Date: 2026-12-06
+- Status: Accepted (E0 gap decision in `docs/EXPERIMENTS_PLAN.md`)
+- Decision:
+  - Missing values, and values with an "exclude" flag, are left empty.
+  - Models get a missing-value flag per input, and missing targets are masked out of the loss and of every score.
+  - Gaps of 1–2 days inside an input window are filled by straight-line interpolation, **for inputs only**, using only values already available at the issue time. Targets are never filled.
+- Consequences: No made-up values are scored. Models must cope with gaps, which matches live use, where reports arrive late or not at all.
+
+## ADR-035: matplotlib for experiment report figures
+- Date: 2026-12-06
+- Status: Accepted
+- Context: Every experiment report needs PNG figures (section 3 of the plan). The backend has no plotting library.
+- Decision: Use matplotlib, pinned in `requirements.txt`, only in scripts that write reports. The API never imports it.
+- Consequences: It's the standard Python plotting library and installs from wheels. Figures stay simple PNGs that render on GitHub.
 
 ---
 
