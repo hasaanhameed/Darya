@@ -31,6 +31,22 @@ RUN_DIR = BACKEND_DIR / "experiments" / "runs" / "N2"
 WAPDA_VARIABLES = ("outflow_cfs", "inflow_cfs", "level_ft")
 
 
+def delay_cost(merged: pd.DataFrame) -> pd.DataFrame:
+    """Skill lost by a late sheet: persistence-NSE (against the lag-1 persistence) at lag L minus at lag 1, with a 95% block-bootstrap interval."""
+    monsoon = merged[merged["date"].dt.month.isin([7, 8, 9]) & merged["model"].isin(["ridge", "ridge_peak_weighted"])]
+    rows = []
+    for (model, series, lead, year), block in monsoon.groupby(["model", "series", "lead", "fold_year"]):
+        daily = {lag: part.dropna(subset=["base_lag1"]).set_index("date").sort_index() for lag, part in block.groupby("wapda_lag")}
+        for lag in (2, 3):
+            if 1 not in daily or lag not in daily:
+                continue
+            timely, late = daily[1].assign(base=daily[1]["base_lag1"]), daily[lag].assign(base=daily[lag]["base_lag1"])
+            estimate, low, high = metrics.block_bootstrap_delta(late, timely, metrics.pnse_of_table)
+            rows.append({"model": model, "series": series, "group": ne.GROUP_OF[series], "lead": lead, "fold_year": year,
+                         "wapda_lag": lag, "skill_change": estimate, "ci_low": low, "ci_high": high})
+    return pd.DataFrame(rows)
+
+
 def main() -> None:
     started = time.perf_counter()
     dataset = REPO_ROOT / CONFIG["dataset"]["file"]
@@ -85,6 +101,7 @@ def main() -> None:
     show = summary[summary["model"].isin(["ridge", "ridge_peak_weighted", "persistence"])]
     print(show.pivot_table(index=["model", "group", "fold_year", "lead"], columns="wapda_lag",
                            values=["pnse_own_base", "pnse_vs_lag1_persistence"]).round(2).to_string())
+    delay_cost(merged).to_csv(REPORT_DIR / "delay_cost_confidence_intervals.csv", index=False)
     for (model, lag, year), part in summary.groupby(["model", "wapda_lag", "fold_year"]):
         log_run("N2", f"{model}_lag{lag}_{year}", {"model": model, "wapda_lag": lag, "fold_year": year},
                 {f"pnse_{r.group}_lead{r.lead}": r.pnse_vs_lag1_persistence for r in part.itertuples()}, sha256)
