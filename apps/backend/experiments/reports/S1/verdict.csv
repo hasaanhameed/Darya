@@ -1,0 +1,5 @@
+variant,cells_passing,cells,bar_u,placebo_passes_bar,calendar_passes_bar,early_melt_majority,lead14_majority
+snow,0,[],False,False,False,False,False
+temperature_only,0,[],False,False,False,False,False
+placebo,0,[],False,False,False,False,False
+calendar,0,[],False,False,False,False,False
