@@ -1,0 +1,18 @@
+# E0: data audit and as-of dataset (docs/EXPERIMENTS_PLAN.md, E0)
+# Used by scripts/run_data_audit.py. The dataset itself is built by scripts/build_forecast_dataset.py.
+
+[dataset]
+manifest = "experiments/reports/E0/dataset_manifest.json"
+
+[seasons]
+test_years = [2022, 2025]       # ADR-033: scored only, never used to fit or tune
+monsoon_months = [7, 8, 9]
+gap_years = [2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026]
+
+[window]
+window_days = 30                # default input window (plan E2)
+max_gap_days = 2                # ADR-034: longest input gap filled by a straight line
+
+[travel_time]
+max_lag_days = 10
+months = [6, 7, 8, 9]           # flood-wave season, when travel times matter
