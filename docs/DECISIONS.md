@@ -500,6 +500,14 @@ This is a log of significant technical decisions, kept as lightweight ADRs.
 
 ---
 
+## ADR-046: CMAL probabilistic head with adaptive conformal intervals
+- Date: 2026-12-06
+- Status: Accepted as the interval design to carry forward (E6 result)
+- Decision: the probabilistic head is a mixture of 3 asymmetric Laplace distributions on the E2 hybrid (ridge forecast plus a small network), trained by negative log-likelihood. Intervals are wrapped by adaptive conformal inference (AgACI over step sizes 0.005, 0.01, 0.02, 0.05), updated daily per node and lead using only forecasts whose target day is already observed. Frozen calibration sets are not used: they lost coverage in 2022.
+- Consequences: coverage at Low and above is near 0.7 at the 80% level, below nominal; coverage at High and above cannot be estimated (5 High days). A flow-dependent scale head is the next step. Probabilities for flood categories come from a 27-level quantile grid and are scored with Brier and ranked probability scores.
+
+---
+
 ## Proposed (not yet decided)
 | # | Proposal | Notes |
 |---|---|---|
