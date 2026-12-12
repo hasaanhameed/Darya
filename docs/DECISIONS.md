@@ -493,6 +493,13 @@ This is a log of significant technical decisions, kept as lightweight ADRs.
 - Decision: add `chronos-forecasting==3.0.0` (with the pinned packages in `requirements.txt`) and use `amazon/chronos-bolt-tiny` and `-small` (Apache-2.0, weights from the Hugging Face Hub, not committed) only to benchmark. They are not part of the forecasting path.
 - Consequences: roughly 220 MB of weights on first run; `from_pretrained` is not yet pinned to a revision (`a0e552de` tiny, `772f3d25` small).
 
+## ADR-045: GloFAS values for the target day are labelled as not available at issue time
+- Date: 2026-12-06
+- Status: Accepted (E11)
+- Decision: any use of the GloFAS reanalysis for the day being forecast is labelled "not available at issue time (upper bound)". The legal use is lag 5 days or more. GloFAS reanalysis adds no skill at gauged nodes.
+
+---
+
 ## Proposed (not yet decided)
 | # | Proposal | Notes |
 |---|---|---|
