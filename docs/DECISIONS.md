@@ -481,6 +481,12 @@ This is a log of significant technical decisions, kept as lightweight ADRs.
 - Decision: when a gauge is missing, the forecast must either estimate the missing features from the remaining gauges (fill-first) or use a model trained with random gauges hidden (node dropout with a "was missing" flag). Mean-filling is not allowed.
 - Consequences: the plain ridge lost all skill with one gauge missing; both remedies kept most of it (`experiments/reports/E5/`).
 
+## ADR-043: Peak-weighted ridge is the candidate baseline for the main stem
+- Date: 2026-12-06
+- Status: Accepted as a candidate (E9 result)
+- Decision: for Jinnah and Chashma, ridge with sample weights that grow with flow rank (1 to 5) is preferred over plain ridge. Scaled-event augmentation is used only for pass-through reaches, never at dams. Tree models are not used for extrapolation.
+- Consequences: gains are consistent in 2022 and 2025 but untested by bootstrap; confirm when more flood years exist.
+
 ## Proposed (not yet decided)
 | # | Proposal | Notes |
 |---|---|---|
