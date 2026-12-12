@@ -1,0 +1,73 @@
+{
+  "dataset_file": "data/derived/forecast_dataset/observations_4950843294d9.csv",
+  "sha256": "4950843294d9d6d6fa992c7e872d60be96f9c8f4e1b9ef81a5792d8c09aaddcf",
+  "rows": 309427,
+  "built_at_utc": "2026-12-06T09:18:14+00:00",
+  "git_commit": "0a21f800455230f7a6fa1acedd0609c982cbd5e0 (uncommitted changes)",
+  "run_seconds": 87.5,
+  "by_source_and_variable": {
+    "glofas_v4_0/discharge_m3s": {
+      "rows": 91182,
+      "excluded": 0,
+      "nodes": 21,
+      "first_date": "2015-01-01",
+      "last_date": "2026-11-21"
+    },
+    "imerg_late/catchment_rainfall_mm": {
+      "rows": 91266,
+      "excluded": 0,
+      "nodes": 21,
+      "first_date": "2015-01-01",
+      "last_date": "2026-11-24"
+    },
+    "imerg_late/local_rainfall_mm": {
+      "rows": 91266,
+      "excluded": 0,
+      "nodes": 21,
+      "first_date": "2015-01-01",
+      "last_date": "2026-11-24"
+    },
+    "sentinel1_edge_otsu_v1/covered_fraction": {
+      "rows": 4237,
+      "excluded": 0,
+      "nodes": 20,
+      "first_date": "2022-06-01",
+      "last_date": "2026-10-31"
+    },
+    "sentinel1_edge_otsu_v1/flood_area_km2": {
+      "rows": 4237,
+      "excluded": 0,
+      "nodes": 20,
+      "first_date": "2022-06-01",
+      "last_date": "2026-10-31"
+    },
+    "sentinel1_edge_otsu_v1/water_area_km2": {
+      "rows": 4237,
+      "excluded": 0,
+      "nodes": 20,
+      "first_date": "2022-06-01",
+      "last_date": "2026-10-31"
+    },
+    "wapda_hydel_synopsis/inflow_cfs": {
+      "rows": 7668,
+      "excluded": 24,
+      "nodes": 6,
+      "first_date": "2022-07-01",
+      "last_date": "2026-10-07"
+    },
+    "wapda_hydel_synopsis/level_ft": {
+      "rows": 7666,
+      "excluded": 37,
+      "nodes": 6,
+      "first_date": "2022-07-01",
+      "last_date": "2026-10-07"
+    },
+    "wapda_hydel_synopsis/outflow_cfs": {
+      "rows": 7668,
+      "excluded": 14,
+      "nodes": 6,
+      "first_date": "2022-07-01",
+      "last_date": "2026-10-07"
+    }
+  }
+}

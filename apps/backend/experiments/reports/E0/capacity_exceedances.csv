@@ -1,0 +1,4 @@
+node_id,source,variable,date,flow_cfs,design_capacity_cfs,quality_flag
+kotri,glofas_v4_0,discharge_m3s,2022-08-27,1000570.2915156251,875000.0,ok
+sidhnai,glofas_v4_0,discharge_m3s,2025-08-27,237223.73828906252,150000.0,ok
+sidhnai,glofas_v4_0,discharge_m3s,2025-08-28,204600.95647578125,150000.0,ok
