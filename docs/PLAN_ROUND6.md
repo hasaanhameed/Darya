@@ -72,3 +72,15 @@ Pre-registered later in an amendment, before any R8 model is fitted, once the GR
 ## After Round 6
 
 Whatever Round 6 shows, the final step is the write-up (option A), with every round's result and bar.
+
+## Amendment 1 (12 Dec 2026, after R5, before R5C was run): confirm kernel ridge on unused years
+
+R5 missed its bar (1 cell), but kernel ridge was positive at every Jinnah and Chashma cell and, outside the grid, at Tarbela outflow. Those cells were found by looking at 2025 and 2026, so they are confirmed on years that Rounds 3 to 6 did not use as test years.
+
+**R5C.** Same kernel ridge (same grid and choice rule) against the same plain ridge, on identical rows.
+- **Check 1, forward in time, test year 2024** (fitted on data before 2024 only, about 1.5 years, 30-day purge; penalty chosen on the earlier supplementary year 2023).
+- **Check 2, the original cross-validation (ADR-033), test year 2022** (fitted on the other years, 30-day purge). This shares training data with 2025 and 2026 but tests unseen 2022 days.
+
+**Cells (6), named now:** Chashma lead 1, Jinnah leads 1 and 14, Tarbela outflow leads 3, 7, 14; target days 1 May to 30 September (2022: from 1 July, when the record starts).
+
+**Confirmed** if at least **3 of the 6 cells** have a difference of at least +0.03 (lead 1, 3) or +0.05 (leads 7, 14) with the 95% interval above 0 in **both** checks, and no cell of the six is clearly worse (interval below 0) in either check. Mangla is excluded from any use of kernel ridge because R5 showed it is unsafe there; this is stated as a limit, not hidden.
