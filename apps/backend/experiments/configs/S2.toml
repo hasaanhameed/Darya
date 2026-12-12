@@ -1,0 +1,20 @@
+# S2: archived ECMWF rain forecasts with perfect-prognosis training (docs/PLAN_ROUND3.md; pre-registered 12 Dec 2026)
+[dataset]
+file = "data/derived/forecast_dataset/observations_4950843294d9.csv"
+reanalysis = "data/derived/openmeteo/era5seamless_daily.csv"
+forecast = "data/derived/openmeteo/ifs_previous_daily.csv"
+[folds]
+test_years = [2025, 2026]
+[leads]
+all = [1, 2, 3]
+[ridge]
+alpha_grid = [1.0, 10.0, 100.0, 1000.0, 10000.0, 100000.0]
+[bar]
+headline_series = ["jinnah_outflow", "chashma_outflow", "tarbela_inflow"]
+headline_leads = [2, 3]
+window = "jul_sep"
+min_cells = 2
+min_difference = 0.03
+[bootstrap]
+block_days = 10
+resamples = 1000
