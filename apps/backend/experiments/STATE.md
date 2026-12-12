@@ -1,7 +1,7 @@
-# Experiments state (rounds 2 to 5)
+# Experiments state (rounds 2 to 6)
 
-Handover note for whoever continues the experiments, for example a cloud session. Plans: `docs/PLAN_ROUND2.md` to `docs/PLAN_ROUND5.md`.
-Updated 12 Dec 2026 (after S4). Branch: `experiments`.
+Handover note for whoever continues the experiments, for example a cloud session. Plans: `docs/PLAN_ROUND2.md` to `docs/PLAN_ROUND6.md`.
+Updated 12 Dec 2026 (after R8, Round 6 complete). Branch: `experiments`.
 
 ## Done
 - Round 1: E0 to E11 and EO-1. Reports in `experiments/reports/`, overall results in `SUMMARY.md`.
@@ -19,8 +19,10 @@ Updated 12 Dec 2026 (after S4). Branch: `experiments`.
 
 - **Rounds 3 to 5** (S1 snow and degree-day features, S2 archived ECMWF rain forecasts, S3 GloFAS-prior ridge, S4 GloFAS seasonal-change column): all run and reported (`reports/S1` to `S4`). None met its pre-registered bar. Weather inputs come from Open-Meteo files in `data/derived/openmeteo/` (`python -m scripts.ingest_openmeteo`, ADR-047).
 
+- **Round 6** (R1 online learning, R2 combination, R3 error correction, R4 pooling, R5 kernel ridge and analogues, R5C confirmation, R6 full-pool switch, R7 HBV model with ESP, R8 transfer from GloFAS): all run and reported (`reports/R1` to `R8`, `R5C`). Only **R5C** passed: kernel ridge confirmed at Chashma lead 1 and Tarbela outflow leads 3 and 7 on 2022, 2024, 2025 and 2026. R7 and R8 read ERA5 from 2000 (`python -m scripts.ingest_openmeteo`, about 10 minutes).
+
 ## Next, in order
-Nothing is queued. The developer chooses the next direction. Open questions are in `docs/PLAN_ROUND2.md`.
+The write-up (`docs/PAPER_DRAFT.md`). No further experiment is queued. The developer chooses the next direction. Open questions are in `docs/PLAN_ROUND2.md`.
 
 N1, N7, N8, N9 and N11 need new data and are not part of this round.
 

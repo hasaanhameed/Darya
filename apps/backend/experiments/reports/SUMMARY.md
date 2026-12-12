@@ -1,4 +1,4 @@
-# Experiment results, E0 to E11, EO-1 and Round 2 (N2 to N10)
+# Experiment results, E0 to E11, EO-1 and Rounds 2 to 6
 
 *Darya is a research prototype and decision-support tool, not an official flood-warning service.*
 Written 2026-12-06. Data: `observations_4950843294d9.csv` (WAPDA, GloFAS, IMERG Late, Sentinel-1). Every experiment has its own `REPORT.md` in its folder; `LEADERBOARD.md` ranks all models.
@@ -45,7 +45,7 @@ Same frozen dataset, folds and both-years rule. Reports in `N2/` to `N6/`.
 - The WAPDA release time (08:00 PKT the next day) and the 72-hour Sentinel-1 delay are assumptions to verify.
 
 ## Not run, and why
-Tier (ii) archived rain forecasts (no archive), IMERG Early and PMD gauges (not ingested), ERA5 temperature and snow (not downloaded), pretraining on Caravan or LamaH (no data access), the recursive-versus-direct forecast ablation (E2), a neural open loop (E7), hand-labelled flood tiles, HAND and the Copernicus GFM comparison (EO-1; inputs do not exist).
+Tier (ii) archived rain forecasts (no archive), IMERG Early and PMD gauges (not ingested), pretraining on Caravan or LamaH (no Indus stations, and too slow to download; Round 6 tried transfer from GloFAS instead), the recursive-versus-direct forecast ablation (E2), a neural open loop (E7), hand-labelled flood tiles, HAND and the Copernicus GFM comparison (EO-1; inputs do not exist).
 
 ## Biggest next steps
 1. Get measured flows for the other 15 nodes (FFC barrage reports, and the 2015+ gauge data request). Everything above is limited by this.
@@ -63,3 +63,20 @@ Plans: `docs/PLAN_ROUND3.md`, `docs/PLAN_ROUND4.md`, `docs/PLAN_ROUND5.md`. Each
 | S4 | One seasonal-change column learned from GloFAS 2015 to 2021 | 0 of 6 | Fails. The GloFAS curve does nothing. The gauge-based version helps Jinnah lead 14 (+0.43 / +0.31), a standard seasonal baseline, not novel. |
 
 Lesson: the short gauge record (from July 2022) is the bottleneck. More columns hurt; the only repeatable signal is the seasonal cycle at 14 days.
+
+## Round 6 (R1 to R8): every remaining family; one confirmed positive result
+Plan: `docs/PLAN_ROUND6.md` (with amendments 1 and 2, each written before its run). Grids and bars as in Rounds 3 to 5: forward in time, both 2025 and 2026.
+
+| ID | Family | Cells passing | Verdict |
+|---|---|---|---|
+| R1 | Online learning (weekly refits, recency weighting) | 0 of 12 | Fails. Weekly refits move scores by -0.03 to +0.04; down-weighting old years hurts. |
+| R2 | Forecast combination (ridge averaged with persistence) | 0 of 12 | Fails, and worse: the ridge's change is signal, not noise. |
+| R3 | Error correction (newest known error) | 0 of 12 | Fails. Errors are not persistent enough beyond what the lags already carry. |
+| R4 | Pooling across the 7 series (scale-free inputs) | 1 of 12 | Fails. The one cell passes for the unpooled control too. Pooling hurts the headwaters. |
+| R5 | Kernel ridge (RBF) and nearest analogues | 1 of 12 | Fails its bar, but kernel ridge is positive at every main-stem cell. |
+| **R5C** | **Kernel ridge confirmed on 2022 and 2024 (named cells, amendment 1)** | **3 of 6** | **Confirmed.** Chashma lead 1 and Tarbela outflow leads 3 and 7 improve with intervals above 0 in all four years (2022, 2024, 2025, 2026): +0.14 to +0.36, +0.05 to +0.15, +0.13 to +0.35. The gain sits on flood flows at Chashma (65 to 80% of it above 300,000 cfs) and near full pool at Tarbela. Unsafe at Mangla. |
+| R6 | Reservoir physics: full-pool switch to the inflow forecast | 0 of 8 | Fails. The rule holds in the data (outflow = inflow near full pool) but the hard switch adds the inflow forecast's error. |
+| R7 | HBV-type snow and glacier model with ensemble streamflow prediction | 0 of 9 | Fails. Simulates Tarbela inflow well on unseen years (KGE 0.84, 0.85) but does not forecast changes; as a ridge column it hurts as much as its placebo. |
+| R8 | Transfer learning: LSTM pretrained on GloFAS, fine-tuned on gauges | 0 of 9 | Fails. Zero-shot is badly negative; fine-tuning nearly ties the ridge in 2026 only. Cross-basin transfer (GRDC-Caravan) not run: no Indus stations and about 5 KB/s download. |
+
+Lesson: with 2.5 years of gauges, adding information (weather, physics, simulations, other series) does not beat a linear model on the last few days of flows. Only a **different function of the same inputs** does: a smooth nonlinear kernel model captures regulation and flood-flow behaviour where the linear model cannot, and that gain is repeatable across four years.
