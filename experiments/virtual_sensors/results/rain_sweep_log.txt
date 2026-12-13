@@ -82,3 +82,20 @@ mlp_mm: 97s
   graph_transformer_knn fold 0: 21 epochs, val rmse 5.508
   graph_transformer_knn fold 1: 23 epochs, val rmse 5.397
   graph_transformer_knn fold 2: 14 epochs, val rmse 5.868
+  graph_transformer_knn fold 3: 26 epochs, val rmse 5.863
+  graph_transformer_knn fold 4: 15 epochs, val rmse 5.826
+graph_transformer_knn: 3507s
+== variant block
+fold 0 done in 2s
+fold 1 done in 1s
+fold 2 done in 2s
+fold 3 done in 2s
+fold 4 done in 2s
+lightgbm_mm: 148s
+  mlp_mm fold 0: 8 epochs, val rmse 5.816
+  mlp_mm fold 1: 12 epochs, val rmse 5.435
+  mlp_mm fold 2: 10 epochs, val rmse 3.399
+  mlp_mm fold 3: 5 epochs, val rmse 6.031
+  mlp_mm fold 4: 8 epochs, val rmse 5.296
+mlp_mm: 116s
+  graph_transformer_knn fold 0: 13 epochs, val rmse 6.122
