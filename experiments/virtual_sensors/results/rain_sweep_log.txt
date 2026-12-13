@@ -1,0 +1,49 @@
+  mlp fold 0: 5 epochs, val rmse 4.575
+  mlp fold 1: 4 epochs, val rmse 4.158
+  mlp fold 2: 11 epochs, val rmse 4.683
+  mlp fold 3: 8 epochs, val rmse 4.717
+  mlp fold 4: 10 epochs, val rmse 4.783
+mlp: 136s
+  deepsets fold 0: 5 epochs, val rmse 4.718
+  deepsets fold 1: 4 epochs, val rmse 4.144
+  deepsets fold 2: 11 epochs, val rmse 4.798
+  deepsets fold 3: 4 epochs, val rmse 4.992
+  deepsets fold 4: 10 epochs, val rmse 4.873
+deepsets: 976s
+  neighbour_attention fold 0: 12 epochs, val rmse 4.506
+  neighbour_attention fold 1: 5 epochs, val rmse 4.113
+  neighbour_attention fold 2: 10 epochs, val rmse 4.725
+  neighbour_attention fold 3: 12 epochs, val rmse 4.837
+  neighbour_attention fold 4: 8 epochs, val rmse 4.822
+neighbour_attention: 4183s
+== sweep 2 (mm losses)
+  mlp_mm fold 0: 8 epochs, val rmse 4.476
+  mlp_mm fold 1: 5 epochs, val rmse 4.128
+  mlp_mm fold 2: 11 epochs, val rmse 4.614
+  mlp_mm fold 3: 12 epochs, val rmse 4.547
+  mlp_mm fold 4: 7 epochs, val rmse 4.706
+mlp_mm: 174s
+  deepsets_mm fold 0: 12 epochs, val rmse 4.460
+  deepsets_mm fold 1: 5 epochs, val rmse 4.077
+  deepsets_mm fold 2: 12 epochs, val rmse 4.673
+  deepsets_mm fold 3: 12 epochs, val rmse 4.746
+  deepsets_mm fold 4: 8 epochs, val rmse 4.814
+deepsets_mm: 277s
+  neighbour_attention_mm fold 0: 12 epochs, val rmse 4.412
+  neighbour_attention_mm fold 1: 5 epochs, val rmse 4.044
+  neighbour_attention_mm fold 2: 12 epochs, val rmse 4.591
+  neighbour_attention_mm fold 3: 12 epochs, val rmse 4.653
+  neighbour_attention_mm fold 4: 4 epochs, val rmse 4.860
+neighbour_attention_mm: 3234s
+  neighbour_attention_hurdle fold 0: 12 epochs, val rmse 4.390
+  neighbour_attention_hurdle fold 1: 5 epochs, val rmse 4.057
+  neighbour_attention_hurdle fold 2: 5 epochs, val rmse 4.793
+  neighbour_attention_hurdle fold 3: 12 epochs, val rmse 4.587
+  neighbour_attention_hurdle fold 4: 6 epochs, val rmse 4.775
+neighbour_attention_hurdle: 3028s
+  gcn_gaussian fold 0: 19 epochs, val rmse 5.262
+  gcn_gaussian fold 1: 8 epochs, val rmse 5.505
+  gcn_gaussian fold 2: 15 epochs, val rmse 5.419
+  gcn_gaussian fold 3: 11 epochs, val rmse 6.030
+  gcn_gaussian fold 4: 28 epochs, val rmse 5.858
+gcn_gaussian: 1251s

@@ -1,0 +1,60 @@
+  b1 ridge: 0s
+  b1 knn: 0s
+  b1 svr: 18s
+  b1 gaussian_process: 37s
+  b1 random_forest: 20s
+  b1 extra_trees: 8s
+  b1 lightgbm: 9s
+  b1 mlp: 100s
+  b1 lstm: 1884s
+  b1 gru: 1312s
+  b1 tcn: 1051s
+  b1 transformer: 4403s
+
+== b1: median over station ==
+                        nse  log_nse   kge  mape_pct  high_flow_bias_pct
+model                                                                   
+mlp                   0.944    0.963 0.950    12.173              -7.604
+svr                   0.943    0.961 0.961    12.183              -6.114
+extra_trees           0.931    0.931 0.935    14.253              -8.949
+gru                   0.929    0.957 0.955    12.903              -5.314
+lstm                  0.928    0.955 0.959    12.947              -5.735
+transformer           0.927    0.954 0.953    12.773              -6.626
+tcn                   0.927    0.959 0.952    12.461              -6.020
+gaussian_process      0.917    0.933 0.958    13.170              -4.545
+random_forest         0.912    0.916 0.927    15.463              -8.725
+lightgbm              0.908    0.910 0.942    16.173              -6.457
+knn                   0.890    0.908 0.919    17.054             -11.044
+doy_climatology       0.723    0.853 0.839    25.231             -17.083
+ridge                 0.676    0.787 0.698    30.761             -30.007
+glofas_raw            0.505    0.409 0.614    41.026             -19.904
+glofas_bias_corrected 0.154    0.475 0.371    51.409               5.184
+
+station                chashma  ghazi_barotha  jinnah  mangla  tarbela  warsak
+model                                                                         
+mlp                      0.976          0.962   0.936   0.697    0.951   0.841
+svr                      0.972          0.958   0.941   0.736    0.945   0.842
+extra_trees              0.967          0.949   0.920   0.715    0.941   0.783
+gru                      0.971          0.922   0.935   0.760    0.948   0.738
+lstm                     0.973          0.925   0.931   0.744    0.952   0.776
+transformer              0.971          0.923   0.931   0.577    0.944   0.811
+tcn                      0.970          0.919   0.934   0.766    0.945   0.786
+gaussian_process         0.970          0.916   0.918   0.645    0.943   0.850
+random_forest            0.958          0.913   0.911   0.634    0.935   0.728
+lightgbm                 0.956          0.910   0.907   0.643    0.939   0.658
+knn                      0.946          0.885   0.894   0.672    0.917   0.776
+doy_climatology          0.833          0.641   0.781   0.592    0.872   0.665
+ridge                    0.802         -2.120   0.737   0.319    0.871   0.616
+glofas_raw               0.651        -25.632   0.584   0.057    0.780   0.425
+glofas_bias_corrected    0.511        -14.178   0.216   0.092    0.756  -0.161
+  b2 ridge: 0s
+  b2 knn: 0s
+  b2 svr: 19s
+  b2 gaussian_process: 40s
+  b2 random_forest: 13s
+  b2 extra_trees: 7s
+  b2 lightgbm: 18s
+  b2 mlp: 112s
+  b2 lstm: 1139s
+  b2 gru: 1561s
+  b2 tcn: 1064s
