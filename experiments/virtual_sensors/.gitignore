@@ -1,0 +1,3 @@
+# Predictions and caches are derived data: they stay in C:/Darya/data/derived/virtual_sensors (not committed)
+*.pkl
+*.npz
