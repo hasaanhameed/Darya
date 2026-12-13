@@ -47,3 +47,7 @@ neighbour_attention_hurdle: 3028s
   gcn_gaussian fold 3: 11 epochs, val rmse 6.030
   gcn_gaussian fold 4: 28 epochs, val rmse 5.858
 gcn_gaussian: 1251s
+  graph_transformer_knn fold 0: 21 epochs, val rmse 5.057
+  graph_transformer_knn fold 1: 13 epochs, val rmse 5.415
+  graph_transformer_knn fold 2: 14 epochs, val rmse 5.368
+  graph_transformer_knn fold 3: 11 epochs, val rmse 5.959
