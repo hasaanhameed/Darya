@@ -51,3 +51,6 @@ gcn_gaussian: 1251s
   graph_transformer_knn fold 1: 13 epochs, val rmse 5.415
   graph_transformer_knn fold 2: 14 epochs, val rmse 5.368
   graph_transformer_knn fold 3: 11 epochs, val rmse 5.959
+  graph_transformer_knn fold 4: 23 epochs, val rmse 5.936
+graph_transformer_knn: 3916s
+  graph_transformer_full fold 0: 23 epochs, val rmse 4.992
