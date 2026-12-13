@@ -99,3 +99,33 @@ lightgbm_mm: 148s
   mlp_mm fold 4: 8 epochs, val rmse 5.296
 mlp_mm: 116s
   graph_transformer_knn fold 0: 13 epochs, val rmse 6.122
+  graph_transformer_knn fold 1: 19 epochs, val rmse 5.616
+  graph_transformer_knn fold 2: 7 epochs, val rmse 5.652
+  graph_transformer_knn fold 3: 15 epochs, val rmse 5.284
+  graph_transformer_knn fold 4: 6 epochs, val rmse 5.285
+graph_transformer_knn: 2096s
+== variant thin75
+fold 0 done in 1s
+fold 1 done in 2s
+fold 2 done in 2s
+fold 3 done in 2s
+fold 4 done in 2s
+lightgbm_mm: 115s
+  mlp_mm fold 0: 4 epochs, val rmse 6.236
+  mlp_mm fold 1: 7 epochs, val rmse 5.417
+  mlp_mm fold 2: 5 epochs, val rmse 3.865
+  mlp_mm fold 3: 4 epochs, val rmse 5.041
+  mlp_mm fold 4: 8 epochs, val rmse 3.900
+mlp_mm: 66s
+  graph_transformer_knn fold 0: 8 epochs, val rmse 6.349
+  graph_transformer_knn fold 1: 10 epochs, val rmse 5.075
+  graph_transformer_knn fold 2: 28 epochs, val rmse 5.323
+  graph_transformer_knn fold 3: 8 epochs, val rmse 5.577
+  graph_transformer_knn fold 4: 10 epochs, val rmse 5.453
+graph_transformer_knn: 1488s
+== variant thin50
+fold 0 done in 1s
+fold 1 done in 1s
+fold 2 done in 2s
+fold 3 done in 2s
+fold 4 done in 1s

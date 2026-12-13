@@ -102,3 +102,4 @@ tcn                     -0.426        -41.829  -0.568   0.130   -0.669   0.489
   b3 extra_trees: 126s
   b3 lightgbm: 54s
   b3 mlp: 397s
+  b3 lstm: 6338s
