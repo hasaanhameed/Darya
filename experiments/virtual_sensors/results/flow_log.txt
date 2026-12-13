@@ -96,3 +96,9 @@ lstm                    -0.496        -36.782  -0.415   0.302   -0.653   0.489
 tcn                     -0.426        -41.829  -0.568   0.130   -0.669   0.489
   b3 ridge: 2s
   b3 knn: 6s
+  b3 svr: 2972s
+  b3 gaussian_process: 185s
+  b3 random_forest: 260s
+  b3 extra_trees: 126s
+  b3 lightgbm: 54s
+  b3 mlp: 397s
