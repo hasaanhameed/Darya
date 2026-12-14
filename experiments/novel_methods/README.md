@@ -20,6 +20,19 @@ honest uncertainty.**
 | X5 | What did PMD's ~50 new gauges (2011+) buy? | Virtual-gauge RMSE at the 63 old stations fell from 5.49 to 5.24 mm (gain 0.25, CI 0.15–0.33), most of it where the nearest neighbour moved > 10 km closer. By the model's kriging variance, the expansion achieved 34% of an optimal design of the same size (12 optimal sites would match it). X2 shows this optimality is not visible at existing gauge sites. |
 | X6 | Can the virtual gauge give honest ranges? | A single calibrated range looks right on average (81% inside an 80% range) but covers only 32% of wet readings and 20% of heavy ones. **Mondrian conformal** (a separate range per size of the estimate) keeps the average at 82% and raises wet-day coverage to 64% and heavy-rain coverage to 48%. Same-day calibration from the visible gauges helps too. |
 
+## Round 2: going deeper (X7–X9)
+
+| ID | Question | Answer |
+|---|---|---|
+| X7 | Can a virtual gauge give the **probability** of heavy rain, and does indicator kriging (its own, shorter correlogram) beat "amount, then a threshold"? | **Probabilities work; indicator kriging adds nothing.** A logistic calibration of the nested-kriging amount and its error scale gives Brier skill 0.33 at ≥ 20 mm (AUC 0.95) and 0.23 at ≥ 50 mm, and is reliable across bins. The nearest gauge alone has *negative* skill (−0.07 at 20 mm). Plain indicator kriging is slightly worse than the calibrated amount; adding it to the calibration helps by < 0.1% of the Brier score (significant, but negligible). The fitted indicator correlogram has a nugget of about 0.6 in the monsoon: most of the "did it pass 20 mm" signal is not shared at today's gauge spacing, which agrees with X1. One flaw to fix before use: in the monsoon the calibration under-forecasts (mean 0.036 vs 0.041 observed), so it should be fitted per season. |
+| X8 | Can the network itself decide when the two-scale correlogram is safe (to fix X1b's `thin50` loss)? | **Mostly.** Each fold and month picks single or nested by leave-one-out RMSE at visible gauges. It beats ordinary kriging on `main` (−0.070 mm, CI −0.103 to −0.039), `allyears` (−0.059), `block` (−0.024) and `thin75` (−0.040), and beats always-nested on `main` (−0.017) and `thin50` (−0.057). But on sparse networks it still loses a little to ordinary kriging (`thin50` +0.009, `thin25` +0.037, both significant). It chooses nested in 51 of 60 fold-months on `allyears` but only 17 of 60 on `thin25`. Use `kriging_auto` as the default; on very sparse networks, plain ordinary kriging is still safest. |
+| X9 | Can a gauge's rain correlations with its neighbours tell us if its listed coordinates are wrong? | **No; a clear null.** The search could not find its way back from a 40 km shift (23% recovered, median error 52 km after search), and the best-fit point for correctly listed gauges sits a median 51 km away. Daily rain correlations do not pin a gauge down better than about 50 km, so the 6 "flagged" gauges (Dalbandin, Zhob, Jacobabad, Muzaffarabad, Okara, Pattan) should not be trusted. Two of them sit at the edge of the search grid. Limiting the search to nearer gauges (150 or 250 km) did not help. |
+
+**Is anything in Round 2 more novel than Round 1?** Not in a way that changes the picture. X7 gives the first calibrated
+heavy-rain probabilities for Darya's virtual gauges, a useful product. But the "novel" part (indicator kriging) lost
+to the plain route. X8 turns X1b into a safe default but does not raise the ceiling. X9 is a null. The main
+Round 1 conclusion stands: skill is limited by how dense the gauge network is, not by the method.
+
 ## What is new here
 - **An information ceiling for rain virtual gauges**, measured from co-located gauge pairs, and the finding that
   the existing correlogram treats a third of the daily signal as noise.
@@ -39,6 +52,9 @@ honest uncertainty.**
 | `x4_day_offset_qc.py` | Day-offset audit of PMD records against leave-self-out neighbour estimates |
 | `x5_network_expansion.py` | Natural experiment on the 2011–2015 network expansion |
 | `x6_same_day_conformal.py` | Interval methods for virtual rain gauges, coverage on unseen gauges |
+| `x7_heavy_rain_probability.py` | Heavy-rain probabilities: indicator kriging vs calibrated amount; Brier, AUC, reliability |
+| `x8_adaptive_correlogram.py` | Per-month choice of single or nested correlogram by leave-one-out RMSE (`kriging_auto`) |
+| `x9_coordinate_audit.py` | Locates each gauge from its rain correlations; split-half and recovery checks |
 | `make_figures.py` | Figures in `results/figures/` |
 
 ## Running
