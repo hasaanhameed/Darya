@@ -244,3 +244,6 @@ ValueError: torch.cat(): expected a non-empty list of Tensors
   ft_transformer_mm fold 1: 7 epochs, val rmse 4.083
   ft_transformer_mm fold 2: 12 epochs, val rmse 5.005
   ft_transformer_mm fold 3: 12 epochs, val rmse 5.013
+  ft_transformer_mm fold 4: 9 epochs, val rmse 4.740
+ft_transformer_mm: 14817s
+SWEEP_DONE
