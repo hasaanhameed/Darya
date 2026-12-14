@@ -1,6 +1,6 @@
 # Handover: WAPDA back-fill (issue #2) and PMD station links (issue #3)
 
-**Status (2026-12-14, Rohail):** both issues have their code, tests and docs done, each on its own branch off `main`. **Neither branch is pushed yet.** What's left needs data or a database change; see "Next steps" under each issue.
+**Status (2026-12-14, Rohail):** both issues have their code, tests and docs done, each on its own branch off `main`. **Neither branch is pushed yet.** Issue #3's links are loaded into the dev database; issue #2 still needs the WAPDA workbooks. See "Next steps" under each issue.
 
 | Issue | Branch | Decision |
 |---|---|---|
@@ -66,10 +66,15 @@ A station that drains to none of our nodes gets no rows. Links are deleted with 
 | `feat: link PMD rain stations to node catchments` | `app/ingest/pmd/station_linker.py` + 10 tests |
 | `feat: add PMD station link command and loader` | `scripts/link_pmd_stations.py`, `load_station_links` in `app/ingest/pmd/load_to_db.py` + database tests |
 | `docs: document PMD station links in DATA, FLOW, PROGRESS and backend guide` | Rules and first-run results in `docs/DATA.md` |
+| `docs: record the PMD station links load` | Docs say the links are loaded |
 
-Tests: `pytest -m "not integration"` gives 170 passed. The new database tests need the migration applied first.
+Tests: `pytest -m "not integration"` gives 170 passed; the 10 database tests for the new table and loader pass too.
 
-### First run (dry run, approximate coordinates)
+### Loaded into the dev database (2026-12-14)
+- Migration `3039bedb302e` is **applied** and `rain_station_nodes` holds **623 links**. Re-running the load gives the same 623 (no duplicates).
+- **Heads-up:** the dev DB is now on migration `3039bedb302e`, which exists only on `feat/pmd-station-links` until it is merged. Running `alembic` from another branch will say it can't locate that revision. Data and queries are unaffected. Any new migration elsewhere should set `down_revision = "3039bedb302e"`.
+
+### First results (approximate coordinates)
 - The rebuilt catchments match GloFAS's upstream areas within 0.1% at all 21 nodes, so the downloaded map is the right one.
 - **95 of 120 stations** link to a node (623 links). The other 25 are the coast, Thar, western Balochistan and the lower Sindh plains.
 - Balloki has the most local stations (18), because 14 are Lahore city gauges.
@@ -80,9 +85,8 @@ Tests: `pytest -m "not integration"` gives 170 passed. The new database tests ne
 - Full list: `data/pmd/processed/station_links_review.csv` (run the dry run to create it).
 
 ### Next steps
-1. **Apply the migration** to the shared database: `alembic upgrade head` (Hasaan, please confirm first). Then run the database tests with `pytest`.
-2. **Load the links:** `python -m scripts.link_pmd_stations`.
-3. **Check coordinates,** starting with the 23 near-edge stations, against an official station list (e.g. WMO) or a map. Fix `app/ingest/pmd/rain_stations.csv`, then re-run `ingest_pmd` and `link_pmd_stations`.
-4. **Decide the 8 basin-tag disagreements:** keep the tag, or trust the link? Then close issue #3.
+1. **Review and merge `feat/pmd-station-links`** soon, because the dev DB already uses its migration.
+2. **Check coordinates,** starting with the 23 near-edge stations, against an official station list (e.g. WMO) or a map. Fix `app/ingest/pmd/rain_stations.csv`, then re-run `ingest_pmd` and `link_pmd_stations`.
+3. **Decide the 8 basin-tag disagreements:** keep the tag, or trust the link? Then close issue #3.
 
 The GloFAS flow-direction file is not in git. Download it to `data/glofas/raw/ldd_glofas_v4_0.nc` from `http://cemsdata.data.compute.cci2.ecmwf.int/ancillary/glofas/ldd_4.0.nc` (21 MB, public).
