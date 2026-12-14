@@ -33,11 +33,8 @@ Tests: `pytest -m "not integration"` gives 167 passed (157 before, plus 10 new).
 3. **Real load:** `python -m scripts.ingest_wapda`. It replaces all WAPDA rows, so re-running never creates duplicates.
 4. **Update the coverage table** in `docs/DATA.md` with the new numbers, then close issue #2.
 
-## Other notes from this session
-- **Caught up with the remote.** `main` now has the PMD, GloFAS/IMERG and Sentinel-1 work. Ali's `experiments` and `feat/virtual-sensor-experiments` branches are not merged.
-- **Review notes on `experiments`, for when it is merged:**
-  - About 60 experiment modules (6,000 lines) sit in `app/forecast/`, the product package. Most are experiments that did not pass. Suggestion: keep only what the product needs (ridge and kernel ridge, the as-of window, metrics, reference tables) in `app/forecast/`, and move the rest to an experiments area. This needs an ADR.
-  - PyTorch, transformers, Chronos, LightGBM and MLflow were added to the main `requirements.txt`. Suggestion: a separate experiments requirements file, so the API stays light.
-  - ADR-034 says gaps are masked, not filled, but the mid-defence briefing says 1–2 day input gaps were filled. Worth checking which is right.
-  - `experiments/STATE.md` has paths from Ali's machine (`C:\Darya`), and its "folds to use" section still describes Round 1.
-- **Issue #3 (PMD station links)** is next. It needs the GloFAS river-direction file (`data/glofas/raw/ldd_glofas_v4_0.nc`) to rebuild the catchments.
+## Why the database isn't enough
+The re-run needs the raw workbooks. The database only holds each sheet's **current-day** values. The "last year" columns (D, K, W) were read but never stored, so the back-fill can't be built from the database.
+
+## What's next
+- **Issue #3 (PMD station links)** comes after this. It needs the GloFAS river-direction file (`data/glofas/raw/ldd_glofas_v4_0.nc`) to rebuild the catchments.
