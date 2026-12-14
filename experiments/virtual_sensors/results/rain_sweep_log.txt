@@ -169,3 +169,75 @@ Traceback (most recent call last):
                ~~~~~~~~~^^^^^^^^
 ValueError: torch.cat(): expected a non-empty list of Tensors
   ft_transformer_mm fold 0: 12 epochs, val rmse 4.655
+SWEEP_DONE
+== resume 2026-12-14 09:37
+== sweep 2 (mm losses)
+mlp_mm: 0s
+deepsets_mm: 0s
+neighbour_attention_mm: 0s
+neighbour_attention_hurdle: 0s
+gcn_gaussian: 0s
+graph_transformer_knn: 0s
+graph_transformer_full: 0s
+ridge: 0s
+knn: 0s
+svr: 0s
+random_forest: 0s
+extra_trees: 0s
+hist_gbm: 0s
+lightgbm_sqrt: 0s
+== variant allyears
+fold 0 done in 3s
+fold 1 done in 3s
+fold 2 done in 3s
+fold 3 done in 4s
+fold 4 done in 3s
+lightgbm_mm: 0s
+mlp_mm: 0s
+graph_transformer_knn: 0s
+== variant block
+fold 0 done in 3s
+fold 1 done in 2s
+fold 2 done in 2s
+fold 3 done in 2s
+fold 4 done in 3s
+lightgbm_mm: 0s
+mlp_mm: 0s
+graph_transformer_knn: 0s
+== variant thin75
+fold 0 done in 2s
+fold 1 done in 2s
+fold 2 done in 2s
+fold 3 done in 2s
+fold 4 done in 3s
+lightgbm_mm: 0s
+mlp_mm: 0s
+graph_transformer_knn: 0s
+== variant thin50
+fold 0 done in 2s
+fold 1 done in 2s
+fold 2 done in 2s
+fold 3 done in 2s
+fold 4 done in 1s
+lightgbm_mm: 0s
+mlp_mm: 0s
+graph_transformer_knn: 0s
+== variant thin25
+fold 0 done in 2s
+fold 1 done in 1s
+fold 2 done in 2s
+fold 3 done in 1s
+fold 4 done in 1s
+lightgbm_mm: 0s
+mlp_mm: 0s
+Traceback (most recent call last):
+  File "C:\Darya\.claude\worktrees\friendly-shirley-58a331\experiments\virtual_sensors\run_rain_gnn.py", line 243, in <module>
+    main()
+    ~~~~^^
+  File "C:\Darya\.claude\worktrees\friendly-shirley-58a331\experiments\virtual_sensors\run_rain_gnn.py", line 237, in main
+    epochs, val_rmse = run_fold(name, data, fold, args.seed)
+                       ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Darya\.claude\worktrees\friendly-shirley-58a331\experiments\virtual_sensors\run_rain_gnn.py", line 193, in run_fold
+    val_rmse = torch.cat(errors).mean().sqrt().item()
+               ~~~~~~~~~^^^^^^^^
+ValueError: torch.cat(): expected a non-empty list of Tensors
