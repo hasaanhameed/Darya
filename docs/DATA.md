@@ -131,6 +131,13 @@ Key: `–` means no file, `✗` means the file is corrupt, and `1` means a singl
 **Back-filling:** the *last year* columns (D, K, W) give level, inflow and outflow for the same date one year earlier.
 - They agree with the real value from a year earlier in 97% (level), 93% (inflow) and 97% (total outflow) of the cases that can be checked.
 - They can fill **467 days** with no direct sheet: Jul 2021 – Jun 2022, Feb–May 2023, Jul 2023, Aug 2023 (the corrupt file), Oct 2023, Dec 2023 and a few single days.
+- **How they are used (ADR-048):**
+  - A back-filled row is stored only when that station and day has no real sheet. Real sheets always win.
+  - It is flagged `from_last_year_column`, keeps the flags of the sheet it came from, and gets the same suspect-value checks. `source_file` and `sheet` name that later sheet.
+  - Only level, inflow and total outflow are filled. Turbine and other outflow and the irrigation indent stay empty.
+  - Sheets dated 29 Feb are not used, because they have no matching day a year earlier.
+  - Where a real sheet exists and a value differs, the real value is kept and the difference is listed in `data/wapda/processed/backfill_disagreements.csv`.
+  - **Availability:** a back-filled value was published with the later sheet, one year after the day it describes. Backtests must not use it before then.
 
 ### Known quality issues
 Survey of 2026-10-18 over all 1,319 day sheets.
@@ -171,6 +178,7 @@ Each row in `daily_observations` has a `flags` list. Rows with any flag marked *
 | `date_from_sheet` | A sheet copied from a month with no file; stored under the date written in it | no |
 | `date_typo` | The date cell was wrong; stored under the expected date | no |
 | `date_unreadable` | No date could be read; stored under the expected date | no |
+| `from_last_year_column` | Back-filled from the "last year" columns of the sheet one year later (ADR-048). Matches real values in 93–97% of checked cases. Available only from that later sheet | no |
 | `outflow_sum_mismatch` | Total outflow ≠ turbine + other (+ T-4 for Tarbela). Common in floods; total outflow is still trusted | no |
 
 The first full run (2026-10-18) kept 7,668 rows (1,278 days × 6 stations).
