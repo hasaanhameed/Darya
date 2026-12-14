@@ -84,9 +84,22 @@ Tests: `pytest -m "not integration"` gives 170 passed; the 10 database tests for
   - Bahawalpur Airport, Khanpur, Rahim Yar Khan, Padidan and Nawabshah (tagged `indus`) drain to no node, because on the GloFAS map those flat plains don't reach a river node.
 - Full list: `data/pmd/processed/station_links_review.csv` (run the dry run to create it).
 
+### Coordinate check of the 23 near-edge stations (2026-12-14)
+Compared against the WMO station register (OSCAR) and NOAA's station list, then re-linked with the official coordinates to see whether anything changes. Both registers round to the nearest minute (about 1.8 km), and some WMO entries are clearly wrong (Murree, Sukkur and Sialkot Airport are 30–46 km off), so they don't simply replace our values.
+- **17 stations: confirmed.** Official coordinates give the same link: Babusar Top, Bahawalnagar, Bahawalpur, Bhakkar, Chakwal, Chakwal (MUR), Kohat, Kot Addu, Lahore Airport, Mianwali, Murree, Okara, Risalpur, Rohri, Sahiwal, Sialkot Airport, Sukkur.
+- **2 stations: not in either register** (local PMD gauges): Lahore Tajpura, Noorpur Thal.
+- **4 stations: the link changes, so a person must decide:**
+
+| Station | Ours → link | Official → link | Note |
+|---|---|---|---|
+| Mangla | 33.12, 73.64 → Mangla | 33.067, 73.633 (WMO 41576) → Rasul | Is the gauge at the dam or below it in Mangla Cantt? Below the dam, Rasul is right |
+| Hyderabad | 25.38, 68.37 → Kotri | 25.383, 68.417 (WMO 41764) → none | 5 km apart on flat ground; the GloFAS map drains the eastern side to no node |
+| Malam Jabba | 34.80, 72.57 → Nowshera | 34.75, 72.90 (WMO 41525) → Tarbela | The WMO point is in Shangla, not at Malam Jabba; likely a register error. Keep ours |
+| Bahawalpur Airport | 29.35, 71.72 → none | 29.40, 71.783 (WMO 41701) → Panjnad | WMO gives the airport the same point as the city station; ours is at the real airport. Keep ours |
+
 ### Next steps
 1. **Review and merge `feat/pmd-station-links`** soon, because the dev DB already uses its migration.
-2. **Check coordinates,** starting with the 23 near-edge stations, against an official station list (e.g. WMO) or a map. Fix `app/ingest/pmd/rain_stations.csv`, then re-run `ingest_pmd` and `link_pmd_stations`.
+2. **Decide Mangla and Hyderabad** (see the table above). If a coordinate changes, fix `app/ingest/pmd/rain_stations.csv`, then re-run `ingest_pmd` and `link_pmd_stations`.
 3. **Decide the 8 basin-tag disagreements:** keep the tag, or trust the link? Then close issue #3.
 
 The GloFAS flow-direction file is not in git. Download it to `data/glofas/raw/ldd_glofas_v4_0.nc` from `http://cemsdata.data.compute.cci2.ecmwf.int/ancillary/glofas/ldd_4.0.nc` (21 MB, public).
