@@ -1,4 +1,4 @@
-# The warning layer: research notes and experiments (W1, W2)
+# The warning layer: research notes and experiments (W1–W3)
 
 Darya is a **decision-support tool**. It does not issue flood warnings: in Pakistan, the PMD Flood Forecasting Division (FFD) and NDMA/PDMAs have that job. Throughout this note, "alert" means an alert shown to the analysts who use Darya, never a public warning.
 
@@ -64,6 +64,24 @@ Darya's forecasting work so far, E1–E9 and N1–N6 on the `experiments` branch
   - Show probabilities, not just a category.
   - Let the switch-on probability be a setting (it equals cost/loss).
   - Use hysteresis rather than persistence to keep alerts stable.
+
+### W3 result: adding satellite rain over the catchment
+
+The W1 forecaster was refitted with IMERG Late catchment rainfall, on the day and as a 3-day total. The rain data is published the next day, so it is used only up to the latest flow day.
+
+**What improved:**
+- Brier skill for exceeding Low: 0.72 → 0.75 at 1 day ahead, 0.60 → 0.64 at 2 days, 0.51 → 0.53 at 3 days.
+- Economic value at cost/loss 0.1, 1 day ahead: 0.78 → 0.83.
+- Events warned by hysteresis alerts at p = 0.2: 47 → 51 of 66.
+
+**The cost:** alerts become jumpier.
+- At p = 0.2, on/off switches rose from 119 to 155.
+- False-alarm episodes rose from 11 to 25.
+
+**What it means:**
+- Rain makes the probabilities better but noisier day to day.
+- In the build, pair rain inputs with a wider hysteresis gap, or smooth the probability over issue days.
+- That pairing was not tested here.
 
 ### W2 result: GloFAS as a stand-in where there is no sensor
 
