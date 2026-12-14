@@ -248,7 +248,7 @@ data/pmd/
   - `local`: the first node it reaches (at most one).
 - It also writes `data/pmd/processed/station_links_review.csv`: one row per station with its local node, how many nodes it reaches, `near_catchment_edge` and `basin_tag_disagrees`.
 - **Re-run it after every `ingest_pmd` load.** Replacing `rain_stations` deletes the links.
-- **First run (2026-12-14, dry run, approximate coordinates):**
+- **First load (2026-12-14, dev DB, approximate coordinates):**
   - 95 of 120 stations link to a node (623 links: 95 local, 528 catchment). The other 25 are the coast, Thar, western Balochistan and the lower Sindh plains.
   - Balloki has the most local stations (18), because 14 of them are Lahore city gauges.
   - **23 stations are near a catchment edge,** so a ±5 km error could change their link. Check these coordinates first.
