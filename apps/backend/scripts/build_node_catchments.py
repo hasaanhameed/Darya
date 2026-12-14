@@ -12,17 +12,14 @@ import sys
 from pathlib import Path
 
 import pandas as pd
-import xarray as xr
 
-from app.ingest.imerg.catchment_builder import imerg_cell_weights, trace_catchments
+from app.ingest.imerg.catchment_builder import imerg_cell_weights, read_ldd, trace_catchments
 from app.ingest.imerg.request_builder import BBOX
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 DEFAULT_LDD_FILE = REPO_ROOT / "data" / "glofas" / "raw" / "ldd_glofas_v4_0.nc"
 NODE_GRID_CELLS_FILE = Path(__file__).resolve().parents[1] / "app" / "ingest" / "glofas" / "node_grid_cells.csv"
 WEIGHTS_FILE = REPO_ROOT / "data" / "imerg" / "processed" / "catchment_weights.csv"
-# Trace on a window wider than the IMERG area, so a catchment running past it would show up in the check below.
-TRACE_WINDOW = {"lat": slice(42, 20), "lon": slice(55, 90)}
 
 
 def print_summary(weights: pd.DataFrame, cells: pd.DataFrame) -> None:
@@ -38,9 +35,7 @@ def main() -> None:
     args = parser.parse_args()
 
     cells = pd.read_csv(NODE_GRID_CELLS_FILE)
-    with xr.open_dataset(args.ldd_file) as dataset:
-        ldd = dataset["ldd"].sel(TRACE_WINDOW).load()
-    weights = imerg_cell_weights(trace_catchments(ldd, cells))
+    weights = imerg_cell_weights(trace_catchments(read_ldd(args.ldd_file), cells))
 
     west, south, east, north = BBOX
     outside = weights[~weights["lat"].between(south, north) | ~weights["lon"].between(west, east)]
