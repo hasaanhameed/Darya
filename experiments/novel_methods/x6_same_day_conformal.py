@@ -19,7 +19,7 @@ Methods differ only in how q is chosen:
 Scored on hidden gauges (5 station folds, test days 2010-2015): coverage (all, monsoon, rain >= 20 mm) and mean width.
 Nominal 80% and 90%.
 
-Run from this folder: python x6_same_day_conformal.py
+Run from this folder: python x6_same_day_conformal.py [variant]   (default main; seed1-seed4 for other folds)
 """
 
 import sys
@@ -149,12 +149,14 @@ def summarise(table):
 
 
 def main():
-    RESULTS.mkdir(parents=True, exist_ok=True)
-    data = load_rain_data("main")
+    variant = sys.argv[1] if len(sys.argv) > 1 else "main"
+    out = RESULTS if variant == "main" else RESULTS / variant
+    out.mkdir(parents=True, exist_ok=True)
+    data = load_rain_data(variant)
     xy = projected_km(data.lat, data.lon)
     table = pd.concat([run_fold(data, xy, fold) for fold in range(N_FOLDS)])
     summary = summarise(table)
-    summary.to_csv(RESULTS / "interval_scores.csv", index=False)
+    summary.to_csv(out / "interval_scores.csv", index=False)
     with pd.option_context("display.width", 250, "display.float_format", "{:.3f}".format):
         print(summary.to_string(index=False))
 
