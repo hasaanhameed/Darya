@@ -25,14 +25,19 @@ N_FOLDS = 5
 FOLD_SEED = 42
 EARTH_RADIUS_KM = 6371.0
 
-# Experiment variants: (fold scheme, fraction of visible gauges kept, train on all years)
+# Experiment variants: (fold scheme, fraction of visible gauges kept, train on all years, fold seed)
 VARIANTS = {
-    "main": ("random", 1.0, False),
-    "block": ("block", 1.0, False),  # folds are 5 contiguous regions, not random stations
-    "thin75": ("random", 0.75, False),  # a random 25% of the visible gauges removed from the network
-    "thin50": ("random", 0.50, False),
-    "thin25": ("random", 0.25, False),
-    "allyears": ("random", 1.0, True),  # visible gauges' 2010-2015 days also used for training
+    "main": ("random", 1.0, False, FOLD_SEED),
+    "block": ("block", 1.0, False, FOLD_SEED),  # folds are 5 contiguous regions, not random stations
+    "thin75": ("random", 0.75, False, FOLD_SEED),  # a random 25% of the visible gauges removed from the network
+    "thin50": ("random", 0.50, False, FOLD_SEED),
+    "thin25": ("random", 0.25, False, FOLD_SEED),
+    "allyears": ("random", 1.0, True, FOLD_SEED),  # visible gauges' 2010-2015 days also used for training
+    # "main" with other random station folds, to check that results do not depend on one split
+    "seed1": ("random", 1.0, False, 1),
+    "seed2": ("random", 1.0, False, 2),
+    "seed3": ("random", 1.0, False, 3),
+    "seed4": ("random", 1.0, False, 4),
 }
 
 
@@ -70,8 +75,8 @@ def haversine_km(lat1, lon1, lat2, lon2):
     return 2 * EARTH_RADIUS_KM * np.arcsin(np.sqrt(a))
 
 
-def random_station_folds(n_stations: int) -> np.ndarray:
-    rng = np.random.default_rng(FOLD_SEED)
+def random_station_folds(n_stations: int, seed: int) -> np.ndarray:
+    rng = np.random.default_rng(seed)
     folds = np.arange(n_stations) % N_FOLDS
     rng.shuffle(folds)
     return folds
@@ -87,7 +92,7 @@ def block_station_folds(lat, lon) -> np.ndarray:
 
 
 def load_rain_data(variant: str = "main") -> RainData:
-    scheme, keep_fraction, _ = VARIANTS[variant]
+    scheme, keep_fraction, _, seed = VARIANTS[variant]
     stations = pd.read_csv(CACHE_DIR / "pmd_stations.csv")
     rain_long = pd.read_pickle(CACHE_DIR / "pmd_rainfall_clean.pkl")
     wide = rain_long.pivot(index="observed_on", columns="station_id", values="rainfall_mm")
@@ -96,10 +101,10 @@ def load_rain_data(variant: str = "main") -> RainData:
     lat = stations["lat"].to_numpy()
     lon = stations["lon"].to_numpy()
     distance = haversine_km(lat[:, None], lon[:, None], lat[None, :], lon[None, :])
-    folds = random_station_folds(len(wide.columns)) if scheme == "random" else block_station_folds(lat, lon)
+    folds = random_station_folds(len(wide.columns), seed) if scheme == "random" else block_station_folds(lat, lon)
     # Thinning: removed gauges are never neighbours or training targets. Hidden (scored) gauges are kept,
     # so every density is scored on exactly the same test rows.
-    removed = np.random.default_rng(FOLD_SEED + 1).random(len(folds)) >= keep_fraction
+    removed = np.random.default_rng(seed + 1).random(len(folds)) >= keep_fraction
     return RainData(
         dates=wide.index,
         station_ids=wide.columns.to_numpy(),
