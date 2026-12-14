@@ -23,6 +23,14 @@ ROW_FLAGS = [f"not_numeric_{name}" for name in NUMBER_FIELDS] + [
     "suspect_outflow_total_cfs",
 ]
 
+# Back-filling (ADR-048): each sheet also gives these values for the same date one year earlier.
+LAST_YEAR_COLUMNS = {
+    "level_ft": "level_ft_last_year",
+    "inflow_cfs": "inflow_cfs_last_year",
+    "outflow_total_cfs": "outflow_total_cfs_last_year",
+}
+BACKFILL_FLAG = "from_last_year_column"
+
 NEIGHBOUR_WINDOW_DAYS = 7  # centred on the value being checked
 MIN_NEIGHBOURS_FOR_MEDIAN = 3
 SUSPECT_LEVEL_JUMP_FT = 15
@@ -40,6 +48,8 @@ OUTPUT_COLUMNS = [
 class CleaningReport:
     stale_copies: list[str] = field(default_factory=list)  # sheets skipped as copies of another day
     conflicts: list[str] = field(default_factory=list)  # days where two sheets competed and one was dropped
+    # values where a real sheet and next year's "last year" column disagree (the real value is kept)
+    backfill_disagreements: pd.DataFrame = field(default_factory=pd.DataFrame)
 
 
 def clean_sheets(raw: pd.DataFrame) -> tuple[pd.DataFrame, CleaningReport]:
@@ -56,6 +66,8 @@ def clean_sheets(raw: pd.DataFrame) -> tuple[pd.DataFrame, CleaningReport]:
     rows = raw[raw["station"] != T4_STATION].merge(
         sheets[SHEET_KEY + ["observed_on", "t4_turbine_cfs"] + SHEET_FLAGS], on=SHEET_KEY
     )
+    backfill = backfill_rows(rows, report)
+    rows = pd.concat([rows.assign(**{BACKFILL_FLAG: False}), backfill], ignore_index=True)
     rows = flag_outflow_mismatch(rows)
     rows = flag_suspect_values(rows)
     return to_output(rows), report
@@ -63,7 +75,8 @@ def clean_sheets(raw: pd.DataFrame) -> tuple[pd.DataFrame, CleaningReport]:
 
 def to_numbers(cells: pd.Series) -> tuple[pd.Series, pd.Series]:
     """Return (numbers, unreadable). Blanks and "-" mean "no value"; other text that isn't a number is unreadable."""
-    text = cells.map(lambda cell: "" if pd.isna(cell) else str(cell)).str.strip().str.replace(",", "")
+    text = cells.map(lambda cell: "" if pd.isna(cell) else str(cell)).astype(str)  # astype: an empty column stays text
+    text = text.str.strip().str.replace(",", "")
     blank = text.isin(["", "-"])
     numbers = pd.to_numeric(text.where(~blank), errors="coerce")
     unreadable = ~blank & numbers.isna()
@@ -143,6 +156,50 @@ def flag_repeated_days(sheets: pd.DataFrame) -> pd.DataFrame:
     return sheets.assign(repeated_previous_day=previous_day.map(fingerprint_by_day) == sheets["fingerprint"])
 
 
+def backfill_rows(rows: pd.DataFrame, report: CleaningReport) -> pd.DataFrame:
+    """Rows for the same date one year earlier, read from each sheet's "last year" columns (ADR-048).
+
+    A back-filled row keeps its sheet's flags and source, gets the `from_last_year_column` flag,
+    and is kept only where no real row exists for that station and day. Real rows always win;
+    where they disagree with the back-filled value, the difference goes into the report.
+    """
+    is_29_february = (rows["observed_on"].dt.month == 2) & (rows["observed_on"].dt.day == 29)
+    backfill = rows[~is_29_february].copy()
+    backfill["observed_on"] = backfill["observed_on"] - pd.DateOffset(years=1)
+    for name, last_year_name in LAST_YEAR_COLUMNS.items():
+        backfill[name], backfill[f"not_numeric_{name}"] = to_numbers(backfill[last_year_name])
+    # the "last year" columns hold no outflow split and no indent
+    backfill[["outflow_turbine_cfs", "outflow_other_cfs", "t4_turbine_cfs"]] = np.nan
+    backfill[["not_numeric_outflow_turbine_cfs", "not_numeric_outflow_other_cfs"]] = False
+    backfill["irrigation_indent"] = None
+    backfill[BACKFILL_FLAG] = True
+    backfill = backfill[backfill[list(LAST_YEAR_COLUMNS)].notna().any(axis=1)]
+
+    key = ["station", "observed_on"]
+    has_real_row = pd.MultiIndex.from_frame(backfill[key]).isin(pd.MultiIndex.from_frame(rows[key]))
+    report.backfill_disagreements = find_disagreements(rows, backfill[has_real_row])
+    return backfill[~has_real_row]
+
+
+def find_disagreements(rows: pd.DataFrame, backfill: pd.DataFrame) -> pd.DataFrame:
+    """One row per value where a real row and a back-filled row for the same station and day differ."""
+    both = backfill.merge(rows[["station", "observed_on", *LAST_YEAR_COLUMNS]], on=["station", "observed_on"], suffixes=("_backfill", "_real"))
+    parts = []
+    for name in LAST_YEAR_COLUMNS:
+        real, copy = both[f"{name}_real"], both[f"{name}_backfill"]
+        differs = both[real.notna() & copy.notna() & (real != copy)]
+        parts.append(pd.DataFrame({
+            "node_id": differs["station"],
+            "observed_on": differs["observed_on"].dt.date,
+            "field": name,
+            "real_value": differs[f"{name}_real"],
+            "last_year_value": differs[f"{name}_backfill"],
+            "source_file": differs["source_file"],
+            "sheet": differs["sheet"],
+        }))
+    return pd.concat(parts, ignore_index=True).sort_values(["observed_on", "node_id", "field"], ignore_index=True)
+
+
 def flag_outflow_mismatch(rows: pd.DataFrame) -> pd.DataFrame:
     """Total outflow should be turbine + other. It often isn't in floods (spillway flow left out of "other")."""
     t4_part = rows["t4_turbine_cfs"].where(rows["station"] == "tarbela", 0)
@@ -174,7 +231,7 @@ def flag_suspect_values(rows: pd.DataFrame) -> pd.DataFrame:
 
 def to_output(rows: pd.DataFrame) -> pd.DataFrame:
     """Shape the rows like the daily_observations table."""
-    flag_names = SHEET_FLAGS + ROW_FLAGS
+    flag_names = SHEET_FLAGS + ROW_FLAGS + [BACKFILL_FLAG]
     output = rows.rename(columns={"station": "node_id"})
     output["observed_on"] = output["observed_on"].dt.date
     output["irrigation_indent_raw"] = output["irrigation_indent"].map(indent_text)

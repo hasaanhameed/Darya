@@ -20,7 +20,7 @@ pip install -r requirements.txt
 | Run API | `uvicorn app.main:app --reload` (docs at `/docs`) |
 | Tests | `pytest` (fast only: `pytest -m "not integration"`) |
 | Migrations | `alembic revision --autogenerate -m "<msg>"`, then `alembic upgrade head` |
-| WAPDA load | `python -m scripts.ingest_wapda` (`--dry-run` writes only `data/wapda/processed/review.csv`) |
+| WAPDA load | `python -m scripts.ingest_wapda` (`--dry-run` writes only `review.csv` and `backfill_disagreements.csv` to `data/wapda/processed/`) |
 | PMD rainfall | `python -m scripts.ingest_pmd` replaces `rain_stations` (from `app/ingest/pmd/rain_stations.csv`) and `pmd_rainfall`. `--dry-run` only writes `review.csv`, `impossible_day_values.csv` and `duplicate_conflicts.csv` to `data/pmd/processed/` |
 | GloFAS load | `python -m scripts.ingest_glofas --start 2015-01-01 [--end YYYY-MM-DD] [--dry-run]` (needs `EWDS_API_KEY`; files are cached in `data/glofas/raw/`) |
 | GloFAS cells | `python -m scripts.match_glofas_cells` (re-creates `app/ingest/glofas/node_grid_cells.csv`; review it before committing) |
