@@ -26,6 +26,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "virtual_sensors"))
 from flow_data import OBS_FILE, load_flow_tables  # noqa: E402
 
 RESULTS = Path(__file__).parent / "results" / "x3"
+DERIVED = Path("C:/Darya/data/derived/novel_methods")
 MIN_COVERAGE = 0.95
 # reach -> (WAPDA station whose outflow enters the reach, kind of reach)
 REACHES = {
@@ -134,7 +135,8 @@ def score(table):
 def main():
     RESULTS.mkdir(parents=True, exist_ok=True)
     table = ungauged(gauged(build_table()))
-    table.to_csv(RESULTS / "scenes_with_predictions.csv", index=False)
+    DERIVED.mkdir(parents=True, exist_ok=True)
+    table.to_csv(DERIVED / "x3_scenes_with_predictions.csv", index=False)
     scores = score(table)
     scores.to_csv(RESULTS / "scores_by_reach.csv", index=False)
     with pd.option_context("display.width", 250, "display.max_columns", 30, "display.float_format", "{:.2f}".format):
