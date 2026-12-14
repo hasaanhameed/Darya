@@ -333,6 +333,23 @@ This is a log of significant technical decisions, kept as lightweight ADRs.
   - The images are not corrected for brightness on slopes, which matters in the mountains but hardly on the flood plains.
   - We depend on Google's terms and quota, which changed in 2026.
 
+## ADR-048: Back-fill missing WAPDA days from the "last year" columns
+- Date: 2026-12-14
+- Status: Accepted (refines ADR-017; numbered 048 because ADR-028 to ADR-047 are taken on the unmerged `experiments` branch)
+- Context:
+  - Every WAPDA day sheet also gives level (col D), inflow (col K) and total outflow (col W) for the same date one year earlier. These can fill about 467 days that have no sheet of their own, including Jul 2021 – Jun 2022 (GitHub issue #2).
+  - Where both exist, the copies match the real values in about 97% (level), 93% (inflow) and 97% (total outflow) of cases, so they must stay distinguishable from real values.
+- Decision:
+  - **Same table, same source, with a flag.** Back-filled rows go into `daily_observations` under `wapda_hydel_synopsis`, flagged `from_last_year_column`. Only level, inflow and total outflow are filled; turbine and other outflow and the irrigation indent stay empty.
+  - **Real sheets always win.** A back-filled row is kept only when no real row exists for that station and day.
+  - **Disagreements are listed, not stored.** Where a real row exists and a value differs, the real value is kept and the difference goes to `data/wapda/processed/backfill_disagreements.csv`.
+  - **29 Feb is skipped.** A sheet dated 29 Feb has no matching day a year earlier.
+  - **Same checks and flags as real rows.** A back-filled row inherits the flags of the sheet it came from (e.g. `repeated_previous_day`) and goes through the same suspect-value checks. `source_file` and `sheet` name that later sheet.
+- Consequences:
+  - About one extra year of measured history, mostly before Jul 2022.
+  - **Availability:** a back-filled value was published one year after the day it describes, with the sheet in `source_file`/`sheet`. Backtests that replay a past day must treat it as available from that later sheet, never from the day itself.
+  - Models can leave back-filled rows out by filtering on the flag.
+
 ---
 
 ## Proposed (not yet decided)
