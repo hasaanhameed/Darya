@@ -116,3 +116,24 @@ tcn                     -0.426        -41.829  -0.568   0.130   -0.669   0.489
   b3 lstm: 4660s
   b3 gru: 7101s
   b3 tcn: 2062s
+  b3 transformer: 12679s
+
+== b3: median over node ==
+                            nse  log_nse   kge  mape_pct  high_flow_bias_pct
+model                                                                       
+random_forest             0.982    0.916 0.945     7.456              -1.815
+extra_trees               0.966    0.845 0.907     7.848              -4.255
+lstm                      0.963    0.913 0.877    22.068              -1.651
+lightgbm                  0.962    0.896 0.882    12.156              -0.528
+area_ratio_upstream       0.962    0.944 0.862    14.160               7.841
+area_ratio_best_available 0.962    0.924 0.862    12.164               6.092
+transformer               0.958    0.952 0.870    14.820               2.763
+tcn                       0.927    0.868 0.827    19.419              -2.935
+mlp                       0.920    0.917 0.780    13.365             -10.758
+gru                       0.912    0.863 0.788    22.746              -0.982
+svr                       0.873    0.896 0.763    18.959              -6.867
+area_ratio_downstream     0.865    0.809 0.781    22.661              -9.209
+gaussian_process          0.813    0.824 0.645    29.737              -4.724
+knn                       0.789    0.839 0.779    24.293             -13.680
+ridge                     0.228    0.699 0.165    37.133              24.431
+
