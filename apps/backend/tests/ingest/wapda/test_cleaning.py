@@ -217,3 +217,98 @@ def test_flags_outflow_total_that_does_not_add_up():
     chashma = row_for(rows, "chashma", dt.date(2022, 8, 28))
     assert "outflow_sum_mismatch" in chashma["flags"]
     assert chashma["outflow_total_cfs"] == 516468
+
+
+# --- back-filling from the "last year" columns (ADR-048) ---
+
+LAST_YEAR_VALUES = {"level_ft_last_year": 1450.5, "inflow_cfs_last_year": 41000, "outflow_total_cfs_last_year": 40000}
+
+
+def test_backfills_day_with_no_sheet_from_next_years_sheet():
+    sheet = make_sheet(dt.date(2024, 3, 15), changes={"tarbela": LAST_YEAR_VALUES})
+
+    rows, _ = clean(sheet)
+
+    tarbela = row_for(rows, "tarbela", dt.date(2023, 3, 15))
+    assert (tarbela["level_ft"], tarbela["inflow_cfs"], tarbela["outflow_total_cfs"]) == (1450.5, 41000, 40000)
+    assert tarbela["flags"] == ["from_last_year_column"]
+    assert (tarbela["source_file"], tarbela["sheet"]) == ("Mar-2024.xls", "15")
+
+
+def test_backfilled_row_has_no_outflow_split_or_indent():
+    rows, _ = clean(make_sheet(dt.date(2024, 3, 15), changes={"tarbela": LAST_YEAR_VALUES}))
+
+    tarbela = row_for(rows, "tarbela", dt.date(2023, 3, 15))
+    assert pd.isna(tarbela["outflow_turbine_cfs"]) and pd.isna(tarbela["outflow_other_cfs"])
+    assert tarbela["irrigation_indent_raw"] is None
+
+
+def test_no_backfilled_row_when_last_year_cells_are_blank():
+    rows, _ = clean(make_sheet(dt.date(2024, 3, 15)))
+    assert set(rows["observed_on"]) == {dt.date(2024, 3, 15)}
+
+
+def test_real_sheet_wins_over_backfilled_value():
+    real = make_sheet(dt.date(2023, 3, 15))
+    next_year = make_sheet(dt.date(2024, 3, 15), changes={"tarbela": LAST_YEAR_VALUES})
+
+    rows, _ = clean(real, next_year)
+
+    tarbela = rows[(rows["node_id"] == "tarbela") & (rows["observed_on"] == dt.date(2023, 3, 15))]
+    assert len(tarbela) == 1
+    assert tarbela.iloc[0]["source_file"] == "Mar-2023.xls"
+    assert "from_last_year_column" not in tarbela.iloc[0]["flags"]
+
+
+def test_reports_where_real_and_backfilled_values_disagree():
+    real = make_sheet(dt.date(2023, 3, 15))
+    real_inflow = row_for(clean(real)[0], "tarbela", dt.date(2023, 3, 15))["inflow_cfs"]
+    next_year = make_sheet(dt.date(2024, 3, 15), changes={"tarbela": {"inflow_cfs_last_year": real_inflow + 500}})
+
+    _, report = clean(real, next_year)
+
+    disagreement = report.backfill_disagreements.iloc[0]
+    assert len(report.backfill_disagreements) == 1
+    assert (disagreement["node_id"], disagreement["observed_on"], disagreement["field"]) == ("tarbela", dt.date(2023, 3, 15), "inflow_cfs")
+    assert (disagreement["real_value"], disagreement["last_year_value"]) == (real_inflow, real_inflow + 500)
+
+
+def test_matching_backfilled_value_is_not_a_disagreement():
+    real = make_sheet(dt.date(2023, 3, 15))
+    real_inflow = row_for(clean(real)[0], "tarbela", dt.date(2023, 3, 15))["inflow_cfs"]
+    next_year = make_sheet(dt.date(2024, 3, 15), changes={"tarbela": {"inflow_cfs_last_year": real_inflow}})
+
+    _, report = clean(real, next_year)
+
+    assert report.backfill_disagreements.empty
+
+
+def test_does_not_backfill_from_29_february():
+    rows, _ = clean(make_sheet(dt.date(2024, 2, 29), changes={"tarbela": LAST_YEAR_VALUES}))
+    assert set(rows["observed_on"]) == {dt.date(2024, 2, 29)}
+
+
+def test_backfilled_row_keeps_its_sheets_flags():
+    copied = make_sheet(dt.date(2024, 4, 15), date_in_sheet=dt.date(2024, 3, 15), changes={"tarbela": LAST_YEAR_VALUES})
+
+    rows, _ = clean(copied)
+
+    assert row_for(rows, "tarbela", dt.date(2023, 3, 15))["flags"] == ["date_from_sheet", "from_last_year_column"]
+
+
+def test_flags_unparseable_last_year_value_as_not_numeric():
+    rows, _ = clean(make_sheet(dt.date(2024, 3, 15), changes={"tarbela": {**LAST_YEAR_VALUES, "level_ft_last_year": "1450.5.2"}}))
+
+    tarbela = row_for(rows, "tarbela", dt.date(2023, 3, 15))
+    assert pd.isna(tarbela["level_ft"])
+    assert "not_numeric_level_ft" in tarbela["flags"]
+
+
+def test_flags_backfilled_value_far_from_neighbours_as_suspect():
+    week = days(dt.date(2024, 3, 12), 7)
+    inflows = [41000, 41200, 41100, 580060, 41300, 41250, 41400]
+    sheets = [make_sheet(d, changes={"warsak": {"inflow_cfs_last_year": inflow}}) for d, inflow in zip(week, inflows)]
+
+    rows, _ = clean(*sheets)
+
+    assert "suspect_inflow_cfs" in row_for(rows, "warsak", dt.date(2023, 3, 15))["flags"]
