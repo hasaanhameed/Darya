@@ -97,9 +97,11 @@ Compared against the WMO station register (OSCAR) and NOAA's station list, then 
 | Malam Jabba | 34.80, 72.57 → Nowshera | 34.75, 72.90 (WMO 41525) → Tarbela | The WMO point is in Shangla, not at Malam Jabba; likely a register error. Keep ours |
 | Bahawalpur Airport | 29.35, 71.72 → none | 29.40, 71.783 (WMO 41701) → Panjnad | WMO gives the airport the same point as the city station; ours is at the real airport. Keep ours |
 
+**Decision (2026-12-14, Rohail): keep our coordinates for all four, for now.** `rain_stations.csv` is unchanged. Mangla and Hyderabad stay open until someone confirms where the gauges are (Mangla: above or below the dam? Hyderabad: city or old airport?), on a map or with PMD.
+
 ### Next steps
 1. **Review and merge `feat/pmd-station-links`** soon, because the dev DB already uses its migration.
-2. **Decide Mangla and Hyderabad** (see the table above). If a coordinate changes, fix `app/ingest/pmd/rain_stations.csv`, then re-run `ingest_pmd` and `link_pmd_stations`.
+2. **Confirm the Mangla and Hyderabad gauge locations** (see the table above). If a coordinate changes, fix `app/ingest/pmd/rain_stations.csv`, then re-run `ingest_pmd` and `link_pmd_stations`.
 3. **Decide the 8 basin-tag disagreements:** keep the tag, or trust the link? Then close issue #3.
 
 The GloFAS flow-direction file is not in git. Download it to `data/glofas/raw/ldd_glofas_v4_0.nc` from `http://cemsdata.data.compute.cci2.ecmwf.int/ancillary/glofas/ldd_4.0.nc` (21 MB, public).
