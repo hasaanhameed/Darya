@@ -1,0 +1,16 @@
+                                     0              1                        2                       3                        4
+candidate               ensemble_stack  ensemble_mean  ensemble_stack@allyears  ensemble_mean@allyears  ensemble_stack@allyears
+baseline                  kriging_auto   kriging_auto          mlp_mm@allyears         mlp_mm@allyears    kriging_auto@allyears
+rmse_candidate                   5.694          5.713                    5.674                   5.670                    5.674
+rmse_baseline                    5.748          5.748                    5.734                   5.734                    5.744
+rmse_diff                       -0.054         -0.034                   -0.060                  -0.063                   -0.070
+diff_ci_low                     -0.073         -0.075                   -0.088                  -0.095                   -0.090
+diff_ci_high                    -0.034          0.006                   -0.035                  -0.037                   -0.047
+r_candidate                      0.697          0.695                    0.699                   0.700                    0.699
+r_baseline                       0.689          0.689                    0.691                   0.691                    0.690
+heavy20_csi_candidate            0.335          0.338                    0.329                   0.328                    0.329
+heavy20_csi_baseline             0.316          0.316                    0.317                   0.317                    0.324
+kge_candidate                    0.560          0.539                    0.574                   0.564                    0.574
+kge_baseline                     0.559          0.559                    0.553                   0.553                    0.567
+monsoon_rmse_candidate           8.620          8.674                    8.577                   8.578                    8.577
+monsoon_rmse_baseline            8.680          8.680                    8.659                   8.659                    8.678
