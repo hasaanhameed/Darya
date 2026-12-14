@@ -350,6 +350,25 @@ This is a log of significant technical decisions, kept as lightweight ADRs.
   - **Availability:** a back-filled value was published one year after the day it describes, with the sheet in `source_file`/`sheet`. Backtests that replay a past day must treat it as available from that later sheet, never from the day itself.
   - Models can leave back-filled rows out by filtering on the flag.
 
+## ADR-049: Link PMD rain stations to node catchments
+- Date: 2026-12-14
+- Status: Accepted (refines ADR-023, which deferred the link; numbered 049 because ADR-028 to ADR-048 are taken on unmerged branches)
+- Context:
+  - Models work per node, so PMD rainfall is unusable until each station is tied to the node(s) its rain drains to (GitHub issue #3).
+  - Catchments are nested: a station near Gilgit drains to Tarbela first, then to every node below it.
+  - `imerg_rainfall` already stores both a full-catchment and a local-area value per node (ADR-022).
+- Decision:
+  - **Store both link types,** to match IMERG. A new table `rain_station_nodes` holds one row per station, node and `area_type`:
+    - `catchment`: the node's full catchment contains the station (all nodes downstream of it);
+    - `local`: the station lies in the node's local area, between that node and the next nodes upstream (at most one node).
+  - A station in no catchment gets no rows, i.e. it is outside the river network.
+  - **Same catchments as IMERG.** The station is placed in the 0.05° GloFAS cell containing its coordinates, and the cells come from tracing the GloFAS v4.0 flow-direction map (ADR-022).
+  - **The link is recomputed, not edited.** `python -m scripts.link_pmd_stations` replaces the whole table. Links are deleted with their station, so after re-running `ingest_pmd` the link script must be run again.
+  - **The hand-made `basin` tag is kept for now.** The link script lists stations where it disagrees with the computed link, for review.
+- Consequences:
+  - Station rainfall can be grouped per node the same way as IMERG.
+  - Station coordinates are approximate (about ±5 km). The link script lists stations near a catchment edge, where a small error could change the link, so coordinate checks can start there.
+
 ---
 
 ## Proposed (not yet decided)

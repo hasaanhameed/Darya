@@ -24,6 +24,7 @@ pip install -r requirements.txt
 | PMD rainfall | `python -m scripts.ingest_pmd` replaces `rain_stations` (from `app/ingest/pmd/rain_stations.csv`) and `pmd_rainfall`. `--dry-run` only writes `review.csv`, `impossible_day_values.csv` and `duplicate_conflicts.csv` to `data/pmd/processed/` |
 | GloFAS load | `python -m scripts.ingest_glofas --start 2015-01-01 [--end YYYY-MM-DD] [--dry-run]` (needs `EWDS_API_KEY`; files are cached in `data/glofas/raw/`) |
 | GloFAS cells | `python -m scripts.match_glofas_cells` (re-creates `app/ingest/glofas/node_grid_cells.csv`; review it before committing) |
+| PMD station links | `python -m scripts.link_pmd_stations` replaces `rain_station_nodes` (ADR-049; needs the GloFAS flow-direction file; re-run after every `ingest_pmd`). `--dry-run` only writes `data/pmd/processed/station_links_review.csv` |
 | Catchments | `python -m scripts.build_node_catchments` (writes `data/imerg/processed/catchment_weights.csv`; run once, before the IMERG load) |
 | IMERG load | `python -m scripts.ingest_imerg --start 2015-01-01 [--end YYYY-MM-DD] [--dry-run]` (needs `EARTHDATA_USERNAME`/`EARTHDATA_PASSWORD`; files are cached in `data/imerg/raw/`) |
 | Reaches | `python -m scripts.build_reaches [--dry-run]` (HydroRIVERS → `reaches`; downloads to `data/hydrorivers/raw/` once; review files in `data/hydrorivers/processed/`) |
@@ -41,6 +42,7 @@ app/
   core/            settings, async DB engine/session
   models/          SQLAlchemy tables: Node, DailyObservation, GlofasDischarge, ImergRainfall,
                    RainStation, PmdRainfall (PMD gauges are stations, not nodes; ADR-023),
+                   RainStationNode (which nodes each station's rain drains to; ADR-049),
                    Reach, Sentinel1Scene, Sentinel1ReachWater (PostGIS geometry; ADR-026)
   routes/          API routers + Pydantic request/response schemas (empty)
   ingest/wapda/    station_aliases → sheet_finder → sheet_parser → cleaning → load_to_db
@@ -50,6 +52,7 @@ app/
                    (catchment_builder: each node's catchment and local area, as IMERG cell weights)
   ingest/pmd/      station_names (+ rain_stations.csv: station catalog with approx. coordinates and basin)
                    → sheet_parser → cleaning → load_to_db
+                   station_linker (stations → node catchments, ADR-049)
   ingest/hydrorivers/ reach_builder (+ reach_edges.csv: the node pairs) → load_to_db (ADR-025)
   ingest/sentinel1/ earth_engine_reader (the only Earth Engine caller) → pass_grouper → water_threshold
                    → cleaning → load_to_db (ADR-027)
