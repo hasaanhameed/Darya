@@ -160,6 +160,9 @@ def run_fold(name, data, fold, seed):
     dates = data.dates.to_numpy()
     train_days = np.flatnonzero(data.is_train_day & usable & (dates < VAL_FROM))
     val_days = np.flatnonzero(data.is_train_day & usable & (dates >= VAL_FROM))
+    if len(val_days) == 0:  # sparse networks may have no usable day after VAL_FROM: use the last 15% instead
+        cut = int(0.85 * len(train_days))
+        train_days, val_days = train_days[:cut], train_days[cut:]
 
     def random_mask(day, generator):
         nodes = np.flatnonzero(reporting[day])
