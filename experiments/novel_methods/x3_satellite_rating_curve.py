@@ -132,6 +132,23 @@ def score(table):
     return pd.DataFrame(rows)
 
 
+def bootstrap_nse_gain(table, candidate, baseline, n_boot=2000, seed=0):
+    """95% interval of NSE(candidate) - NSE(baseline) per reach, resampling scenes."""
+    rng = np.random.default_rng(seed)
+    rows = []
+    for reach, part in table.groupby("reach"):
+        part = part.dropna(subset=[candidate, baseline])
+        obs, a, b = part["flow_cfs"].to_numpy(), part[candidate].to_numpy(), part[baseline].to_numpy()
+        gains = []
+        for _ in range(n_boot):
+            i = rng.integers(0, len(obs), len(obs))
+            gains.append(nse(obs[i], a[i]) - nse(obs[i], b[i]))
+        rows.append({"reach": reach, "candidate": candidate, "baseline": baseline,
+                     "nse_gain": nse(obs, a) - nse(obs, b),
+                     "ci_low": np.quantile(gains, 0.025), "ci_high": np.quantile(gains, 0.975)})
+    return pd.DataFrame(rows)
+
+
 def main():
     RESULTS.mkdir(parents=True, exist_ok=True)
     table = ungauged(gauged(build_table()))
@@ -139,8 +156,12 @@ def main():
     table.to_csv(DERIVED / "x3_scenes_with_predictions.csv", index=False)
     scores = score(table)
     scores.to_csv(RESULTS / "scores_by_reach.csv", index=False)
+    gains = pd.concat([bootstrap_nse_gain(table, "pred_area+glofas", "pred_glofas"),
+                       bootstrap_nse_gain(table, "pred_area", "pred_glofas")])
+    gains.to_csv(RESULTS / "nse_gain_intervals.csv", index=False)
     with pd.option_context("display.width", 250, "display.max_columns", 30, "display.float_format", "{:.2f}".format):
         print(scores.to_string(index=False))
+        print(gains.to_string(index=False))
 
 
 if __name__ == "__main__":
