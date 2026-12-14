@@ -201,12 +201,12 @@ These nodes need FFD, FFC, IRSA or the historical-records request.
 Daily rainfall measured by rain gauges at Pakistan Meteorological Department (PMD) weather stations. It is the only measured rainfall we have from before 2000 (IMERG starts in 2000), so it gives models a long history of how rain turns into river flow. It is **historical data, loaded once**, like WAPDA.
 
 > **Check before using PMD rainfall for modelling.** These parts are unverified:
-> 1. **Station coordinates** in `apps/backend/app/ingest/pmd/rain_stations.csv` are approximate (about ±0.05°), from general knowledge of each town, not from PMD. Check every station against an official PMD station list or a map. A wrong location puts a station in the wrong catchment.
-> 2. **Basin tags** (`indus` / `outside`) are a first pass by hand. The doubtful ones are Sibi, Ziarat, Quetta, Kalat and Khuzdar (Balochistan, marked `outside`) and Badin, Thatta and Mirpur Khas (below Kotri, marked `outside`). Replace the tags with the catchment link (ADR-022) once it is built.
+> 1. **Station coordinates** in `apps/backend/app/ingest/pmd/rain_stations.csv` are approximate (about ±0.05°), from general knowledge of each town, not from PMD. Check every station against an official PMD station list or a map. A wrong location puts a station in the wrong catchment. **Start with the 23 stations near a catchment edge** (see "Link to river nodes").
+> 2. **Basin tags** (`indus` / `outside`) are a first pass by hand. The doubtful ones are Sibi, Ziarat, Quetta, Kalat and Khuzdar (Balochistan, marked `outside`) and Badin, Thatta and Mirpur Khas (below Kotri, marked `outside`). The catchment link (ADR-049) disagrees with 8 tags; see "Link to river nodes".
 > 3. **Station identities:** `LAHORE, UPPER MALL` is assumed to be the same gauge as `LAHORE UPPER MALL`. The suffixes in `CHAKWAL (MUR)` and `QUETTA (SM)` are unknown.
 > 4. **The rainfall day** (which 24 hours a date covers) and **trace codes** (`-1`, `0.01`) need confirming with PMD.
 >
-> After fixing the CSV, re-run `python -m scripts.ingest_pmd` to reload the stations and rainfall.
+> After fixing the CSV, re-run `python -m scripts.ingest_pmd` to reload the stations and rainfall, then `python -m scripts.link_pmd_stations` to rebuild the links.
 
 ### File layout
 ```
@@ -238,9 +238,23 @@ data/pmd/
 - The file has **no coordinates and no basin**. Our catalog `apps/backend/app/ingest/pmd/rain_stations.csv` adds a slug `id`, a readable name, approximate lat/lon (about ±0.05°, from general knowledge of each town; *to verify*), the province and a `basin` tag:
   - `indus` (97 stations): inside the Indus basin, upstream of or at Kotri/Hyderabad, our last node.
   - `outside` (23 stations): the Makran coast (Gwadar, Jiwani, Pasni, Ormara, Turbat, Panjgur), Karachi and Lasbela, the closed basins of western and central Balochistan (Dalbandin, Nokkundi, Quetta, Kalat, Khuzdar, Ziarat, Sibi), the Thar desert (Mithi, Chhor) and the delta below Kotri (Badin, Thatta, Mirpur Khas).
-  - This tag is a first pass. The real link to river nodes will come from the node catchments (ADR-022).
+  - This tag is a first pass. The link to river nodes now comes from the node catchments (ADR-049, below).
 - Station-name oddities that are **not** fixed, because we can't confirm them: `CHAKWAL (MUR)` and `QUETTA (SM)` (meaning of the suffixes unknown), and `ISLAMABAD A/P` (the old airport, which is in Rawalpindi).
 - Lahore has many city gauges (`LAHORE, GULBERG`, `LAHORE, IQBAL TOWN`…), most with only 2015 data.
+
+### Link to river nodes (ADR-049)
+- `scripts/link_pmd_stations.py` places each station in its 0.05° GloFAS cell and links it to the nodes whose catchments contain that cell (the same catchments as IMERG, ADR-022). It replaces the table `rain_station_nodes`:
+  - `catchment`: every node the station's rain eventually reaches;
+  - `local`: the first node it reaches (at most one).
+- It also writes `data/pmd/processed/station_links_review.csv`: one row per station with its local node, how many nodes it reaches, `near_catchment_edge` and `basin_tag_disagrees`.
+- **Re-run it after every `ingest_pmd` load.** Replacing `rain_stations` deletes the links.
+- **First load (2026-12-14, dev DB, approximate coordinates):**
+  - 95 of 120 stations link to a node (623 links: 95 local, 528 catchment). The other 25 are the coast, Thar, western Balochistan and the lower Sindh plains.
+  - Balloki has the most local stations (18), because 14 of them are Lahore city gauges.
+  - **23 stations are near a catchment edge,** so a ±5 km error could change their link. Check these coordinates first.
+  - **8 basin tags disagree with the link:**
+    - Sibi, Ziarat and Khuzdar (tagged `outside`) drain to Kotri on the GloFAS map.
+    - Bahawalpur Airport, Khanpur, Rahim Yar Khan, Padidan and Nawabshah (tagged `indus`) drain to no node: on the GloFAS map these flat plains don't reach a river node.
 
 ### Coverage
 Days with a number, per station (survey of 2026-11-26):

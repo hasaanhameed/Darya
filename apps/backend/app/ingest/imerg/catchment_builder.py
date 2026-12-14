@@ -1,5 +1,7 @@
 """Trace each node's catchment on GloFAS's flow-direction map, and weight IMERG cells by it (ADR-022)."""
 
+from pathlib import Path
+
 import numpy as np
 import pandas as pd
 import pyflwdir
@@ -9,6 +11,19 @@ from rasterio.transform import from_origin
 GRID_DEG = 0.05  # GloFAS cell size
 IMERG_DEG = 0.1  # IMERG cell size
 NO_FLOW = 255  # pyflwdir's code for "no flow direction" (sea, outside the map)
+# Trace on a window wider than the IMERG area, so a catchment running past it would show up in the check.
+TRACE_WINDOW = {"lat": slice(42, 20), "lon": slice(55, 90)}
+# The flow-direction variable is "ldd" in some copies and "Band1" in the one on ECMWF's ancillary-data server.
+LDD_VARIABLE_NAMES = ["ldd", "Band1"]
+
+
+def read_ldd(path: Path) -> xr.DataArray:
+    """The GloFAS flow-direction grid (PCRaster codes 1-9), cut to the window around the Indus."""
+    with xr.open_dataset(path) as dataset:
+        for name in LDD_VARIABLE_NAMES:
+            if name in dataset:
+                return dataset[name].sel(TRACE_WINDOW).load()
+    raise ValueError(f"{path} has none of the flow-direction variables {LDD_VARIABLE_NAMES}")
 
 
 def trace_catchments(ldd: xr.DataArray, cells: pd.DataFrame) -> pd.DataFrame:

@@ -3,7 +3,7 @@ import pandas as pd
 import pytest
 import xarray as xr
 
-from app.ingest.imerg.catchment_builder import imerg_cell_weights, trace_catchments
+from app.ingest.imerg.catchment_builder import imerg_cell_weights, read_ldd, trace_catchments
 
 # A 4 x 4 piece of a 0.05° GloFAS grid, north row first. PCRaster LDD codes: 2 = flows south,
 # 4 = west, 6 = east, 5 = outlet. Every cell drains into column 1, which flows south to the outlet.
@@ -70,3 +70,19 @@ def test_imerg_weights_keep_the_total_area():
     weights = imerg_cell_weights(catchments)
 
     assert weights["area_km2"].sum() == pytest.approx(catchments["area_km2"].sum())
+
+
+@pytest.mark.parametrize("variable", ["ldd", "Band1"])
+def test_reads_flow_directions_under_either_variable_name(tmp_path, variable):
+    path = tmp_path / "ldd.nc"
+    make_ldd().to_dataset(name=variable).to_netcdf(path)
+
+    assert read_ldd(path).values.tolist() == LDD
+
+
+def test_rejects_file_without_flow_directions(tmp_path):
+    path = tmp_path / "other.nc"
+    make_ldd().to_dataset(name="elevation").to_netcdf(path)
+
+    with pytest.raises(ValueError, match="flow-direction"):
+        read_ldd(path)
