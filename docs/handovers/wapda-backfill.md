@@ -1,12 +1,22 @@
-# Handover: WAPDA back-fill from the "last year" columns (issue #2)
+# Handover: WAPDA back-fill (issue #2) and PMD station links (issue #3)
 
-**Status (2026-12-14, Rohail):** the code, tests and docs are done on branch `feat/wapda-backfill` (**not pushed yet**). The WAPDA load has **not been re-run**, because the WAPDA workbooks aren't on Rohail's machine. See "Next steps".
-**Branch:** `feat/wapda-backfill`, started from `main` at `44dfc76`.
+**Status (2026-12-14, Rohail):** both issues have their code, tests and docs done, each on its own branch off `main`. **Neither branch is pushed yet.** What's left needs data or a database change; see "Next steps" under each issue.
 
-## What it does
+| Issue | Branch | Decision |
+|---|---|---|
+| #2 WAPDA back-fill | `feat/wapda-backfill` | ADR-048 |
+| #3 PMD station links | `feat/pmd-station-links` | ADR-049 |
+
+ADR-028 to ADR-047 are already used on Ali's unmerged `experiments` branch, so these two start at 048.
+
+---
+
+## Issue #2: back-fill missing WAPDA days from the "last year" columns
+
+### What it does
 Every WAPDA day sheet also gives level (col D), inflow (col K) and total outflow (col W) for **the same date one year earlier**. These now fill days that have no sheet of their own: about 467 days, including Jul 2021 – Jun 2022.
 
-The rules are in ADR-048:
+The rules (ADR-048):
 - **Same table, same source, with a flag.** Back-filled rows go into `daily_observations` flagged `from_last_year_column`.
 - **Real sheets always win.** A back-filled row is kept only where that station and day has no real sheet.
 - **Disagreements are listed, not stored.** Where both exist and differ, the real value is kept and the difference goes to `data/wapda/processed/backfill_disagreements.csv`.
@@ -14,17 +24,20 @@ The rules are in ADR-048:
 - **Same checks as real rows.** A back-filled row keeps the flags of the sheet it came from and gets the usual suspect-value checks. Only level, inflow and total outflow are filled.
 - **For forecasting (Ali):** a back-filled value was published one year *after* the day it describes, with the sheet named in `source_file`/`sheet`. Backtests that replay a past day must not use it before that date.
 
-## Commits
+### Commits
 | Commit | What |
 |---|---|
-| `docs: record WAPDA back-fill decision as ADR-048` | The decision. Numbered 048 because ADR-028 to ADR-047 are already used on the unmerged `experiments` branch |
+| `docs: record WAPDA back-fill decision as ADR-048` | The decision |
 | `feat: back-fill missing WAPDA days from the last-year columns` | `app/ingest/wapda/cleaning.py` + 10 tests in `tests/ingest/wapda/test_cleaning.py` |
 | `feat: write WAPDA back-fill disagreements to a review file` | `scripts/ingest_wapda.py` prints the back-fill counts and writes `backfill_disagreements.csv` |
-| `docs: document WAPDA back-filling in DATA, PROGRESS and backend guide` | New flag and rules in `docs/DATA.md`, one line in `docs/PROGRESS.md`, command table in `apps/backend/CLAUDE.md` |
+| `docs: document WAPDA back-filling in DATA, PROGRESS and backend guide` | New flag and rules in `docs/DATA.md`, `docs/PROGRESS.md`, `apps/backend/CLAUDE.md` |
 
 Tests: `pytest -m "not integration"` gives 167 passed (157 before, plus 10 new).
 
-## Next steps
+### Why it hasn't been loaded yet
+The re-run needs the raw workbooks, which aren't on Rohail's machine. The database only holds each sheet's **current-day** values. The "last year" columns were read but never stored, so the back-fill can't be built from the database.
+
+### Next steps
 1. **Put the 54 WAPDA workbooks in `data/wapda/`** (from the team drive).
 2. **Dry run** from `apps/backend`: `python -m scripts.ingest_wapda --dry-run`. Check that:
    - about **467 days** are back-filled;
@@ -33,8 +46,43 @@ Tests: `pytest -m "not integration"` gives 167 passed (157 before, plus 10 new).
 3. **Real load:** `python -m scripts.ingest_wapda`. It replaces all WAPDA rows, so re-running never creates duplicates.
 4. **Update the coverage table** in `docs/DATA.md` with the new numbers, then close issue #2.
 
-## Why the database isn't enough
-The re-run needs the raw workbooks. The database only holds each sheet's **current-day** values. The "last year" columns (D, K, W) were read but never stored, so the back-fill can't be built from the database.
+---
 
-## What's next
-- **Issue #3 (PMD station links)** comes after this. It needs the GloFAS river-direction file (`data/glofas/raw/ldd_glofas_v4_0.nc`) to rebuild the catchments.
+## Issue #3: link PMD stations to node catchments
+
+### What it does
+Each PMD rain station is now linked to the river nodes its rain drains to, using the same GloFAS catchments as IMERG (ADR-022). A new table, `rain_station_nodes`, holds one row per station, node and type:
+- `catchment`: every node the station's rain eventually reaches (e.g. a Gilgit station → Tarbela, Jinnah, Chashma … Kotri);
+- `local`: the first node it reaches (at most one; Gilgit → Tarbela).
+
+A station that drains to none of our nodes gets no rows. Links are deleted with their station, so **after every `ingest_pmd` load, re-run `python -m scripts.link_pmd_stations`**.
+
+### Commits
+| Commit | What |
+|---|---|
+| `fix: read the GloFAS flow-direction map under either variable name` | The public download (`ldd_4.0.nc` from ECMWF's ancillary-data server) names its data `Band1`, not `ldd`. `read_ldd` in `catchment_builder.py` accepts both; `build_node_catchments.py` uses it |
+| `docs: record PMD station-to-node link decision as ADR-049` | The decision |
+| `feat: add rain_station_nodes table` | Model + migration `3039bedb302e` + database tests |
+| `feat: link PMD rain stations to node catchments` | `app/ingest/pmd/station_linker.py` + 10 tests |
+| `feat: add PMD station link command and loader` | `scripts/link_pmd_stations.py`, `load_station_links` in `app/ingest/pmd/load_to_db.py` + database tests |
+| `docs: document PMD station links in DATA, FLOW, PROGRESS and backend guide` | Rules and first-run results in `docs/DATA.md` |
+
+Tests: `pytest -m "not integration"` gives 170 passed. The new database tests need the migration applied first.
+
+### First run (dry run, approximate coordinates)
+- The rebuilt catchments match GloFAS's upstream areas within 0.1% at all 21 nodes, so the downloaded map is the right one.
+- **95 of 120 stations** link to a node (623 links). The other 25 are the coast, Thar, western Balochistan and the lower Sindh plains.
+- Balloki has the most local stations (18), because 14 are Lahore city gauges.
+- **23 stations sit near a catchment edge**, so a ±5 km coordinate error could change their link. These are the ones to check first; the other ~70 linked stations are deep inside one area.
+- **8 hand-made basin tags disagree with the link:**
+  - Sibi, Ziarat and Khuzdar (tagged `outside`) drain to Kotri on the GloFAS map.
+  - Bahawalpur Airport, Khanpur, Rahim Yar Khan, Padidan and Nawabshah (tagged `indus`) drain to no node, because on the GloFAS map those flat plains don't reach a river node.
+- Full list: `data/pmd/processed/station_links_review.csv` (run the dry run to create it).
+
+### Next steps
+1. **Apply the migration** to the shared database: `alembic upgrade head` (Hasaan, please confirm first). Then run the database tests with `pytest`.
+2. **Load the links:** `python -m scripts.link_pmd_stations`.
+3. **Check coordinates,** starting with the 23 near-edge stations, against an official station list (e.g. WMO) or a map. Fix `app/ingest/pmd/rain_stations.csv`, then re-run `ingest_pmd` and `link_pmd_stations`.
+4. **Decide the 8 basin-tag disagreements:** keep the tag, or trust the link? Then close issue #3.
+
+The GloFAS flow-direction file is not in git. Download it to `data/glofas/raw/ldd_glofas_v4_0.nc` from `http://cemsdata.data.compute.cci2.ecmwf.int/ancillary/glofas/ldd_4.0.nc` (21 MB, public).
