@@ -1,6 +1,6 @@
 # Handover: WAPDA back-fill (issue #2) and PMD station links (issue #3)
 
-**Status (2026-12-14, Rohail):** both issues have their code, tests and docs done, each on its own branch off `main`. **Neither branch is pushed yet.** Issue #3's links are loaded into the dev database; issue #2 still needs the WAPDA workbooks. See "Next steps" under each issue.
+**Status (2026-12-14, Rohail):** both issues have their code, tests and docs done, each on its own branch off `main`. **Both branches are pushed** (no pull requests opened yet). Issue #3's links are loaded into the dev database; issue #2 still needs the WAPDA workbooks. See "Next steps" under each issue.
 
 | Issue | Branch | Decision |
 |---|---|---|
@@ -38,6 +38,7 @@ Tests: `pytest -m "not integration"` gives 167 passed (157 before, plus 10 new).
 The re-run needs the raw workbooks, which aren't on Rohail's machine. The database only holds each sheet's **current-day** values. The "last year" columns were read but never stored, so the back-fill can't be built from the database.
 
 ### Next steps
+The code can be reviewed and merged now: it changes nothing in the database until the load is run. **Keep issue #2 open until steps 1–4 are done.**
 1. **Put the 54 WAPDA workbooks in `data/wapda/`** (from the team drive).
 2. **Dry run** from `apps/backend`: `python -m scripts.ingest_wapda --dry-run`. Check that:
    - about **467 days** are back-filled;
