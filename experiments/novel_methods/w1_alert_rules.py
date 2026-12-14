@@ -55,9 +55,9 @@ def design(flows, site, lead):
     return x, target
 
 
-def forecast_site(flows, site, lead):
+def forecast_site(flows, site, lead, make_design=design):
     """Leave-one-year-out forecasts: median log flow and the training residuals to spread it."""
-    x, target = design(flows, site, lead)
+    x, target = make_design(flows, site, lead)
     ok = x.notna().all(axis=1) & target.notna()
     years = x.index.year
     rows = []
