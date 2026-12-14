@@ -241,3 +241,4 @@ Traceback (most recent call last):
     val_rmse = torch.cat(errors).mean().sqrt().item()
                ~~~~~~~~~^^^^^^^^
 ValueError: torch.cat(): expected a non-empty list of Tensors
+  ft_transformer_mm fold 1: 7 epochs, val rmse 4.083

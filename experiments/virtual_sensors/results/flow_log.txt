@@ -107,3 +107,9 @@ tcn                     -0.426        -41.829  -0.568   0.130   -0.669   0.489
 == resume b3 2026-12-14 09:37
   b3 ridge: 3s
   b3 knn: 7s
+  b3 svr: 2788s
+  b3 gaussian_process: 228s
+  b3 random_forest: 248s
+  b3 extra_trees: 115s
+  b3 lightgbm: 32s
+  b3 mlp: 315s
