@@ -9,7 +9,7 @@ fitted per calendar month on visible gauges only.
 Uses the `allyears` variant (visible gauges' 2010-2015 days may be used for fitting), because most close gauge
 pairs only start in 2012. Hidden gauges are never used. Compare with `kriging_ok@allyears`.
 
-Run from this folder: python x1b_nested_kriging.py
+Run from this folder: python x1b_nested_kriging.py [variant]   (default allyears; also main, thin50, block, ...)
 """
 
 import sys
@@ -87,7 +87,7 @@ def run_fold(data, fold):
 
 
 def main():
-    data = load_rain_data("allyears")
+    data = load_rain_data(sys.argv[1] if len(sys.argv) > 1 else "allyears")
     rows = []
     for fold in range(N_FOLDS):
         start = time.time()
@@ -97,7 +97,8 @@ def main():
         print(f"fold {fold} done in {time.time() - start:.0f}s")
     RESULTS.mkdir(parents=True, exist_ok=True)
     table = pd.DataFrame(rows)
-    table.to_csv(RESULTS / "nested_correlograms.csv", index=False)
+    suffix = "" if data.variant == "allyears" else f"_{data.variant}"
+    table.to_csv(RESULTS / f"nested_correlograms{suffix}.csv", index=False)
     print(table.groupby("month")[["c_short", "l_short_km", "c_long", "l_long_km", "nugget"]].mean().round(2))
 
 
