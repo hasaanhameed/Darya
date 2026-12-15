@@ -1,7 +1,6 @@
 import Link from "next/link";
 
-// Only pages that exist are listed. Add Alerts, Sources, Evaluation and About as they are built.
-const NAV_ITEMS = [{ href: "/", label: "Map" }];
+import { MainNav } from "@/components/layout/MainNav";
 
 export function SiteHeader() {
   return (
@@ -9,17 +8,7 @@ export function SiteHeader() {
       <Link href="/" className="text-title font-semibold">
         Darya
       </Link>
-      <nav aria-label="Main">
-        <ul className="flex gap-6">
-          {NAV_ITEMS.map((item) => (
-            <li key={item.href}>
-              <Link href={item.href} className="font-medium text-deep-ink-2 hover:text-deep-ink">
-                {item.label}
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </nav>
+      <MainNav />
       <p className="ml-auto text-meta text-deep-ink-2">Indus river system, research prototype</p>
     </header>
   );

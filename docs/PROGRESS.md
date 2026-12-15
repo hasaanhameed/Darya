@@ -34,10 +34,13 @@ The first priority is a thin end-to-end slice: one river, one data source of eac
 - [ ] Confirm the data sources and access accounts: Copernicus EWDS, CDSE or Planetary Computer, NASA Earthdata
 - [ ] Decide on the scheduler ADR that blocks M2 (PostGIS and the Sentinel-1 platform are decided: ADR-026, ADR-027)
 - [ ] Scaffold the backend (FastAPI app, settings, DB connection, Alembic)
-- [ ] Frontend: time slider, `/alerts` page, then the node, reach, sources, about, evaluation, terms and privacy pages
+- [x] Frontend for the mid defense, on sample data: day slider, station panel, flood water, rain, forecast results and data pages
+- [ ] Frontend: connect to the API (paths in `apps/frontend/README.md`)
 - [x] Write the WAPDA parser and load Jul 2022 – Oct 2026 into PostgreSQL
 - [ ] WAPDA back-fill from the "last year" columns (467 missing days, see `docs/DATA.md`)
 - [x] Satellite and model ingestion phase 0: all nodes seeded, geo libraries, ADR-019/020
+- [x] FFC daily flows (issue #7): flood seasons 2014–2018 and 2020–2023 into `ffc_daily_flows`
+- [ ] FFC daily flows: 2012 and 2013 (pages without dates) and 2019 (scan)
 - [x] Phase 1: GloFAS v4.0 reanalysis (2015 onward) into `glofas_discharge`
 - [x] Phase 2: IMERG Late catchment rainfall into `imerg_rainfall`
 - [x] Phase 3: Sentinel-1 water extent per reach into `sentinel1_reach_water`
@@ -59,6 +62,15 @@ An independent review checked the planned sources (table in `docs/DATA.md`). Not
 - **For the later water-detection model,** consider Kuro Siwo, which is much larger than Sen1Floods11.
 
 ## Log
+- **2026-12-15** (Rohail): Frontend ready for the mid defense, on sample data (branch `feat/mid-defense-frontend`): day slider with play, station panel, satellite flood water, rain, forecast against what happened, real river shapes from `reaches`, "Not assessed" and modelled-flow styles, plus `/results` (real experiment scores) and `/sources`.
+- **2026-12-15** (Rohail): FFC daily flows loaded into `ffc_daily_flows` (issue #7, ADR-051, ADR-052; migration `d41f7a9c2b60`, applied to the dev DB): 20,237 rows, 19 nodes, flood seasons 2014–2018 and 2020–2023. The daily values agree with the hand-copied annual peaks (median outflow ratio 0.99). 2012, 2013 and 2019 are still to do. Details in `docs/DATA.md`, handover in `docs/handovers/ffc-daily-flows-and-frontend.md`.
+- **2026-12-15** (Hasaan): FFC annual peak flows (issue #8, ADR-050).
+  - Transcribed the peak tables of the FFC 2023 and 2025 annual reports by hand. The PDF text layer is scrambled, so automatic parsing would have stored values in the wrong rows.
+  - Loaded 302 rows into `ffc_annual_peaks` (migration `c67951eaea53`, applied to the dev DB): one per node and year, 19 nodes, 2010–2025, with flags. 565 values were transcribed; where both editions print a year, the copies are compared and one is kept.
+  - FFC matches WAPDA within a few percent at Chashma and Jinnah.
+  - GloFAS against 199 measured peaks: far too low on the Chenab, Kabul and Jhelum (median 32–59%), about right on the upper Indus (103–118%), and too high downstream and on the Ravi and Sutlej (145–412%). Details in `docs/DATA.md`.
+- **2026-12-14** (Rohail): WAPDA back-fill from the "last year" columns (issue #2, ADR-048). Cleaning now adds flagged `from_last_year_column` rows for days with no sheet; real sheets win, and disagreements go to `backfill_disagreements.csv`. Code and tests only: the WAPDA load has not been re-run yet, so the coverage table above is unchanged.
+- **2026-12-14** (Rohail): PMD stations linked to node catchments (issue #3, ADR-049). New table `rain_station_nodes` (migration `3039bedb302e`, applied to the dev DB) loaded with 623 links by `python -m scripts.link_pmd_stations`. 95 of 120 stations link to a node, 23 sit near a catchment edge and 8 basin tags disagree. Coordinates still to verify. Details in `docs/DATA.md`.
 - **2026-12-12** (Claude Code): Wrote the paper draft `docs/PAPER_DRAFT.md` covering every round, its bars and the confirmed kernel ridge result.
 - **2026-12-12** (Claude Code): Ran Round 6 (`docs/PLAN_ROUND6.md`): online learning, combination, error correction, pooling, kernel ridge and analogues, a full-pool switch, an HBV snow and glacier model with ESP, and transfer from GloFAS (reports `R1` to `R8`). Only kernel ridge passed, confirmed on 2022, 2024, 2025 and 2026 at Chashma lead 1 and Tarbela outflow leads 3 and 7 (`R5C`). GRDC-Caravan has no Indus stations.
 - **2026-12-12** (Claude Code): Ran Round 3 to 5 experiments S1 (snow and degree-day features), S2 (archived ECMWF rain forecasts), S3 (GloFAS-prior ridge) and S4 (GloFAS seasonal-change column) (`docs/PLAN_ROUND3.md` to `PLAN_ROUND5.md`). All missed their pre-registered bars. Added Open-Meteo as an experiment input (ADR-047). MODIS snow cover not used (needs an Earthdata login).

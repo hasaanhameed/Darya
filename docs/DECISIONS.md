@@ -514,6 +514,95 @@ This is a log of significant technical decisions, kept as lightweight ADRs.
 - Decision: temperature, snow and rain at 16 fixed points are read from Open-Meteo's archive API (ERA5-Land) and previous-runs API (ECMWF IFS forecasts, from Jan 2024). No key or account is used. Raw responses are cached in `data/openmeteo/raw/` and daily tables written to `data/derived/openmeteo/`; nothing is loaded into PostgreSQL. ERA5-Land values are treated as known 5 days late. Data are CC BY 4.0 and non-commercial use only, so attribution is required and a commercial product would need a licence check.
 - Consequences: a product version needs a decision on a supported source and a real-time feed (the archive is not the live feed).
 
+## ADR-048: Back-fill missing WAPDA days from the "last year" columns
+- Date: 2026-12-14
+- Status: Accepted (refines ADR-017; numbered 048 because ADR-028 to ADR-047 are taken on the unmerged `experiments` branch)
+- Context:
+  - Every WAPDA day sheet also gives level (col D), inflow (col K) and total outflow (col W) for the same date one year earlier. These can fill about 467 days that have no sheet of their own, including Jul 2021 – Jun 2022 (GitHub issue #2).
+  - Where both exist, the copies match the real values in about 97% (level), 93% (inflow) and 97% (total outflow) of cases, so they must stay distinguishable from real values.
+- Decision:
+  - **Same table, same source, with a flag.** Back-filled rows go into `daily_observations` under `wapda_hydel_synopsis`, flagged `from_last_year_column`. Only level, inflow and total outflow are filled; turbine and other outflow and the irrigation indent stay empty.
+  - **Real sheets always win.** A back-filled row is kept only when no real row exists for that station and day.
+  - **Disagreements are listed, not stored.** Where a real row exists and a value differs, the real value is kept and the difference goes to `data/wapda/processed/backfill_disagreements.csv`.
+  - **29 Feb is skipped.** A sheet dated 29 Feb has no matching day a year earlier.
+  - **Same checks and flags as real rows.** A back-filled row inherits the flags of the sheet it came from (e.g. `repeated_previous_day`) and goes through the same suspect-value checks. `source_file` and `sheet` name that later sheet.
+- Consequences:
+  - About one extra year of measured history, mostly before Jul 2022.
+  - **Availability:** a back-filled value was published one year after the day it describes, with the sheet in `source_file`/`sheet`. Backtests that replay a past day must treat it as available from that later sheet, never from the day itself.
+  - Models can leave back-filled rows out by filtering on the flag.
+
+## ADR-049: Link PMD rain stations to node catchments
+- Date: 2026-12-14
+- Status: Accepted (refines ADR-023, which deferred the link; numbered 049 because ADR-028 to ADR-048 are taken on unmerged branches)
+- Context:
+  - Models work per node, so PMD rainfall is unusable until each station is tied to the node(s) its rain drains to (GitHub issue #3).
+  - Catchments are nested: a station near Gilgit drains to Tarbela first, then to every node below it.
+  - `imerg_rainfall` already stores both a full-catchment and a local-area value per node (ADR-022).
+- Decision:
+  - **Store both link types,** to match IMERG. A new table `rain_station_nodes` holds one row per station, node and `area_type`:
+    - `catchment`: the node's full catchment contains the station (all nodes downstream of it);
+    - `local`: the station lies in the node's local area, between that node and the next nodes upstream (at most one node).
+  - A station in no catchment gets no rows, i.e. it is outside the river network.
+  - **Same catchments as IMERG.** The station is placed in the 0.05° GloFAS cell containing its coordinates, and the cells come from tracing the GloFAS v4.0 flow-direction map (ADR-022).
+  - **The link is recomputed, not edited.** `python -m scripts.link_pmd_stations` replaces the whole table. Links are deleted with their station, so after re-running `ingest_pmd` the link script must be run again.
+  - **The hand-made `basin` tag is kept for now.** The link script lists stations where it disagrees with the computed link, for review.
+- Consequences:
+  - Station rainfall can be grouped per node the same way as IMERG.
+  - Station coordinates are approximate (about ±5 km). The link script lists stations near a catchment edge, where a small error could change the link, so coordinate checks can start there.
+
+## ADR-050: FFC annual peak flows, transcribed by hand into their own table
+- Date: 2026-12-15
+- Status: Accepted (numbered 050 because ADR-028 to ADR-047 are taken on the unmerged `experiments` branch)
+- Context:
+  - Measured flow covers only the 6 WAPDA nodes, from 2021 (with back-fill). Issue #8.
+  - The FFC annual reports have a table of each site's yearly peak flow and its date, for 19 of our nodes. It's in two editions: the 2023 report (Table 3.11, years up to 2023) and the 2025 report (Table 16.13, up to 2025).
+  - The PDF text layer of these tables is scrambled. Values come out in the wrong rows, e.g. Kalabagh's 2023 value lands in Tarbela's row, so automatic parsing would store wrong numbers silently.
+  - The two editions don't always agree. In 2022 the 2025 edition looks shifted by a row at the Chenab sites.
+- Decision:
+  - **Transcribe by hand, then check by script.** Values and dates for 2010–2025 are copied from the page images into `data/ffc/transcribed/annual_peaks.csv`, exactly as written. Every value was confirmed to appear in its page's text. No PDF library is added.
+  - **Compare the two editions, then store one row per node and year.** A new table `ffc_annual_peaks` holds the value and date as written and parsed, which edition it came from, flags and the source page. The rule for which copy is kept:
+    - a value with no exclude flag beats a broken one, e.g. the 2023 edition's `528,698` beats the 2025 edition's cut-off `5,28,68`;
+    - where both are good and agree within 1%, the newer (2025) edition is kept;
+    - where both are good but disagree, the 2025 copy is kept, flagged `editions_differ` and excluded, because we can't tell which is right.
+    - The other edition's values stay in the review file (`data/ffc/processed/peaks_review.csv`, with a `kept` column), not in the table.
+    - Sites that aren't our nodes (Jassar, Ravi Syphon, Shahdara, Madhopur) are not stored.
+  - **Flag, never correct** (as in ADR-017):
+    - excluded: `no_reading`, `odd_digit_grouping` (e.g. `34,0864`), `date_year_mismatch`, `suspect_vs_upstream` (a peak more than 3× the nearest usable upstream peak; both rows of the pair are flagged, because we can't tell which is wrong) and `editions_differ`;
+    - kept: `date_unreadable` and `date_outside_monsoon`.
+- Consequences:
+  - Measured peaks for 19 nodes over 16 years, about ten times the peak record WAPDA gives.
+  - Peaks only: one value per year, not a daily series. Training needs the daily tables (issue #7).
+  - The table has no duplicates. The second copy of each year is only in the review file, so re-checking an edition means re-running the script, not querying the table.
+  - Whether a peak is inflow or outflow isn't stated. At the WAPDA nodes it matches WAPDA's daily maximum within a few percent in most years.
+  - A new edition of the report means transcribing its new columns and re-running `python -m scripts.ingest_ffc_peaks`.
+
+## ADR-051: pdfplumber for reading PDF tables
+- Date: 2026-12-15
+- Status: Accepted
+- Context:
+  - The FFC annual flood reports hold daily flows as tables inside text PDFs (GitHub issue #7).
+  - Plain text extraction (`pdftotext -layout`) puts many values beside the wrong date, up to several rows off.
+- Decision: Use `pdfplumber`. It reads the table's drawn grid lines, so each value stays in its own row. It installs from wheels with pip.
+- Consequences:
+  - It reads the daily tables of the 2014–2018 and 2020–2023 reports.
+  - It only helps where a table has grid lines and a sound text layer. Other reports must be checked before they are trusted.
+
+## ADR-052: FFC daily flows in their own table, on FFC's own dates
+- Date: 2026-12-15
+- Status: Accepted (follows ADR-019)
+- Context:
+  - FFC's annual reports table daily flood-season flows for 19 of our 21 nodes; WAPDA covers only 6.
+  - FFC prints a date and a 06:00 reading time. At Tarbela, Chashma and Mangla in 2022 its inflows are mostly WAPDA's values for the **previous** day. At Jinnah they match WAPDA on neither day. The other barrages can't be checked.
+- Decision:
+  - **Own table,** `ffc_daily_flows`: one row per node and date, with `reading_time`, `level_ft`, `inflow_cfs` (U/S), `outflow_cfs` (D/S), `flags`, `source_file` and `page`.
+  - **FFC's own date is stored.** It is not shifted to line up with WAPDA. A few printed dates are mistyped (e.g. `17-Aug 23` in a September table). There the row's position gives the day, and the row is flagged.
+  - **Reject, don't guess.** A report whose columns, dates or stations don't fit the expected shape stops the load with an error.
+  - **Nowshera** has one flow value (a river gauge, not a barrage). It is stored as `inflow_cfs`, with `outflow_cfs` empty.
+  - **`NIL` is stored as 0.** Other text that isn't a number is stored as empty and flagged. Suspect values, and columns copied between stations, are flagged, never changed.
+- Consequences:
+  - Anyone joining FFC with `daily_observations` must allow for the one-day difference.
+  - FFC is not an independent check on WAPDA where it repeats WAPDA's values.
+
 ---
 
 ## Proposed (not yet decided)

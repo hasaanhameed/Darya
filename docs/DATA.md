@@ -10,7 +10,9 @@ Raw data is **not in git**. Get it from the team drive and place it under `data/
 | **WAPDA Hydel Synopsis** | Reservoir level, inflow and outflow at WAPDA dams and barrages | Tarbela, Ghazi Barotha, Mangla, Warsak, Chashma, Jinnah (Gomal Zam dropped, ADR-017) | Daily, Jul 2022 – Oct 2026 (with gaps) | Spreadsheets received from WAPDA | **Obtained** |
 | **PMD daily rainfall** | Daily rain-gauge totals (mm) at PMD weather stations | 120 stations across Pakistan (about 50 with records from the early 1980s, many only from 2012) | Daily, 1981 – 2015 (with gaps) | One workbook received from PMD | **Loaded** (one-time historical load; ADR-023/024) |
 | PMD-FFD | River discharge and flood category at key sites; flood thresholds | Main rivers, incl. the Chenab, Ravi, Sutlej and lower Indus barrages | Live map; PDF bulletins 2024–25 | ffd.pmd.gov.pk (no public API found) | To investigate |
+| **FFC annual peak flows** | Each site's yearly peak flow (cusecs) and its date | 19 of our 21 nodes (not Ghazi Barotha or Warsak) | Yearly, 2010–2025 | Peak tables in the FFC annual reports 2023 and 2025, transcribed by hand | **Loaded** (`ffc_annual_peaks`, ADR-050) |
 | FFC Daily Flood Situation Report | Inflow, outflow and flood class per structure | Main dams and barrages | Daily PDFs (seen for the 2022–23 monsoons) | `ffc.gov.pk/wp-content/uploads/YYYY/MM/DFSR-DD-MM-YYYY.pdf` | To investigate |
+| **FFC Annual Flood Report** | Daily flood-season inflow and outflow; levels at Tarbela, Chashma and Mangla | 19 nodes (all but Ghazi Barotha and Warsak) | Daily, Jul – Oct, 2014–2018 and 2020–2023 | PDF per year from ffc.gov.pk | **Loaded** (`ffc_daily_flows`, ADR-051/052) |
 | IRSA daily flows | Rim-station inflows and barrage flows | Tarbela, Mangla, Nowshera, Marala, Indus barrages | Daily | pakirsa.gov.pk (unreachable during research); republished in news | To investigate |
 | Historical gauge records | Long gauge history (2015 onward) | All prototype nodes | Daily | Formal request to FFD/WAPDA through our advisor | To request (first M1 task) |
 | GloFAS reanalysis | Modelled daily river discharge (m³/s) | Global, 0.05° grid | 1979 – near real time | Copernicus **EWDS**, `cdsapi` | **Loaded** (v4.0, 2015-01-01 to 2026-11-21; ADR-021) |
@@ -131,6 +133,13 @@ Key: `–` means no file, `✗` means the file is corrupt, and `1` means a singl
 **Back-filling:** the *last year* columns (D, K, W) give level, inflow and outflow for the same date one year earlier.
 - They agree with the real value from a year earlier in 97% (level), 93% (inflow) and 97% (total outflow) of the cases that can be checked.
 - They can fill **467 days** with no direct sheet: Jul 2021 – Jun 2022, Feb–May 2023, Jul 2023, Aug 2023 (the corrupt file), Oct 2023, Dec 2023 and a few single days.
+- **How they are used (ADR-048):**
+  - A back-filled row is stored only when that station and day has no real sheet. Real sheets always win.
+  - It is flagged `from_last_year_column`, keeps the flags of the sheet it came from, and gets the same suspect-value checks. `source_file` and `sheet` name that later sheet.
+  - Only level, inflow and total outflow are filled. Turbine and other outflow and the irrigation indent stay empty.
+  - Sheets dated 29 Feb are not used, because they have no matching day a year earlier.
+  - Where a real sheet exists and a value differs, the real value is kept and the difference is listed in `data/wapda/processed/backfill_disagreements.csv`.
+  - **Availability:** a back-filled value was published with the later sheet, one year after the day it describes. Backtests must not use it before then.
 
 ### Known quality issues
 Survey of 2026-10-18 over all 1,319 day sheets.
@@ -171,6 +180,7 @@ Each row in `daily_observations` has a `flags` list. Rows with any flag marked *
 | `date_from_sheet` | A sheet copied from a month with no file; stored under the date written in it | no |
 | `date_typo` | The date cell was wrong; stored under the expected date | no |
 | `date_unreadable` | No date could be read; stored under the expected date | no |
+| `from_last_year_column` | Back-filled from the "last year" columns of the sheet one year later (ADR-048). Matches real values in 93–97% of checked cases. Available only from that later sheet | no |
 | `outflow_sum_mismatch` | Total outflow ≠ turbine + other (+ T-4 for Tarbela). Common in floods; total outflow is still trusted | no |
 
 The first full run (2026-10-18) kept 7,668 rows (1,278 days × 6 stations).
@@ -189,7 +199,7 @@ Gomal Zam is in the files but is dropped (ADR-017).
 - Rasul
 - Taunsa, Guddu, Sukkur and Kotri
 
-These nodes need FFD, FFC, IRSA or the historical-records request.
+The FFC annual flood reports cover these nodes for the flood season (2014–2018 and 2020–2023). Other months need FFD, IRSA or the historical-records request.
 
 **History gap:** WAPDA history starts in Jul 2022, but the proposal wants data from 2015. GloFAS reanalysis (loaded from 2015, see "GloFAS" below) fills it with modelled flow, which misses the size of flood peaks.
 
@@ -201,12 +211,12 @@ These nodes need FFD, FFC, IRSA or the historical-records request.
 Daily rainfall measured by rain gauges at Pakistan Meteorological Department (PMD) weather stations. It is the only measured rainfall we have from before 2000 (IMERG starts in 2000), so it gives models a long history of how rain turns into river flow. It is **historical data, loaded once**, like WAPDA.
 
 > **Check before using PMD rainfall for modelling.** These parts are unverified:
-> 1. **Station coordinates** in `apps/backend/app/ingest/pmd/rain_stations.csv` are approximate (about ±0.05°), from general knowledge of each town, not from PMD. Check every station against an official PMD station list or a map. A wrong location puts a station in the wrong catchment.
-> 2. **Basin tags** (`indus` / `outside`) are a first pass by hand. The doubtful ones are Sibi, Ziarat, Quetta, Kalat and Khuzdar (Balochistan, marked `outside`) and Badin, Thatta and Mirpur Khas (below Kotri, marked `outside`). Replace the tags with the catchment link (ADR-022) once it is built.
+> 1. **Station coordinates** in `apps/backend/app/ingest/pmd/rain_stations.csv` are approximate (about ±0.05°), from general knowledge of each town, not from PMD. Check every station against an official PMD station list or a map. A wrong location puts a station in the wrong catchment. **Start with the 23 stations near a catchment edge** (see "Link to river nodes").
+> 2. **Basin tags** (`indus` / `outside`) are a first pass by hand. The doubtful ones are Sibi, Ziarat, Quetta, Kalat and Khuzdar (Balochistan, marked `outside`) and Badin, Thatta and Mirpur Khas (below Kotri, marked `outside`). The catchment link (ADR-049) disagrees with 8 tags; see "Link to river nodes".
 > 3. **Station identities:** `LAHORE, UPPER MALL` is assumed to be the same gauge as `LAHORE UPPER MALL`. The suffixes in `CHAKWAL (MUR)` and `QUETTA (SM)` are unknown.
 > 4. **The rainfall day** (which 24 hours a date covers) and **trace codes** (`-1`, `0.01`) need confirming with PMD.
 >
-> After fixing the CSV, re-run `python -m scripts.ingest_pmd` to reload the stations and rainfall.
+> After fixing the CSV, re-run `python -m scripts.ingest_pmd` to reload the stations and rainfall, then `python -m scripts.link_pmd_stations` to rebuild the links.
 
 ### File layout
 ```
@@ -238,9 +248,23 @@ data/pmd/
 - The file has **no coordinates and no basin**. Our catalog `apps/backend/app/ingest/pmd/rain_stations.csv` adds a slug `id`, a readable name, approximate lat/lon (about ±0.05°, from general knowledge of each town; *to verify*), the province and a `basin` tag:
   - `indus` (97 stations): inside the Indus basin, upstream of or at Kotri/Hyderabad, our last node.
   - `outside` (23 stations): the Makran coast (Gwadar, Jiwani, Pasni, Ormara, Turbat, Panjgur), Karachi and Lasbela, the closed basins of western and central Balochistan (Dalbandin, Nokkundi, Quetta, Kalat, Khuzdar, Ziarat, Sibi), the Thar desert (Mithi, Chhor) and the delta below Kotri (Badin, Thatta, Mirpur Khas).
-  - This tag is a first pass. The real link to river nodes will come from the node catchments (ADR-022).
+  - This tag is a first pass. The link to river nodes now comes from the node catchments (ADR-049, below).
 - Station-name oddities that are **not** fixed, because we can't confirm them: `CHAKWAL (MUR)` and `QUETTA (SM)` (meaning of the suffixes unknown), and `ISLAMABAD A/P` (the old airport, which is in Rawalpindi).
 - Lahore has many city gauges (`LAHORE, GULBERG`, `LAHORE, IQBAL TOWN`…), most with only 2015 data.
+
+### Link to river nodes (ADR-049)
+- `scripts/link_pmd_stations.py` places each station in its 0.05° GloFAS cell and links it to the nodes whose catchments contain that cell (the same catchments as IMERG, ADR-022). It replaces the table `rain_station_nodes`:
+  - `catchment`: every node the station's rain eventually reaches;
+  - `local`: the first node it reaches (at most one).
+- It also writes `data/pmd/processed/station_links_review.csv`: one row per station with its local node, how many nodes it reaches, `near_catchment_edge` and `basin_tag_disagrees`.
+- **Re-run it after every `ingest_pmd` load.** Replacing `rain_stations` deletes the links.
+- **First load (2026-12-14, dev DB, approximate coordinates):**
+  - 95 of 120 stations link to a node (623 links: 95 local, 528 catchment). The other 25 are the coast, Thar, western Balochistan and the lower Sindh plains.
+  - Balloki has the most local stations (18), because 14 of them are Lahore city gauges.
+  - **23 stations are near a catchment edge,** so a ±5 km error could change their link. Check these coordinates first.
+  - **8 basin tags disagree with the link:**
+    - Sibi, Ziarat and Khuzdar (tagged `outside`) drain to Kotri on the GloFAS map.
+    - Bahawalpur Airport, Khanpur, Rahim Yar Khan, Padidan and Nawabshah (tagged `indus`) drain to no node: on the GloFAS map these flat plains don't reach a river node.
 
 ### Coverage
 Days with a number, per station (survey of 2026-11-26):
@@ -335,11 +359,141 @@ These figures were taken from the FFD page in Oct 2026. Re-check them against th
 
 **Forecasting uses the FFC table instead.** That table is the FFC "Flood classification of major rivers" page, read on 2026-12-06. It is committed with design capacities and historic peaks as `apps/backend/app/forecast/reference/ffc_flood_thresholds.csv`. It differs from the FFD figures above at Panjnad (150 / 200 / 300 / 450 / 600) and gives Warsak and Nowshera an Exceptional level of 400 (see `apps/backend/experiments/reports/E0/REPORT.md`).
 
+### FFC annual peak flows (2010–2025)
+**What it is:** the Federal Flood Commission (FFC) collects river readings from WAPDA, the provincial irrigation departments, IRSA and PMD. Each annual report has a table of every major site's highest flow that year and its date. These are measured values, not modelled.
+
+**Source files** (raw, in `data/ffc/raw/annual_reports/`; never edited):
+
+| Edition | File | URL | Table | PDF pages | Years used |
+|---|---|---|---|---|---|
+| 2023 | `Annual-Report-2023-Oo-CEA-CFFC.pdf` | `https://www.ffc.gov.pk/wp-content/uploads/2024/07/Annual-Report-2023-Oo-CEA-CFFC.pdf` | 3.11 | 96–98 | 2010–2023 |
+| 2025 | `Flood-Report-2025.pdf` | `https://www.ffc.gov.pk/wp-content/uploads/2026/05/Flood-Report-2025.pdf` | 16.13 | 70–73 | 2010–2025 |
+
+Both tables also hold older flood years (1973–1995, and 2002–2009 in the 2023 edition), which are not transcribed yet.
+
+**How it's read (ADR-050):**
+- **The text layer is scrambled.** Each cell stacks a value above its date, and text extraction puts values in the wrong rows. For example, the 2025 edition's text puts Kalabagh's 2023 value (365,549) in Tarbela's row.
+- So the values were **copied from the page images** into `data/ffc/transcribed/annual_peaks.csv`, exactly as written. Columns: `site_as_written`, `year`, `peak_raw`, `date_raw`, `report_edition`, `source_file`, `source_page`. That's 565 values, 264 from the 2023 edition and 301 from the 2025 edition.
+- **Check:** every transcribed value and date appears in its page's text.
+- **Values:** both South Asian (`4,72,303`) and Western (`1,036,673`) digit grouping appear.
+- **Dates:** written as `d-m-yy`, `d-m-yyyy`, or just `d-m`. A date with no year takes the column's year.
+- **Site names:** Kalabagh is our `jinnah`, and Baloki/Sidhani are spellings of `balloki`/`sidhnai` (`app/ingest/ffc/site_names.py`).
+- **Not stored:** Jassar, Ravi Syphon, Shahdara and Madhopur are not our nodes. Ghazi Barotha and Warsak are not in the tables. Nowshera starts in 2012.
+- **Command:** `python -m scripts.ingest_ffc_peaks` (`--dry-run` writes only `data/ffc/processed/peaks_review.csv`).
+
+**Table `ffc_annual_peaks`:**
+- **One row per node and year:** 302 rows, i.e. 19 nodes × 16 years, minus Nowshera 2010–2011.
+- Most years are printed in both editions. The copies are compared, and one is kept:
+  - a good value beats a broken one;
+  - where both are good and agree within 1%, the 2025 edition is kept;
+  - where both are good but disagree, the 2025 copy is kept, flagged `editions_differ` and excluded.
+  - Of the kept rows, 288 come from the 2025 edition and 14 from the 2023 edition.
+- Both editions' values, with a `kept` column, are in `data/ffc/processed/peaks_review.csv`.
+- Columns: `peak_cfs`, `peak_on`, `peak_raw`, `date_raw`, `report_edition` (which report the kept value came from), `flags`, `source_file`, `source_page`, `ingested_at`.
+- **What the peak measures:** the tables don't say whether a peak is inflow or outflow, or an instantaneous reading.
+
+| Flag | Meaning | Exclude? | Kept rows |
+|---|---|---|---|
+| `no_reading` | `NR`, dashes or an empty cell | **exclude** | 0 |
+| `odd_digit_grouping` | Commas in an impossible place, e.g. `34,0864`. These six values are printed that way in both editions (Guddu, Sukkur, Kotri, Panjnad 2014; Marala, Sidhnai 2011). The 2025 edition's cut-off 2015 values (`5,28,68`) gave way to the 2023 edition's full values | **exclude** | 6 |
+| `date_year_mismatch` | The date's year isn't the column's year | **exclude** | 0 |
+| `suspect_vs_upstream` | The peak is more than 3× the nearest usable upstream peak (same edition and year). Both rows of the pair are flagged: Mangla and Rasul in 2011 and 2025 | **exclude** | 4 |
+| `editions_differ` | Both editions give a good value, but they differ by more than 1% | **exclude** | 9 |
+| `date_unreadable` | No date, or one that can't be read (`8-712`, `NR`) | no | 2 |
+| `date_outside_monsoon` | The peak date is outside June–October (Islam 2015: 21 March) | no | 1 |
+
+**Edition disagreements (the 9 `editions_differ` years):** Islam 2023, Mangla 2022, Qadirabad 2022, Rasul 2022, Sidhnai 2022, Sulemanki 2022, Taunsa 2023, Trimmu 2014 and Trimmu 2022.
+- **2022:** at the Chenab sites the 2025 edition looks shifted down a row. For example, Marala 2022 is 23,610 there, which is Rasul's 2022 value in the 2023 edition. That copy fails the upstream check, so Marala keeps the 2023 edition's 211,000.
+- **2023:** Taunsa is 539,908 vs 439,908; Islam is 151,904 vs 191,904.
+- **2014:** Trimmu is 626,000 vs 703,000.
+
+**Check against WAPDA, 2022–2025** (WAPDA's highest daily inflow and outflow, June–October):
+- **Chashma and Jinnah:** FFC matches WAPDA within 1–3% in 2022, 2024 and 2025. In 2023, WAPDA is 14–17% lower, because WAPDA is missing most of Jul–Aug 2023.
+- **Tarbela:** FFC is within 1–2% of WAPDA's outflow in 2024–25, but 10–15% above both inflow and outflow in 2022.
+- **Mangla 2023:** FFC's 35,741 is far below WAPDA's inflow (86,451).
+- So at the barrages FFC's numbers track WAPDA's daily values. At the dams it's unclear whether FFC gives inflow or outflow.
+
+**GloFAS vs measured peaks, 2015–2025**
+- **Method:** `python -m scripts.compare_ffc_peaks`. For each node-year it compares the FFC peak with GloFAS's highest daily value from June to October, converted to cusecs. That's 199 node-years. Output: `data/ffc/processed/glofas_vs_ffc_peaks.csv`.
+- **Caveat:** FFC values may be instantaneous readings, while GloFAS is a daily mean. So GloFAS should come out a little lower even when it's right.
+
+| Group | Nodes | Median GloFAS ÷ measured |
+|---|---|---|
+| Fast-rising rivers, far too low | Marala, Khanki, Qadirabad, Nowshera, Mangla | 0.32–0.59 (worst single years 0.10–0.36) |
+| Upper Indus main stem, about right | Chashma, Jinnah, Taunsa, Tarbela (and Rasul, Trimmu) | 1.03–1.18 |
+| Lower Indus, Ravi and Sutlej, too high | Guddu, Sukkur, Kotri, Balloki, Panjnad, Sulemanki, Sidhnai, Islam | 1.45–4.12 |
+
+- **The peak's timing** is typically 1–3 weeks off: the median absolute difference is 8–24 days at most nodes, and 47 at Rasul.
+- **Why it's too high downstream:** GloFAS doesn't take out canal withdrawals at the barrages, or the water India uses on the Ravi and Sutlej. That's why Kotri (×2.8) and Islam (×4.1) stand out.
+- **Why it's too low on the Chenab, Kabul and Jhelum:** these rivers rise fast after monsoon rain, and GloFAS's weather input underestimates heavy rain.
+- **Rasul:** GloFAS joins the Chenab into the Jhelum at Rasul (see "Matching nodes to grid cells"), so Rasul's ratio is unreliable.
+- **In short:** GloFAS is roughly right in volume on the upper Indus, but it is no stand-in for measured peaks anywhere else.
+
 ### FFC / IRSA / provincial irrigation
 - **FFC daily flood situation reports:** PDFs with a table per structure listing inflow, outflow and flood class. Best structured source found so far for the barrages that WAPDA doesn't cover. Whether they are issued year-round, and how far back they go, is *(to verify)*.
 - **IRSA:** publishes daily rim-station and barrage flows. Its site was unreachable during research; the same figures are republished in news articles.
 - **Sindh Irrigation "Daily Discharge Reporting System":** covers Guddu, Sukkur and Kotri *(format to verify)*.
 - **Reading time:** barrage values are usually gauge readings taken at 06:00, not daily means. Record which kind each value is.
+
+### FFC Annual Flood Report: daily flows (ADR-051, ADR-052)
+**What it is:** the appendix "Major Rivers Flow Data of Monsoon Season" tables each day's flow, normally from 1 July to 31 October. Each page holds one month for a group of stations.
+- **Files:** `data/ffc/raw/annual_reports/`, downloaded from `https://ffc.gov.pk/wp-content/uploads/` plus the path below. Never edited.
+- **Command:** `python -m scripts.ingest_ffc_flows <report.pdf> [--dry-run]`, once per report. The review file goes to `data/ffc/processed/`.
+- **Loaded into `ffc_daily_flows`:** 20,237 rows, 9 flood seasons, no missing days in the periods printed. 19,509 rows have no flags.
+
+| Year | File | Result |
+|---|---|---|
+| 2014 | `2020/06/Annual-Flood-Report-2014.pdf` | Loaded, 18 nodes (no Khanki) |
+| 2015 | `2020/06/Annual-Flood-Report-2015.pdf` | Loaded, 18 nodes (no Khanki) |
+| 2016 | `2020/06/Annual-Flood-Report-2016.pdf` | Loaded, 18 nodes (no Khanki) |
+| 2017 | `2018/12/Annual-Flood-Report-2017.pdf` | Loaded, 18 nodes (no Khanki) |
+| 2018 | `2020/06/Annual-Flood-Report2018.pdf` | Loaded, 19 nodes, ends 15 Oct. Balloki and Sidhnai have inflow only |
+| 2020 | `2021/04/2020-Annual-Report-of-Oo-CEA-CFFC.pdf` | Loaded, 19 nodes |
+| 2021 | `2022/02/Annual-Report-2021-Oo-CEA-CFFC.pdf` | Loaded, 19 nodes |
+| 2022 | `2023/11/Final-Annual-Report-2022-Oo-CEA-CFFC.pdf` | Loaded, 19 nodes |
+| 2023 | `2024/07/Annual-Report-2023-Oo-CEA-CFFC.pdf` | Loaded, 19 nodes |
+| 2012, 2013 | `2020/06/Annual-Flood-Report-2012.pdf`, `…-2013.pdf` | **To do.** Tables exist, but most pages have no date column, so the parser rejects them |
+| 2019 | `2024/07/Annual-Report-2019-Oo-CEA-CFFC_11zon.pdf` | **To do.** A scan with no text, so it needs OCR or hand copying |
+| 2011, 2024 | `2020/06/Annual-Flood-Report-2011.pdf`, `2025/12/ANNUAL-REPORT-2024-FFC.pdf` | No daily tables found |
+
+**How values are stored**
+- `U/S` (or "Inflow") is `inflow_cfs` and `D/S` (or "Outflow") is `outflow_cfs`. Kalabagh is our node `jinnah`. Nowshera has one value, stored as `inflow_cfs`.
+- `NIL` is stored as 0. `-`, `NR`, `Not Received` and empty cells are stored as empty, without a flag.
+- **Date:** rows are numbered by their order on the page, and must match the printed dates on at least 80% of rows. A row whose printed date is mistyped is flagged `date_from_row_order`.
+- **Reading time** is printed as 06:00 on some pages only, and is empty elsewhere.
+- The link canals and Skardu temperature are not read.
+
+**Checked against the FFC annual peaks** (`ffc_annual_peaks`, copied by hand from other tables). For each node and year, the highest unflagged daily value against the peak:
+- **Outflow matches best:** median ratio 0.99, and within 10% in 102 of 142 node-years. For inflow it is 1.06, and 73 of 152. The same peak tables in the 2021 and 2022 reports are headed "Outflow", so the annual peaks are most likely **outflow**.
+- **Short floods are missed.** One reading a day can miss the top of a flood on the Chenab and Jhelum, e.g. Marala 2014 has 562,800 here against a peak of 858,000. Use `ffc_annual_peaks` for peak size.
+
+**Checked against WAPDA.** Share of days where FFC's inflow is within 100 cusecs of WAPDA's. 2023 has only 38 shared days:
+
+| Node | Same date, 2022 | WAPDA's previous day, 2022 | WAPDA's previous day, 2023 |
+|---|---|---|---|
+| Tarbela | 3 of 122 | 117 of 121 | 33 of 38 |
+| Chashma | 2 of 122 | 114 of 121 | 33 of 38 |
+| Mangla | 10 of 122 | 119 of 121 | 35 of 38 |
+| Jinnah | 0 of 122 | 5 of 121 | 1 of 38 |
+
+- **Tarbela, Chashma and Mangla:** FFC repeats WAPDA's inflow for the previous day, so **FFC's date is one day later**. Shift it before joining with `daily_observations`, and don't treat it as an independent check. This is only checked for 2022 and 2023.
+- **Chashma outflow** does not match WAPDA on either date (median difference 6% against the previous day in 2022).
+- **Jinnah** is a separate reading: in 2022 the median inflow difference is 5% on the same date and 6% against the previous day.
+- **The other barrages** have no WAPDA data to compare with, so what their date and reading time really mean is *(to verify with FFC)*.
+
+**Flags** (values are never changed)
+
+| Flag | Meaning | Rows |
+|---|---|---|
+| `copied_inflow_cfs`, `copied_outflow_cfs` | A month of one station's flow repeats another station's. In July 2022, Panjnad's outflow is a copy of Khanki's inflow. Both are flagged; Khanki's looks like the real one, because it fits Khanki's own outflow. **Don't use Panjnad's** | 31 and 31 |
+| `suspect_inflow_cfs`, `suspect_outflow_cfs` | Negative, or more than 3 times above or below the median of the neighbouring days and over 5,000 cusecs away. A high value that shows in both inflow and outflow is treated as a real flood and not flagged | 64 and 196 |
+| `suspect_level_ft` | More than 15 ft from that median | 10 |
+| `date_from_row_order` | The printed date is mistyped; the row's position gives the date | 416 |
+| `not_numeric_<field>` | Text that isn't a number, stored as empty | 2 |
+| `duplicate_day` | The station and day are printed twice with different values; the first is kept | 0 |
+
+- **Clear typos:** Guddu inflow is 29,400 on 2022-08-16 (outflow 292,900) and 1,630,000 on 2017-09-04 (outflow 141,500).
+- **Some `suspect` rows may be real.** Outflow at the Punjab barrages can change sharply when gates open or close, and Mangla's inflow of 310,200 on 2014-09-05 is the day of its annual peak. Review them before dropping any.
 
 ### GloFAS (Copernicus Emergency Management Service)
 **What it is:** computer-modelled river discharge (not measured). It is the LISFLOOD model driven by ERA5 weather.

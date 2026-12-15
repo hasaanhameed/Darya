@@ -1,7 +1,7 @@
 """Read, clean and load the WAPDA daily reports (a one-time historical load).
 
 Run from apps/backend:
-    python -m scripts.ingest_wapda --dry-run     # write data/wapda/processed/review.csv, no database
+    python -m scripts.ingest_wapda --dry-run     # write the review files in data/wapda/processed/, no database
     python -m scripts.ingest_wapda               # also replace the WAPDA rows in daily_observations
 """
 
@@ -13,7 +13,7 @@ from pathlib import Path
 import pandas as pd
 
 from app.core.database import SessionLocal, engine
-from app.ingest.wapda.cleaning import CleaningReport, clean_sheets
+from app.ingest.wapda.cleaning import BACKFILL_FLAG, CleaningReport, clean_sheets
 from app.ingest.wapda.load_to_db import load_rows
 from app.ingest.wapda.sheet_finder import find_day_sheets
 from app.ingest.wapda.sheet_parser import parse_sheet, read_grids
@@ -52,6 +52,9 @@ def print_summary(raw: pd.DataFrame, unreadable: list[Path], rows: pd.DataFrame,
     for conflict in report.conflicts:
         print(f"  {conflict}")
     print(f"Rows kept: {len(rows)} ({rows['observed_on'].nunique()} days)")
+    backfilled = rows["flags"].map(lambda flags: BACKFILL_FLAG in flags)
+    print(f"Back-filled from last-year columns: {backfilled.sum()} rows ({rows.loc[backfilled, 'observed_on'].nunique()} days)")
+    print(f"Back-fill values that disagree with a real sheet: {len(report.backfill_disagreements)}")
     print("Rows per flag:")
     print(rows["flags"].explode().value_counts().sort_index().to_string())
 
@@ -76,6 +79,10 @@ def main() -> None:
     review_file = args.data_dir / "processed" / "review.csv"
     write_review_file(rows, review_file)
     print(f"Review file: {review_file}")
+
+    disagreements_file = args.data_dir / "processed" / "backfill_disagreements.csv"
+    report.backfill_disagreements.to_csv(disagreements_file, index=False)
+    print(f"Back-fill disagreements: {disagreements_file}")
 
     if not args.dry_run:
         # parsing and cleaning above are blocking pandas work, so only the database step runs async

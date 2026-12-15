@@ -7,8 +7,8 @@ import pandas as pd
 import pytest
 from sqlalchemy import func, select
 
-from app.ingest.pmd.load_to_db import load_rows
-from app.models import PmdRainfall, RainStation
+from app.ingest.pmd.load_to_db import load_rows, load_station_links
+from app.models import PmdRainfall, RainStation, RainStationNode
 
 pytestmark = [pytest.mark.anyio, pytest.mark.integration]
 
@@ -78,3 +78,40 @@ async def test_rows_and_stations_no_longer_in_the_input_are_removed(db_session):
 
     assert await count(db_session, PmdRainfall) == 1
     assert await count(db_session, RainStation) == 1
+
+
+# --- station links (ADR-049) ---
+
+def links(node_id="tarbela") -> pd.DataFrame:
+    """Shaped like the output of station_linker.link_stations."""
+    return pd.DataFrame([
+        {"station_id": "test_station_x", "node_id": node_id, "area_type": "local"},
+        {"station_id": "test_station_x", "node_id": node_id, "area_type": "catchment"},
+    ])
+
+
+async def test_loads_station_links(db_session):
+    await load_rows(db_session, stations(), clean_rows())
+
+    inserted = await load_station_links(db_session, links())
+
+    assert inserted == 2
+    assert await count(db_session, RainStationNode) == 2
+
+
+async def test_running_links_again_replaces_instead_of_adding(db_session):
+    await load_rows(db_session, stations(), clean_rows())
+    await load_station_links(db_session, links("tarbela"))
+    await load_station_links(db_session, links("mangla"))
+
+    nodes = await db_session.scalars(select(RainStationNode.node_id).distinct())
+    assert nodes.all() == ["mangla"]
+
+
+async def test_reloading_stations_removes_their_links(db_session):
+    await load_rows(db_session, stations(), clean_rows())
+    await load_station_links(db_session, links())
+
+    await load_rows(db_session, stations(), clean_rows())
+
+    assert await count(db_session, RainStationNode) == 0

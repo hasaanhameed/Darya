@@ -10,3 +10,8 @@ export function formatCfs(flow_cfs: number): string {
 export function formatFt(level_ft: number): string {
   return oneDecimal.format(level_ft);
 }
+
+/** Area in square kilometres, e.g. "1,905". */
+export function formatKm2(area_km2: number): string {
+  return wholeNumber.format(area_km2);
+}

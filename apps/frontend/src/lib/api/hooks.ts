@@ -1,9 +1,17 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
+import { keepPreviousData, skipToken, useQuery } from "@tanstack/react-query";
 
 import { apiGet } from "@/lib/api/client";
-import type { Alert, NodeState, ReachRisk, ReachSeries, RiverNetwork } from "@/lib/api/types";
+import type {
+  Alert,
+  NodeSeries,
+  NodeState,
+  ReachRisk,
+  ReachWater,
+  RiverNetwork,
+  Timeline,
+} from "@/lib/api/types";
 
 export function useNetwork() {
   return useQuery({
@@ -13,24 +21,45 @@ export function useNetwork() {
   });
 }
 
-export function useNodeStates() {
-  return useQuery({ queryKey: ["state"], queryFn: () => apiGet<NodeState[]>("/state") });
+export function useTimeline() {
+  return useQuery({ queryKey: ["timeline"], queryFn: () => apiGet<Timeline>("/timeline") });
 }
 
-export function useReachRisks() {
-  return useQuery({ queryKey: ["risk"], queryFn: () => apiGet<ReachRisk[]>("/risk") });
-}
-
-export function useActiveAlerts() {
+/**
+ * Data for one day. Waits until the day is known, and keeps showing the previous day while the next one
+ * loads, so the map doesn't flash when the slider moves.
+ */
+function useDayQuery<T>(path: string, day: string | null) {
+  const separator = path.includes("?") ? "&" : "?";
   return useQuery({
-    queryKey: ["alerts", "active"],
-    queryFn: () => apiGet<Alert[]>("/alerts?status=active"),
+    queryKey: [path, day],
+    queryFn: day ? () => apiGet<T>(`${path}${separator}day=${day}`) : skipToken,
+    placeholderData: keepPreviousData,
   });
 }
 
-export function useReachSeries(reachId: string) {
-  return useQuery({
-    queryKey: ["series", reachId],
-    queryFn: () => apiGet<ReachSeries>(`/reaches/${reachId}/series`),
-  });
+export function useNodeStates(day: string | null) {
+  return useDayQuery<NodeState[]>("/state", day);
+}
+
+export function useReachRisks(day: string | null) {
+  return useDayQuery<ReachRisk[]>("/risk", day);
+}
+
+export function useActiveAlerts(day: string | null) {
+  return useDayQuery<Alert[]>("/alerts?status=active", day);
+}
+
+/** The latest satellite pass over every reach. */
+export function useLatestWater(day: string | null) {
+  return useDayQuery<ReachWater[]>("/water", day);
+}
+
+/** Every satellite pass over one reach, oldest first. */
+export function useReachWater(reachId: string, day: string) {
+  return useDayQuery<ReachWater[]>(`/reaches/${reachId}/water`, day);
+}
+
+export function useNodeSeries(nodeId: string, day: string) {
+  return useDayQuery<NodeSeries>(`/nodes/${nodeId}/series`, day);
 }
