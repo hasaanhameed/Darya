@@ -48,5 +48,6 @@ def ancestors(node_id: str, edges: pd.DataFrame | None = None) -> list[str]:
     return found
 
 
-def measured_ancestors(node_id: str) -> list[str]:
-    return [node for node in ancestors(node_id) if node in MEASURED_NODES]
+def measured_ancestors(node_id: str, measured_nodes: list[str] = MEASURED_NODES) -> list[str]:
+    """Upstream nodes with measured flow. The default is the 6 WAPDA nodes; the FFC runs (R5F) pass their 19."""
+    return [node for node in ancestors(node_id) if node in measured_nodes]

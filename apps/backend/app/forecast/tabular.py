@@ -34,7 +34,8 @@ def latest_pass(view: AsOfView, reach_id: str) -> tuple[pd.Series, pd.Series]:
     return value.where(age <= S1_MAX_AGE_DAYS), age.where(age <= S1_MAX_AGE_DAYS)
 
 
-def feature_columns(views: dict[str, AsOfView], target: Target, groups: set[str]) -> pd.DataFrame:
+def feature_columns(views: dict[str, AsOfView], target: Target, groups: set[str],
+                    measured_nodes: list[str] = MEASURED_NODES) -> pd.DataFrame:
     """The inputs for one target series, one row per issue day."""
     columns: dict[str, pd.Series] = {}
     own_variable = views[target.variable]
@@ -50,7 +51,7 @@ def feature_columns(views: dict[str, AsOfView], target: Target, groups: set[str]
         for k in (1, 2):
             columns[f"level_ft_lag{k}"] = views["level_ft"].lagged(k)[node]
     if "upstream" in groups:
-        for upstream in measured_ancestors(node):
+        for upstream in measured_ancestors(node, measured_nodes):
             for k in (1, 2, 3):
                 columns[f"{upstream}_outflow_lag{k}"] = log_flow(views["outflow_cfs"].lagged(k)[upstream])
     nodes_upstream = [node, *ancestors(node)]
@@ -77,13 +78,14 @@ def feature_columns(views: dict[str, AsOfView], target: Target, groups: set[str]
     return pd.DataFrame(columns)
 
 
-def build_table(views: dict[str, AsOfView], target: Target, groups: set[str] = DEFAULT_GROUPS) -> pd.DataFrame:
+def build_table(views: dict[str, AsOfView], target: Target, groups: set[str] = DEFAULT_GROUPS,
+                measured_nodes: list[str] = MEASURED_NODES) -> pd.DataFrame:
     """Features, `base_cfs`, `prev_cfs` and `obs_h1..h3_cfs` for one target series. Rows without a last known value are dropped."""
     unknown = groups - FEATURE_GROUPS
     if unknown:
         raise ValueError(f"Unknown feature groups {unknown}")
     values = views[target.variable]
-    table = feature_columns(views, target, groups)
+    table = feature_columns(views, target, groups, measured_nodes)
     table["base_cfs"] = values.lagged(values.minimum_lag)[target.node_id]     # the newest known day (T-1 unless a sensitivity run delays it)
     table["prev_cfs"] = values.lagged(values.minimum_lag + 1)[target.node_id]
     for lead in LEADS:
