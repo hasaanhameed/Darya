@@ -1,0 +1,115 @@
+station_id,variance_increase_if_removed,name
+lahore_pbo,1.1450901304943528e-07,Lahore PBO
+lahore_lakshmi,1.7336269775292124e-07,Lahore Lakshmi Chowk
+lahore_upper_mall,2.2878738581422198e-07,Lahore Upper Mall
+lahore_samanabad,8.55663173982002e-07,Lahore Samanabad
+lahore_misri_shah,1.831595943357911e-06,Lahore Misri Shah
+lahore_gulberg,2.1996325904050096e-06,Lahore Gulberg
+lahore_mughalpura,2.9579720532968423e-06,Lahore Mughalpura
+lahore_shahi_qilla,3.4078092956413286e-06,Lahore Shahi Qilla
+lahore_iqbal_town,4.802389306335364e-06,Lahore Iqbal Town
+rawalpindi_shamsabad,6.46465510367733e-06,Rawalpindi Shamsabad
+lahore_gulshan_ravi,9.21430047495786e-06,Lahore Gulshan Ravi
+islamabad,1.4033905121557666e-05,Islamabad
+lahore_ap,1.5045377176670094e-05,Lahore Airport
+lahore_johar_town,2.0547939392212555e-05,Lahore Johar Town
+lahore_township,2.9914077873782752e-05,Lahore Township
+lahore_tajpura,3.116943284298124e-05,Lahore Tajpura
+islamabad_saidpur,3.2063632356638117e-05,Islamabad Saidpur
+islamabad_ap,3.45162183799097e-05,Islamabad Airport (old)
+lahore_shahdara,6.891886127147195e-05,Lahore Shahdara
+rawalpindi_dhamial,9.260673461097824e-05,Rawalpindi Dhamial
+drosh,0.00010338035515500277,Drosh
+peshawar,0.0001141135549254102,Peshawar
+sargodha_paf,0.00011967817618230292,Sargodha PAF
+sargodha,0.00012403352838541437,Sargodha
+peshawar_paf,0.0001278952119166954,Peshawar PAF
+islamabad_bokra,0.00013207380832691573,Islamabad Bokra
+mirkhani,0.0001441645387572077,Mirkhani
+cherat,0.00019307379877298025,Cherat
+sialkot_ap,0.00019451023352212715,Sialkot Airport
+sukkur,0.0002213714096179764,Sukkur
+chitral,0.00022482292206071897,Chitral
+kakul,0.0002854513685717208,Kakul
+rohri,0.0002903260114465178,Rohri
+murree,0.0003269785080127763,Murree
+muzaffarabad,0.0003410820075171461,Muzaffarabad
+jhelum,0.00034275226843727413,Jhelum
+hunza,0.00035025125827437,Hunza
+saidu_sharif,0.000365775984003891,Saidu Sharif
+malam_jabba,0.0003659367215749221,Malam Jabba
+gujrat,0.0003742138178874921,Gujrat
+bahawalpur,0.0003885813632190649,Bahawalpur
+sialkot,0.000394897612104983,Sialkot
+jiwani,0.0003974758259495115,Jiwani
+balakot,0.00042531400122147733,Balakot
+kasur,0.0004257070684504649,Kasur
+bahawalpur_ap,0.00044033035473456383,Bahawalpur Airport
+badin,0.0004513340413094813,Badin
+dir,0.0004546439419440551,Dir
+mangla,0.00046236410573519127,Mangla
+bunji,0.0005050293722610455,Bunji
+risalpur,0.0005217545198166196,Risalpur
+chilas,0.0005359313280627331,Chilas
+toba_tek_singh,0.0005371145328512128,Toba Tek Singh
+karachi_ap,0.0005909319287182857,Karachi Airport
+gilgit,0.0006101008592095392,Gilgit
+jhang,0.0006201966304274498,Jhang
+joharabad,0.0006213433216976094,Joharabad
+skardu,0.0006272106911914266,Skardu
+gujranwala,0.0006339202467344762,Gujranwala
+moenjodaro,0.0006468104960362098,Moenjodaro
+mithi,0.0006653886018139765,Mithi
+quetta_pbo,0.0006893586291086828,Quetta PBO
+thatta,0.0006917340326770827,Thatta
+bhakkar,0.0007126745132723933,Bhakkar
+mandi_bahauddin,0.0007258150262420271,Mandi Bahauddin
+sahiwal,0.0007262667625129726,Sahiwal
+kamra,0.0007394186262459357,Kamra
+kohat,0.0007403052641922203,Kohat
+babusar_top,0.000741017822270984,Babusar Top
+larkana,0.0007613015729756034,Larkana
+pattan,0.0007675570027473322,Pattan
+karachi_masroor,0.0007737250764958681,Karachi Masroor
+kot_addu,0.0007806327357835485,Kot Addu
+lower_dir,0.000794486479517964,Lower Dir (Timergara)
+okara,0.0008013011655807478,Okara
+di_khan,0.0008414001314960284,Dera Ismail Khan
+shorkot,0.0008432253302926851,Shorkot
+rawalakot,0.0008450330184421873,Rawalakot
+quetta_sm,0.0008859498749642647,Quetta (SM)
+padidan,0.0009081909082863104,Padidan
+astore,0.000914395237893495,Astore
+gupis,0.0009243742020258461,Gupis
+chakwal,0.0009419704100092074,Chakwal
+kalam,0.000972244808663536,Kalam
+faisalabad,0.0009864356709139432,Faisalabad
+noorpur_thal,0.001022460845397588,Noorpur Thal
+multan,0.0010793880450179483,Multan
+layyah,0.0011231237703798191,Layyah
+hyderabad,0.0012012816923724356,Hyderabad
+gwadar,0.0012275915474732058,Gwadar
+dadu,0.0012900229236005867,Dadu
+shaheed_benazirabad,0.0013201553176322989,Shaheed Benazirabad (Nawabshah)
+mirpur_khas,0.0013202172622008845,Mirpur Khas
+mianwali,0.0013517153436864993,Mianwali
+dg_khan,0.0014062019920616509,Dera Ghazi Khan
+bahawalnagar,0.0015886578041177657,Bahawalnagar
+khanpur,0.0016692962143572965,Khanpur
+pasni,0.0017790798469695668,Pasni
+rahim_yar_khan,0.001811686741539087,Rahim Yar Khan
+chhor,0.0018632794833940425,Chhor
+jacobabad,0.0018695748148752633,Jacobabad
+bannu,0.002116257070061911,Bannu
+nokkundi,0.002174802186613478,Nokkundi
+ormara,0.002389375626867918,Ormara
+barkhan,0.0025124419441451273,Barkhan
+parachinar,0.0025371184110352107,Parachinar
+turbat,0.0025928310314492498,Turbat
+sibi,0.0026426840190713063,Sibi
+khuzdar,0.002895538570192313,Khuzdar
+lasbela,0.0029226830161684925,Lasbela
+kalat,0.0029812381242394492,Kalat
+zhob,0.0032674567360982953,Zhob
+panjgur,0.00363315688266197,Panjgur
+dalbandin,0.004096142776255807,Dalbandin
