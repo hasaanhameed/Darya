@@ -3,18 +3,28 @@ from pathlib import Path
 
 import pytest
 
+from app.ingest.ffc import daily_flow_parser
 from app.ingest.ffc.daily_flow_parser import parse_table, read_report
 
 # Three real pages of the 2022 report: the cover, Aug 2022 for the upper Indus, and Jul 2022 for the Jhelum and Marala
 EXTRACT = Path(__file__).resolve().parents[2] / "fixtures" / "ffc" / "annual_report_2022_extract.pdf"
 
-HEADING = [["DATE", "TIME", "BALLOKI", None, "SIDHNAI", None, "SULEMANKI", None, "ISLAM", None]]
-DAY = ["01/09/2022", "0600", "35900", "7900", "18600", "2600", "19500", "7800", "8400", "NIL"]
+HEADINGS = ["DATE", "TIME", "BALLOKI", None, "SIDHNAI", None, "SULEMANKI", None, "ISLAM", None]
+
+
+def day_row(day, date=None):
+    return [date or f"{day:02d}/09/2022", "0600", "35900", "7900", "18600", "2600", "19500", "7800", "8400", "NIL"]
+
+
+def month_table(headings=HEADINGS, days=30):
+    return [headings] + [day_row(day) for day in range(1, days + 1)]
 
 
 @pytest.fixture(scope="module")
 def report():
-    return read_report(EXTRACT)
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(daily_flow_parser, "MIN_STATIONS_IN_REPORT", 7)  # the extract holds only 7 stations
+        return read_report(EXTRACT)
 
 
 def reading(report, node_id, day):
@@ -49,18 +59,56 @@ def test_reads_the_single_nowshera_value_as_inflow(report):
     assert row[["level_ft", "outflow_cfs"]].isna().all()
 
 
+def test_rejects_a_report_with_too_few_stations():
+    with pytest.raises(ValueError, match="found only 7 stations"):
+        read_report(EXTRACT)
+
+
 def test_empty_cell_does_not_shift_the_next_values():
-    rows = parse_table(HEADING + [DAY[:3] + [""] + DAY[4:]])
+    table = month_table()
+    table[1][3] = ""
+
+    rows = parse_table(table)
 
     assert (rows[0]["inflow_cfs"], rows[0]["outflow_cfs"]) == ("35900", "")
     assert rows[1]["inflow_cfs"] == "18600"
 
 
-def test_rejects_a_row_with_a_missing_cell():
-    with pytest.raises(ValueError, match="expected 10 cells, found 9"):
-        parse_table(HEADING + [DAY[:-1]])
+def test_rejects_a_station_without_columns():
+    table = [HEADINGS] + [row[:8] + ["", ""] for row in month_table()[1:]]
+
+    with pytest.raises(ValueError, match="islam: expected 2 columns, found 0"):
+        parse_table(table)
 
 
 def test_rejects_unknown_stations():
-    with pytest.raises(ValueError, match="unknown station heading"):
-        parse_table([["DATE", "TIME", "SKARDU"], DAY])
+    with pytest.raises(ValueError, match="no known station"):
+        parse_table(month_table(headings=["DATE", "TIME", "SKARDU"] + [None] * 7))
+
+
+def test_uses_the_row_order_when_a_printed_date_is_mistyped():
+    table = month_table()
+    table[17] = day_row(17, date="17-Aug 22")
+
+    row = next(row for row in parse_table(table) if row["printed_date"] == "17-Aug 22")
+
+    assert row["observed_on"] == dt.date(2022, 9, 17)
+
+
+def test_rejects_a_table_with_a_missing_day():
+    table = month_table()
+    del table[10]
+
+    with pytest.raises(ValueError, match="not consecutive days"):
+        parse_table(table)
+
+
+def test_reads_a_barrage_with_only_upstream_flow():
+    headings = ["DATE", "TIME", "SIDHNAI", "SULEMANKI", None, "ISLAM", None]
+    table = [headings] + [row[:2] + row[4:5] + row[6:] for row in month_table()[1:]]
+
+    rows = parse_table(table)
+
+    assert rows[0] == {"node_id": "sidhnai", "observed_on": dt.date(2022, 9, 1), "printed_date": "01/09/2022",
+                       "reading_time": "0600", "inflow_cfs": "18600"}
+    assert (rows[1]["inflow_cfs"], rows[1]["outflow_cfs"]) == ("19500", "7800")
