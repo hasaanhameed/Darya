@@ -104,8 +104,11 @@ export default function ResultsPage() {
 
       <TextSection title="What limits these results">
         <ul className="flex max-w-2xl list-disc flex-col gap-1 pl-5">
-          <li>Only 6 of our 21 stations have measured flow, and only from July 2022.</li>
-          <li>Only 5 days in that record reached the High flood level, so we can&apos;t yet test forecasts of the worst floods.</li>
+          <li>
+            These tests used measured flow from only 6 of our 21 stations, and only from July 2022. We have since added
+            flood-season flow for 15 more stations, back to 2014, but the models have not been tested on it yet.
+          </li>
+          <li>Only 5 days in the tested record reached the High flood level, so we can&apos;t yet test forecasts of the worst floods.</li>
           <li>Dam releases are decided by people, which makes the flow just below a dam hard to predict.</li>
           <li>More measured flow, at more stations, is the improvement most likely to help.</li>
         </ul>

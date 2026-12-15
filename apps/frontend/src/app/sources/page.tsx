@@ -7,6 +7,8 @@ export const metadata: Metadata = { title: "Data and method | Darya" };
 // Coverage as loaded in the project database. Keep in step with docs/DATA.md.
 const SOURCES = [
   { name: "WAPDA daily reports", gives: "Measured flow and reservoir level", coverage: "6 stations, Jul 2022 to Oct 2026" },
+  { name: "FFC flood reports, daily", gives: "Measured flow in the flood season", coverage: "19 stations, Jul to Oct, 2014 to 2018 and 2020 to 2023" },
+  { name: "FFC flood reports, yearly", gives: "Highest measured flow of each year", coverage: "19 stations, 2010 to 2025" },
   { name: "GloFAS", gives: "Modelled river flow", coverage: "21 stations, 2015 to Nov 2026" },
   { name: "GPM IMERG", gives: "Rainfall seen from satellites", coverage: "21 catchments, 2015 to Nov 2026" },
   { name: "Sentinel-1", gives: "Flood water seen by radar, even through cloud", coverage: "20 reaches, Jun to Oct, 2022 to 2026" },
