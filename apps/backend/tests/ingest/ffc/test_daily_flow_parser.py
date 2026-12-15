@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pytest
 
-from app.ingest.ffc.table_parser import parse_table, read_report
+from app.ingest.ffc.daily_flow_parser import parse_table, read_report
 
 # Three real pages of the 2022 report: the cover, Aug 2022 for the upper Indus, and Jul 2022 for the Jhelum and Marala
 EXTRACT = Path(__file__).resolve().parents[2] / "fixtures" / "ffc" / "annual_report_2022_extract.pdf"

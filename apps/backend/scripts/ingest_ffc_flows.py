@@ -14,9 +14,9 @@ from pathlib import Path
 import pandas as pd
 
 from app.core.database import SessionLocal, engine
-from app.ingest.ffc.cleaning import clean_flows
-from app.ingest.ffc.load_to_db import load_rows
-from app.ingest.ffc.table_parser import read_report
+from app.ingest.ffc.daily_flow_cleaning import clean_flows
+from app.ingest.ffc.load_daily_flows import load_rows
+from app.ingest.ffc.daily_flow_parser import read_report
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 DATA_DIR = REPO_ROOT / "data" / "ffc"

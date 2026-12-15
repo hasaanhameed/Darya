@@ -4,7 +4,7 @@ import pandas as pd
 import pytest
 from sqlalchemy import select
 
-from app.ingest.ffc.load_to_db import load_rows
+from app.ingest.ffc.load_daily_flows import load_rows
 from app.models import FfcDailyFlow
 
 pytestmark = [pytest.mark.anyio, pytest.mark.integration]
@@ -13,7 +13,7 @@ REPORT = "test_report.pdf"  # not a real report, and 1900 dates, so tests never 
 
 
 def clean_rows(inflow_cfs=375800.0, source_file=REPORT, year=1900):
-    """Two days shaped like the output of cleaning.clean_flows."""
+    """Two days shaped like the output of daily_flow_cleaning.clean_flows."""
     return pd.DataFrame([
         {
             "node_id": "taunsa", "observed_on": dt.date(year, 8, day), "reading_time": dt.time(6, 0),

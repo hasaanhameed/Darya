@@ -2,11 +2,11 @@ import datetime as dt
 
 import pandas as pd
 
-from app.ingest.ffc.cleaning import clean_flows
+from app.ingest.ffc.daily_flow_cleaning import clean_flows
 
 
 def raw_rows(inflows, outflow="20000", level=None):
-    """Consecutive days at one station, shaped like the output of table_parser.read_report."""
+    """Consecutive days at one station, shaped like the output of daily_flow_parser.read_report."""
     return pd.DataFrame([
         {
             "node_id": "taunsa", "observed_on": dt.date(2022, 8, 1) + dt.timedelta(days=day), "reading_time": "0600",

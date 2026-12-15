@@ -2,7 +2,7 @@
 
 import pandas as pd
 
-from app.ingest.ffc.table_parser import OUTPUT_COLUMNS, VALUE_FIELDS
+from app.ingest.ffc.daily_flow_parser import OUTPUT_COLUMNS, VALUE_FIELDS
 
 NO_FLOW = "NIL"
 
