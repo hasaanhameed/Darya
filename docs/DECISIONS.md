@@ -385,7 +385,7 @@ This is a log of significant technical decisions, kept as lightweight ADRs.
 - Status: Accepted (follows ADR-019)
 - Context:
   - FFC's annual reports table daily flood-season flows for 19 of our 21 nodes; WAPDA covers only 6.
-  - FFC prints a date and a 06:00 reading time. At Tarbela and Chashma in 2022 its values are mostly WAPDA's values for the **previous** day. Whether the barrages behave the same way is unknown.
+  - FFC prints a date and a 06:00 reading time. At Tarbela, Chashma and Mangla in 2022 its inflows are mostly WAPDA's values for the **previous** day. At Jinnah they match WAPDA on neither day. The other barrages can't be checked.
 - Decision:
   - **Own table,** `ffc_daily_flows`: one row per node and printed date, with `reading_time`, `level_ft`, `inflow_cfs` (U/S), `outflow_cfs` (D/S), `flags`, `source_file` and `page`.
   - **The date is stored exactly as printed.** It is not shifted to line up with WAPDA.
