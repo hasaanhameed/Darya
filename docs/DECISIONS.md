@@ -369,6 +369,32 @@ This is a log of significant technical decisions, kept as lightweight ADRs.
   - Station rainfall can be grouped per node the same way as IMERG.
   - Station coordinates are approximate (about ±5 km). The link script lists stations near a catchment edge, where a small error could change the link, so coordinate checks can start there.
 
+## ADR-051: pdfplumber for reading PDF tables
+- Date: 2026-12-15
+- Status: Accepted (numbered 051 because ADR-050 is taken on Hasaan's `feat/ffc-annual-peaks` branch)
+- Context:
+  - The FFC annual flood reports hold daily flows as tables inside text PDFs (GitHub issue #7).
+  - Plain text extraction (`pdftotext -layout`) puts many values beside the wrong date, up to several rows off.
+- Decision: Use `pdfplumber`. It reads the table's drawn grid lines, so each value stays in its own row. It installs from wheels with pip.
+- Consequences:
+  - On the 2022 report every daily row comes out whole and on its printed date.
+  - It only helps where a table has grid lines and a sound text layer. Other reports must be checked before they are trusted.
+
+## ADR-052: FFC daily flows in their own table, dated as printed
+- Date: 2026-12-15
+- Status: Accepted (follows ADR-019)
+- Context:
+  - FFC's annual reports table daily flood-season flows for 19 of our 21 nodes; WAPDA covers only 6.
+  - FFC prints a date and a 06:00 reading time. At Tarbela and Chashma in 2022 its values are mostly WAPDA's values for the **previous** day. Whether the barrages behave the same way is unknown.
+- Decision:
+  - **Own table,** `ffc_daily_flows`: one row per node and printed date, with `reading_time`, `level_ft`, `inflow_cfs` (U/S), `outflow_cfs` (D/S), `flags`, `source_file` and `page`.
+  - **The date is stored exactly as printed.** It is not shifted to line up with WAPDA.
+  - **Nowshera** has one flow value (a river gauge, not a barrage). It is stored as `inflow_cfs`, with `outflow_cfs` empty.
+  - **`NIL` is stored as 0.** Other text that isn't a number is stored as empty and flagged. Suspect values are flagged, never changed.
+- Consequences:
+  - Anyone joining FFC with `daily_observations` must allow for the one-day difference.
+  - FFC is not an independent check on WAPDA where it repeats WAPDA's values.
+
 ---
 
 ## Proposed (not yet decided)
