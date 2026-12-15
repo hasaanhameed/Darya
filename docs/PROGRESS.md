@@ -31,7 +31,8 @@ The first priority is a thin end-to-end slice: one river, one data source of eac
 - [ ] Confirm the data sources and access accounts: Copernicus EWDS, CDSE or Planetary Computer, NASA Earthdata
 - [ ] Decide on the scheduler ADR that blocks M2 (PostGIS and the Sentinel-1 platform are decided: ADR-026, ADR-027)
 - [ ] Scaffold the backend (FastAPI app, settings, DB connection, Alembic)
-- [ ] Frontend: time slider, `/alerts` page, then the node, reach, sources, about, evaluation, terms and privacy pages
+- [x] Frontend for the mid defense, on sample data: day slider, station panel, flood water, rain, forecast results and data pages
+- [ ] Frontend: connect to the API (paths in `apps/frontend/README.md`)
 - [x] Write the WAPDA parser and load Jul 2022 – Oct 2026 into PostgreSQL
 - [ ] WAPDA back-fill from the "last year" columns (467 missing days, see `docs/DATA.md`)
 - [x] Satellite and model ingestion phase 0: all nodes seeded, geo libraries, ADR-019/020
@@ -57,6 +58,7 @@ An independent review checked the planned sources (table in `docs/DATA.md`). Not
 - **For the later water-detection model,** consider Kuro Siwo, which is much larger than Sen1Floods11.
 
 ## Log
+- **2026-12-15** (Rohail): Frontend ready for the mid defense, on sample data (branch `feat/mid-defense-frontend`): day slider with play, station panel, satellite flood water, rain, forecast against what happened, real river shapes from `reaches`, "Not assessed" and modelled-flow styles, plus `/results` (real experiment scores) and `/sources`.
 - **2026-12-15** (Rohail): FFC daily flows parsed from the 2022 annual flood report (issue #7, ADR-051, ADR-052): 2,337 rows, 19 nodes, Jul–Oct 2022, with no missing days. Not loaded into the dev DB yet: its current migration (`c67951eaea53`, from `feat/ffc-annual-peaks`) must reach GitHub first, and `d41f7a9c2b60` must then follow it. Comparison with WAPDA in `docs/DATA.md`.
 - **2026-12-14** (Rohail): WAPDA back-fill from the "last year" columns (issue #2, ADR-048). Cleaning now adds flagged `from_last_year_column` rows for days with no sheet; real sheets win, and disagreements go to `backfill_disagreements.csv`. Code and tests only: the WAPDA load has not been re-run yet, so the coverage table above is unchanged.
 - **2026-12-14** (Rohail): PMD stations linked to node catchments (issue #3, ADR-049). New table `rain_station_nodes` (migration `3039bedb302e`, applied to the dev DB) loaded with 623 links by `python -m scripts.link_pmd_stations`. 95 of 120 stations link to a node, 23 sit near a catchment edge and 8 basin tags disagree. Coordinates still to verify. Details in `docs/DATA.md`.
