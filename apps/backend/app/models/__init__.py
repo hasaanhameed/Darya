@@ -1,4 +1,5 @@
 from app.models.daily_observation import DailyObservation
+from app.models.ffc_annual_peak import FfcAnnualPeak
 from app.models.glofas_discharge import GlofasDischarge
 from app.models.imerg_rainfall import ImergRainfall
 from app.models.node import Node
@@ -10,6 +11,6 @@ from app.models.sentinel1_reach_water import Sentinel1ReachWater
 from app.models.sentinel1_scene import Sentinel1Scene
 
 __all__ = [
-    "DailyObservation", "GlofasDischarge", "ImergRainfall", "Node", "PmdRainfall", "RainStation", "RainStationNode",
+    "DailyObservation", "FfcAnnualPeak", "GlofasDischarge", "ImergRainfall", "Node", "PmdRainfall", "RainStation", "RainStationNode",
     "Reach", "Sentinel1ReachWater", "Sentinel1Scene",
 ]
