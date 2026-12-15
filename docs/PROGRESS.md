@@ -36,7 +36,8 @@ The first priority is a thin end-to-end slice: one river, one data source of eac
 - [x] Write the WAPDA parser and load Jul 2022 – Oct 2026 into PostgreSQL
 - [ ] WAPDA back-fill from the "last year" columns (467 missing days, see `docs/DATA.md`)
 - [x] Satellite and model ingestion phase 0: all nodes seeded, geo libraries, ADR-019/020
-- [ ] FFC daily flows (issue #7): load 2022 into `ffc_daily_flows`, then parse 2023 and the remaining years
+- [x] FFC daily flows (issue #7): flood seasons 2014–2018 and 2020–2023 into `ffc_daily_flows`
+- [ ] FFC daily flows: 2012 and 2013 (pages without dates) and 2019 (scan)
 - [x] Phase 1: GloFAS v4.0 reanalysis (2015 onward) into `glofas_discharge`
 - [x] Phase 2: IMERG Late catchment rainfall into `imerg_rainfall`
 - [x] Phase 3: Sentinel-1 water extent per reach into `sentinel1_reach_water`
@@ -59,7 +60,12 @@ An independent review checked the planned sources (table in `docs/DATA.md`). Not
 
 ## Log
 - **2026-12-15** (Rohail): Frontend ready for the mid defense, on sample data (branch `feat/mid-defense-frontend`): day slider with play, station panel, satellite flood water, rain, forecast against what happened, real river shapes from `reaches`, "Not assessed" and modelled-flow styles, plus `/results` (real experiment scores) and `/sources`.
-- **2026-12-15** (Rohail): FFC daily flows parsed from the 2022 annual flood report (issue #7, ADR-051, ADR-052): 2,337 rows, 19 nodes, Jul–Oct 2022, with no missing days. Not loaded into the dev DB yet: its current migration (`c67951eaea53`, from `feat/ffc-annual-peaks`) must reach GitHub first, and `d41f7a9c2b60` must then follow it. Comparison with WAPDA in `docs/DATA.md`.
+- **2026-12-15** (Rohail): FFC daily flows loaded into `ffc_daily_flows` (issue #7, ADR-051, ADR-052; migration `d41f7a9c2b60`, applied to the dev DB): 20,237 rows, 19 nodes, flood seasons 2014–2018 and 2020–2023. The daily values agree with the hand-copied annual peaks (median outflow ratio 0.99). 2012, 2013 and 2019 are still to do. Details in `docs/DATA.md`, handover in `docs/handovers/ffc-daily-flows-and-frontend.md`.
+- **2026-12-15** (Hasaan): FFC annual peak flows (issue #8, ADR-050).
+  - Transcribed the peak tables of the FFC 2023 and 2025 annual reports by hand. The PDF text layer is scrambled, so automatic parsing would have stored values in the wrong rows.
+  - Loaded 302 rows into `ffc_annual_peaks` (migration `c67951eaea53`, applied to the dev DB): one per node and year, 19 nodes, 2010–2025, with flags. 565 values were transcribed; where both editions print a year, the copies are compared and one is kept.
+  - FFC matches WAPDA within a few percent at Chashma and Jinnah.
+  - GloFAS against 199 measured peaks: far too low on the Chenab, Kabul and Jhelum (median 32–59%), about right on the upper Indus (103–118%), and too high downstream and on the Ravi and Sutlej (145–412%). Details in `docs/DATA.md`.
 - **2026-12-14** (Rohail): WAPDA back-fill from the "last year" columns (issue #2, ADR-048). Cleaning now adds flagged `from_last_year_column` rows for days with no sheet; real sheets win, and disagreements go to `backfill_disagreements.csv`. Code and tests only: the WAPDA load has not been re-run yet, so the coverage table above is unchanged.
 - **2026-12-14** (Rohail): PMD stations linked to node catchments (issue #3, ADR-049). New table `rain_station_nodes` (migration `3039bedb302e`, applied to the dev DB) loaded with 623 links by `python -m scripts.link_pmd_stations`. 95 of 120 stations link to a node, 23 sit near a catchment edge and 8 basin tags disagree. Coordinates still to verify. Details in `docs/DATA.md`.
 - **2026-12-06** (Hasaan): Satellite ingestion phase 3, Sentinel-1. 20 river reaches built from HydroRIVERS as 10 km strips in PostGIS (ADR-025, ADR-026). Water and flood area per reach and pass via Google Earth Engine with an edge-Otsu threshold (ADR-027). Loaded Jun–Oct 2022–2026: 4,245 rows in `sentinel1_reach_water`, 3,655 in `sentinel1_scenes`, no duplicates. Flood area rises in Aug–Sep and falls by Oct each year; Punjab values include rice paddies. Details in `docs/DATA.md`.

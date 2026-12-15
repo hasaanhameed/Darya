@@ -26,6 +26,8 @@ pip install -r requirements.txt
 | GloFAS cells | `python -m scripts.match_glofas_cells` (re-creates `app/ingest/glofas/node_grid_cells.csv`; review it before committing) |
 | PMD station links | `python -m scripts.link_pmd_stations` replaces `rain_station_nodes` (ADR-049; needs the GloFAS flow-direction file; re-run after every `ingest_pmd`). `--dry-run` only writes `data/pmd/processed/station_links_review.csv` |
 | FFC daily flows | `python -m scripts.ingest_ffc_flows <report.pdf> [--dry-run]` (the PDF must be in `data/ffc/raw/annual_reports/`; replaces that report's rows in `ffc_daily_flows`) |
+| FFC annual peaks | `python -m scripts.ingest_ffc_peaks` replaces `ffc_annual_peaks` from the hand transcription `data/ffc/transcribed/annual_peaks.csv` (ADR-050). `--dry-run` only writes `data/ffc/processed/peaks_review.csv` |
+| Peak comparison | `python -m scripts.compare_ffc_peaks` (after the FFC load): GloFAS and WAPDA against the FFC peaks, written to `data/ffc/processed/` |
 | Catchments | `python -m scripts.build_node_catchments` (writes `data/imerg/processed/catchment_weights.csv`; run once, before the IMERG load) |
 | IMERG load | `python -m scripts.ingest_imerg --start 2015-01-01 [--end YYYY-MM-DD] [--dry-run]` (needs `EARTHDATA_USERNAME`/`EARTHDATA_PASSWORD`; files are cached in `data/imerg/raw/`) |
 | Reaches | `python -m scripts.build_reaches [--dry-run]` (HydroRIVERS → `reaches`; downloads to `data/hydrorivers/raw/` once; review files in `data/hydrorivers/processed/`) |
@@ -44,6 +46,7 @@ app/
   models/          SQLAlchemy tables: Node, DailyObservation, FfcDailyFlow, GlofasDischarge, ImergRainfall,
                    RainStation, PmdRainfall (PMD gauges are stations, not nodes; ADR-023),
                    RainStationNode (which nodes each station's rain drains to; ADR-049),
+                   FfcAnnualPeak (yearly peak flow per node, from FFC annual reports; ADR-050),
                    Reach, Sentinel1Scene, Sentinel1ReachWater (PostGIS geometry; ADR-026)
   routes/          API routers + Pydantic request/response schemas (empty)
   ingest/wapda/    station_aliases → sheet_finder → sheet_parser → cleaning → load_to_db
@@ -54,10 +57,12 @@ app/
   ingest/pmd/      station_names (+ rain_stations.csv: station catalog with approx. coordinates and basin)
                    → sheet_parser → cleaning → load_to_db
                    station_linker (stations → node catchments, ADR-049)
-  ingest/ffc/      table_parser → cleaning → load_to_db (daily flows in FFC annual flood reports; ADR-051, ADR-052)
   ingest/hydrorivers/ reach_builder (+ reach_edges.csv: the node pairs) → load_to_db (ADR-025)
   ingest/sentinel1/ earth_engine_reader (the only Earth Engine caller) → pass_grouper → water_threshold
                    → cleaning → load_to_db (ADR-027)
+  ingest/ffc/      site_names → peaks_reader (hand transcription of the annual-report peak tables)
+                   → cleaning → load_to_db (ADR-050)
+                   daily flows: daily_flow_parser → daily_flow_cleaning → load_daily_flows (ADR-051, ADR-052)
   ingest/<source>/ one package per further source (planned)
   twin/            reach state updates, history (planned)
   forecast/        baselines, LSTM/GNN wrappers, forecast runs (planned)
