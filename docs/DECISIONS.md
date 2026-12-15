@@ -369,6 +369,32 @@ This is a log of significant technical decisions, kept as lightweight ADRs.
   - Station rainfall can be grouped per node the same way as IMERG.
   - Station coordinates are approximate (about ±5 km). The link script lists stations near a catchment edge, where a small error could change the link, so coordinate checks can start there.
 
+## ADR-050: FFC annual peak flows, transcribed by hand into their own table
+- Date: 2026-12-15
+- Status: Accepted (numbered 050 because ADR-028 to ADR-047 are taken on the unmerged `experiments` branch)
+- Context:
+  - Measured flow covers only the 6 WAPDA nodes, from 2021 (with back-fill). Issue #8.
+  - The FFC annual reports have a table of each site's yearly peak flow and its date, for 19 of our nodes. It's in two editions: the 2023 report (Table 3.11, years up to 2023) and the 2025 report (Table 16.13, up to 2025).
+  - The PDF text layer of these tables is scrambled. Values come out in the wrong rows, e.g. Kalabagh's 2023 value lands in Tarbela's row, so automatic parsing would store wrong numbers silently.
+  - The two editions don't always agree. In 2022 the 2025 edition looks shifted by a row at the Chenab sites.
+- Decision:
+  - **Transcribe by hand, then check by script.** Values and dates for 2010–2025 are copied from the page images into `data/ffc/transcribed/annual_peaks.csv`, exactly as written. Every value was confirmed to appear in its page's text. No PDF library is added.
+  - **Compare the two editions, then store one row per node and year.** A new table `ffc_annual_peaks` holds the value and date as written and parsed, which edition it came from, flags and the source page. The rule for which copy is kept:
+    - a value with no exclude flag beats a broken one, e.g. the 2023 edition's `528,698` beats the 2025 edition's cut-off `5,28,68`;
+    - where both are good and agree within 1%, the newer (2025) edition is kept;
+    - where both are good but disagree, the 2025 copy is kept, flagged `editions_differ` and excluded, because we can't tell which is right.
+    - The other edition's values stay in the review file (`data/ffc/processed/peaks_review.csv`, with a `kept` column), not in the table.
+    - Sites that aren't our nodes (Jassar, Ravi Syphon, Shahdara, Madhopur) are not stored.
+  - **Flag, never correct** (as in ADR-017):
+    - excluded: `no_reading`, `odd_digit_grouping` (e.g. `34,0864`), `date_year_mismatch`, `suspect_vs_upstream` (a peak more than 3× the nearest usable upstream peak; both rows of the pair are flagged, because we can't tell which is wrong) and `editions_differ`;
+    - kept: `date_unreadable` and `date_outside_monsoon`.
+- Consequences:
+  - Measured peaks for 19 nodes over 16 years, about ten times the peak record WAPDA gives.
+  - Peaks only: one value per year, not a daily series. Training needs the daily tables (issue #7).
+  - The table has no duplicates. The second copy of each year is only in the review file, so re-checking an edition means re-running the script, not querying the table.
+  - Whether a peak is inflow or outflow isn't stated. At the WAPDA nodes it matches WAPDA's daily maximum within a few percent in most years.
+  - A new edition of the report means transcribing its new columns and re-running `python -m scripts.ingest_ffc_peaks`.
+
 ---
 
 ## Proposed (not yet decided)

@@ -56,6 +56,11 @@ An independent review checked the planned sources (table in `docs/DATA.md`). Not
 - **For the later water-detection model,** consider Kuro Siwo, which is much larger than Sen1Floods11.
 
 ## Log
+- **2026-12-15** (Hasaan): FFC annual peak flows (issue #8, ADR-050).
+  - Transcribed the peak tables of the FFC 2023 and 2025 annual reports by hand. The PDF text layer is scrambled, so automatic parsing would have stored values in the wrong rows.
+  - Loaded 302 rows into `ffc_annual_peaks` (migration `c67951eaea53`, applied to the dev DB): one per node and year, 19 nodes, 2010–2025, with flags. 565 values were transcribed; where both editions print a year, the copies are compared and one is kept.
+  - FFC matches WAPDA within a few percent at Chashma and Jinnah.
+  - GloFAS against 199 measured peaks: far too low on the Chenab, Kabul and Jhelum (median 32–59%), about right on the upper Indus (103–118%), and too high downstream and on the Ravi and Sutlej (145–412%). Details in `docs/DATA.md`.
 - **2026-12-14** (Rohail): WAPDA back-fill from the "last year" columns (issue #2, ADR-048). Cleaning now adds flagged `from_last_year_column` rows for days with no sheet; real sheets win, and disagreements go to `backfill_disagreements.csv`. Code and tests only: the WAPDA load has not been re-run yet, so the coverage table above is unchanged.
 - **2026-12-14** (Rohail): PMD stations linked to node catchments (issue #3, ADR-049). New table `rain_station_nodes` (migration `3039bedb302e`, applied to the dev DB) loaded with 623 links by `python -m scripts.link_pmd_stations`. 95 of 120 stations link to a node, 23 sit near a catchment edge and 8 basin tags disagree. Coordinates still to verify. Details in `docs/DATA.md`.
 - **2026-12-06** (Hasaan): Satellite ingestion phase 3, Sentinel-1. 20 river reaches built from HydroRIVERS as 10 km strips in PostGIS (ADR-025, ADR-026). Water and flood area per reach and pass via Google Earth Engine with an edge-Otsu threshold (ADR-027). Loaded Jun–Oct 2022–2026: 4,245 rows in `sentinel1_reach_water`, 3,655 in `sentinel1_scenes`, no duplicates. Flood area rises in Aug–Sep and falls by Oct each year; Punjab values include rice paddies. Details in `docs/DATA.md`.
