@@ -74,7 +74,7 @@ def sample_frame(t, node, rows, x, extra=None):
     frame = pd.DataFrame({"station": node, "node": node, "row": rows, "date": days[rows], "year": days[rows].year,
                           "y_log": log(t["ffc_inflow_cfs"][node]).to_numpy()[rows],
                           "glofas_log": log(t["glofas_cfs"][node]).to_numpy()[rows], **(extra or {})})
-    return frame.assign(x=list(x[rows]))
+    return frame.assign(x=list(x[rows]), seq=None)  # run_flow.score_experiment drops a "seq" column
 
 
 def run_models(X, y, groups, train_mask_for, offset, experiment):
