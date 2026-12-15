@@ -1,16 +1,27 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
+import { useCallback, useState } from "react";
 
 import { AlertList } from "@/components/alerts/AlertList";
 import { RAIL_WIDTH, RailResizeHandle, useRailWidth } from "@/components/dashboard/RailResizeHandle";
 import { MapKey } from "@/components/legend/MapKey";
 import { ReachPanel } from "@/components/reach/ReachPanel";
 import { RiverSchematic } from "@/components/schematic/RiverSchematic";
+import { StationPanel } from "@/components/station/StationPanel";
+import { TimeSlider } from "@/components/timeline/TimeSlider";
 import { Collapsible } from "@/components/ui/Collapsible";
 import { Skeleton } from "@/components/ui/Skeleton";
-import { useActiveAlerts, useNetwork, useNodeStates, useReachRisks } from "@/lib/api/hooks";
+import {
+  useActiveAlerts,
+  useLatestWater,
+  useNetwork,
+  useNodeStates,
+  useReachRisks,
+  useTimeline,
+} from "@/lib/api/hooks";
+import type { Timeline } from "@/lib/api/types";
 import { nodeById, reachName } from "@/lib/network";
 
 // MapLibre needs the browser, so the map is never rendered on the server (ADR-002, ADR-010).
@@ -19,34 +30,48 @@ const RiverMap = dynamic(() => import("@/components/map/RiverMap"), {
   loading: () => <Skeleton className="size-full rounded-none" />,
 });
 
-/** The map dashboard: a resizable rail (alerts, river schematic) on the left, the map with its key on the right. */
+/** The map dashboard: alerts and river schematic on the left, the map on the right, the day slider under it. */
 export function Dashboard() {
-  const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const selectedReachId = searchParams.get("reach");
+  const selectedNodeId = searchParams.get("station");
 
   const network = useNetwork();
-  const risks = useReachRisks();
-  const states = useNodeStates();
-  const alerts = useActiveAlerts();
+  const timeline = useTimeline();
+  const day = timeline.data ? dayWithin(timeline.data, searchParams.get("day")) : null;
+  const risks = useReachRisks(day);
+  const states = useNodeStates(day);
+  const alerts = useActiveAlerts(day);
+  const water = useLatestWater(day);
   const [railWidth, setRailWidth] = useRailWidth();
+  const [showWater, setShowWater] = useState(true);
 
-  // The selected reach lives in the URL, so a view can be shared by copying the link.
-  function selectReach(reachId: string | null) {
-    const params = new URLSearchParams(searchParams.toString());
-    if (reachId) params.set("reach", reachId);
-    else params.delete("reach");
-    const query = params.toString();
-    router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
-  }
+  // The day and the selected reach or station live in the URL, so a view can be shared by copying the link.
+  const setUrlParams = useCallback(
+    (changes: Record<string, string | null>) => {
+      const params = new URLSearchParams(searchParams.toString());
+      for (const [name, value] of Object.entries(changes)) {
+        if (value) params.set(name, value);
+        else params.delete(name);
+      }
+      const query = params.toString();
+      window.history.replaceState(null, "", query ? `${pathname}?${query}` : pathname);
+    },
+    [pathname, searchParams],
+  );
+  const changeDay = useCallback((nextDay: string) => setUrlParams({ day: nextDay }), [setUrlParams]);
+  const selectReach = (reachId: string) => setUrlParams({ reach: reachId, station: null });
+  const selectNode = (nodeId: string) => setUrlParams({ station: nodeId, reach: null });
+  const closePanel = () => setUrlParams({ reach: null, station: null });
 
-  if (network.isError) {
-    return <ApiUnavailable message={network.error.message} />;
-  }
+  const loadError = network.error ?? timeline.error;
+  if (loadError) return <ApiUnavailable message={loadError.message} />;
 
   const nodes = network.data ? nodeById(network.data) : null;
   const selectedReach = network.data?.reaches.find((r) => r.id === selectedReachId);
+  const selectedNode = selectedNodeId ? nodes?.get(selectedNodeId) : undefined;
+  const stateOf = (nodeId: string) => states.data?.find((s) => s.node_id === nodeId);
 
   return (
     <div className="grid min-h-0 flex-1" style={{ gridTemplateColumns: `${railWidth}px 1fr` }}>
@@ -56,26 +81,28 @@ export function Dashboard() {
           className="flex h-full flex-col overflow-y-auto border-r border-rule bg-shallows"
         >
           <Collapsible title="Active alerts" aside={alerts.data && <Count value={alerts.data.length} />}>
-            {alerts.isPending || !network.data ? (
+            {alerts.isError ? (
+              <p className="px-4 py-3 text-ink-2">{alerts.error.message}</p>
+            ) : !alerts.data || !network.data ? (
               <div className="flex flex-col gap-2 p-4">
                 <Skeleton className="h-12" />
                 <Skeleton className="h-12" />
               </div>
-            ) : alerts.isError ? (
-              <p className="px-4 py-3 text-ink-2">{alerts.error.message}</p>
             ) : (
               <AlertList alerts={alerts.data} network={network.data} onSelectReach={selectReach} />
             )}
           </Collapsible>
 
           <Collapsible title="River system" aside={<span className="text-meta font-normal text-ink-2">upstream at top</span>}>
-            {network.data && risks.data && states.data ? (
+            {network.data && (risks.data || risks.isError) && (states.data || states.isError) ? (
               <RiverSchematic
                 network={network.data}
-                risks={risks.data}
-                states={states.data}
+                risks={risks.data ?? []}
+                states={states.data ?? []}
                 selectedReachId={selectedReachId}
+                selectedNodeId={selectedNodeId}
                 onSelectReach={selectReach}
+                onSelectNode={selectNode}
               />
             ) : (
               <div className="flex flex-col gap-2 p-4">
@@ -89,40 +116,75 @@ export function Dashboard() {
         <RailResizeHandle width={railWidth} onChange={setRailWidth} />
       </div>
 
-      <div className="relative min-h-0">
-        {network.data && risks.data ? (
-          <RiverMap
-            network={network.data}
-            risks={risks.data}
-            selectedReachId={selectedReachId}
-            onSelectReach={selectReach}
-          />
-        ) : (
-          <Skeleton className="size-full rounded-none" />
-        )}
+      <div className="flex min-h-0 min-w-0 flex-col">
+        <div className="relative min-h-0 flex-1">
+          {network.data && (risks.data || risks.isError) ? (
+            <>
+              {/* If risk can't be loaded, every reach is drawn as "not assessed" and the message says why. */}
+              <RiverMap
+                network={network.data}
+                risks={risks.data ?? []}
+                water={showWater && water.data ? water.data : null}
+                selectedReachId={selectedReachId}
+                selectedNodeId={selectedNodeId}
+                onSelectReach={selectReach}
+                onSelectNode={selectNode}
+              />
+              <div className="absolute top-3 left-3 z-10 max-h-[calc(100%-4rem)] w-64 overflow-y-auto rounded-panel border border-rule bg-sheet">
+                {risks.isError && (
+                  <p role="alert" className="border-b border-rule px-4 py-2">
+                    Risk levels could not be loaded. {risks.error.message}
+                  </p>
+                )}
+                <label className="flex cursor-pointer items-center gap-2 px-4 py-2">
+                  <input
+                    type="checkbox"
+                    checked={showWater}
+                    onChange={(event) => setShowWater(event.target.checked)}
+                    className="accent-channel"
+                  />
+                  Show satellite flood water
+                </label>
+                <Collapsible title="Key" defaultOpen={false}>
+                  <MapKey risks={risks.data ?? []} reachCount={network.data.reaches.length} />
+                </Collapsible>
+              </div>
+            </>
+          ) : (
+            <Skeleton className="size-full rounded-none" />
+          )}
 
-        {risks.data && (
-          <div className="absolute top-3 left-3 z-10 w-64 overflow-hidden rounded-panel border border-rule bg-sheet">
-            <Collapsible title="Key">
-              <MapKey risks={risks.data} />
-            </Collapsible>
-          </div>
-        )}
-
-        {selectedReach && nodes && (
-          <ReachPanel
-            key={selectedReach.id}
-            reach={selectedReach}
-            name={reachName(selectedReach, nodes)}
-            fromNode={nodes.get(selectedReach.from_node_id)!}
-            risk={risks.data?.find((r) => r.reach_id === selectedReach.id)}
-            state={states.data?.find((s) => s.node_id === selectedReach.from_node_id)}
-            onClose={() => selectReach(null)}
-          />
-        )}
+          {selectedReach && nodes && day && (
+            <ReachPanel
+              key={selectedReach.id}
+              reach={selectedReach}
+              name={reachName(selectedReach, nodes)}
+              fromNode={nodes.get(selectedReach.from_node_id)!}
+              risk={risks.data?.find((r) => r.reach_id === selectedReach.id)}
+              state={stateOf(selectedReach.from_node_id)}
+              day={day}
+              onClose={closePanel}
+            />
+          )}
+          {selectedNode && day && (
+            <StationPanel
+              key={selectedNode.id}
+              node={selectedNode}
+              state={stateOf(selectedNode.id)}
+              day={day}
+              onClose={closePanel}
+            />
+          )}
+        </div>
+        {timeline.data && day && <TimeSlider timeline={timeline.data} day={day} onChange={changeDay} />}
       </div>
     </div>
   );
+}
+
+/** The day from the URL if the timeline covers it, otherwise the latest day. */
+function dayWithin(timeline: Timeline, day: string | null): string {
+  return day && day >= timeline.first_day && day <= timeline.last_day ? day : timeline.last_day;
 }
 
 function Count({ value }: { value: number }) {

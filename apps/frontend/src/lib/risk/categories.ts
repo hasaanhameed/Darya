@@ -29,6 +29,10 @@ export const RISK_COLOR: Record<RiskCategory, string> = {
   exceptional: "#672514",
 };
 
+/** For reaches with no reading or no FFD limits. Never drawn as Normal. Must match globals.css. */
+export const NOT_ASSESSED_COLOR = "#7a848b";
+export const NOT_ASSESSED_LABEL = "Not assessed";
+
 export function riskRank(category: RiskCategory): number {
   return RISK_ORDER.indexOf(category);
 }

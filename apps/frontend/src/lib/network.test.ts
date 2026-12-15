@@ -7,10 +7,10 @@ const network: RiverNetwork = {
   nodes: [],
   // Deliberately out of order.
   reaches: [
-    { id: "chashma-taunsa", river: "Indus", from_node_id: "chashma", to_node_id: "taunsa" },
-    { id: "warsak-nowshera", river: "Kabul", from_node_id: "warsak", to_node_id: "nowshera" },
-    { id: "tarbela-jinnah", river: "Indus", from_node_id: "tarbela", to_node_id: "jinnah" },
-    { id: "jinnah-chashma", river: "Indus", from_node_id: "jinnah", to_node_id: "chashma" },
+    { id: "chashma-taunsa", river: "Indus", from_node_id: "chashma", to_node_id: "taunsa", path: [] },
+    { id: "warsak-nowshera", river: "Kabul", from_node_id: "warsak", to_node_id: "nowshera", path: [] },
+    { id: "tarbela-jinnah", river: "Indus", from_node_id: "tarbela", to_node_id: "jinnah", path: [] },
+    { id: "jinnah-chashma", river: "Indus", from_node_id: "jinnah", to_node_id: "chashma", path: [] },
   ],
 };
 

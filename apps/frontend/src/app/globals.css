@@ -24,8 +24,9 @@
   --color-shallows-3: #c6d5e0;
 
   /* Basemap tints, applied to the OpenFreeMap style in RiverMap. Hex copies live there. */
-  --color-map-land: #e7e5da;
-  --color-map-water: #b9d2e4;
+  --color-map-land: #d3d0c0;
+  --color-map-water: #9dbfd6;
+  --color-flood: #82accb;
 
   --color-risk-normal: #1f66a3;
   --color-risk-low: #dc9130;
@@ -33,6 +34,7 @@
   --color-risk-high: #bc561e;
   --color-risk-very-high: #9a3b18;
   --color-risk-exceptional: #672514;
+  --color-not-assessed: #7a848b;
 
   --font-sans: var(--font-plex-sans), system-ui, sans-serif;
 
