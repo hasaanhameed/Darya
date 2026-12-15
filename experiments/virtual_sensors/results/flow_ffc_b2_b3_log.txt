@@ -1,0 +1,83 @@
+FFC nodes: 19, seasons: [2015, 2016, 2017, 2018, 2020, 2021, 2022, 2023]
+  b2_ffc ridge: 1s
+  b2_ffc knn: 2s
+  b2_ffc svr: 322s
+  b2_ffc gaussian_process: 136s
+  b2_ffc random_forest: 82s
+  b2_ffc extra_trees: 40s
+  b2_ffc lightgbm: 24s
+  b2_ffc mlp: 532s
+
+== b2_ffc: median over station ==
+                         nse  log_nse   kge  mape_pct  high_flow_bias_pct
+model                                                                    
+svr                    0.450    0.537 0.540    43.988             -12.544
+gaussian_process       0.412    0.563 0.538    40.401             -18.243
+mlp                    0.381    0.389 0.496    43.313             -20.048
+random_forest          0.375    0.280 0.477    47.397             -17.728
+lightgbm               0.364    0.427 0.491    43.940             -16.830
+extra_trees            0.349    0.502 0.442    38.454             -17.712
+knn                    0.287    0.071 0.410    47.899             -27.402
+ridge                  0.174    0.252 0.288    47.318             -47.889
+glofas_bias_corrected  0.069   -0.014 0.224    60.313             -32.018
+glofas_raw            -0.096   -0.100 0.296    74.207             -17.459
+
+station                balloki  chashma  guddu  ...  tarbela  taunsa  trimmu
+model                                           ...                         
+svr                     -3.704    0.853  0.909  ...    0.652   0.872   0.450
+gaussian_process        -7.639    0.843  0.833  ...    0.412   0.888   0.486
+mlp                     -2.658    0.771  0.868  ...    0.396   0.895   0.455
+random_forest           -2.681    0.844  0.866  ...   -0.187   0.894   0.571
+lightgbm                -2.753    0.813  0.856  ...    0.159   0.899   0.607
+extra_trees             -3.001    0.849  0.872  ...    0.517   0.889   0.634
+knn                     -5.313    0.740  0.287  ...   -0.071   0.765   0.324
+ridge                   -0.512    0.351  0.550  ...    0.273   0.458  -0.009
+glofas_bias_corrected   -5.862    0.497  0.069  ...    0.653   0.539   0.168
+glofas_raw              -5.278    0.512 -0.452  ...    0.712   0.455  -0.196
+
+[10 rows x 19 columns]
+  b3_ffc ridge: 1s
+  b3_ffc knn: 1s
+  b3_ffc svr: 171s
+  b3_ffc gaussian_process: 147s
+  b3_ffc random_forest: 48s
+  b3_ffc extra_trees: 29s
+  b3_ffc lightgbm: 23s
+  b3_ffc mlp: 407s
+
+== b3_ffc: median over node ==
+                            nse  log_nse   kge  mape_pct  high_flow_bias_pct
+model                                                                       
+area_ratio_upstream       0.492    0.543 0.592    41.660               0.093
+area_ratio_best_available 0.437    0.411 0.528    43.644              -8.214
+lightgbm                  0.436    0.221 0.592    46.247             -24.340
+random_forest             0.413    0.069 0.531    52.458             -23.351
+extra_trees               0.326    0.116 0.478    46.866             -27.281
+mlp                       0.322   -0.115 0.489    55.470              -9.224
+area_ratio_downstream     0.304    0.071 0.424    63.732             -43.211
+ridge                     0.174    0.148 0.324    49.483             -38.152
+glofas_raw                0.152    0.116 0.361    65.915             -27.964
+gaussian_process          0.116   -0.405 0.377    60.527             -21.911
+knn                       0.109   -0.251 0.296    50.881             -31.660
+svr                       0.078   -0.122 0.385    53.967             -17.467
+
+node                       balloki  chashma  guddu  ...  tarbela  taunsa  trimmu
+model                                               ...                         
+area_ratio_upstream            NaN    0.843  0.731  ...      NaN   0.761  -0.170
+area_ratio_best_available   -4.569    0.843  0.744  ...    0.325   0.761  -0.274
+lightgbm                    -1.900    0.729  0.845  ...   -1.258   0.748   0.109
+random_forest               -1.158    0.758  0.912  ...   -1.366   0.850  -0.137
+extra_trees                 -1.340    0.780  0.872  ...   -0.992   0.785  -0.261
+mlp                         -1.548    0.781  0.760  ...   -0.138   0.795  -0.488
+area_ratio_downstream       -4.569    0.729  0.899  ...    0.325   0.283  -0.712
+ridge                       -1.856    0.860  0.627  ...   -0.808   0.786   0.174
+glofas_raw                  -4.593    0.448 -0.279  ...    0.635   0.482  -0.082
+gaussian_process            -2.915    0.749  0.642  ...   -1.028   0.828  -0.311
+knn                         -0.664    0.763  0.583  ...   -1.631   0.800  -0.121
+svr                         -2.213    0.720  0.660  ...   -1.086   0.613  -0.628
+
+[12 rows x 19 columns]
+
+real	33m7.265s
+user	0m0.000s
+sys	0m0.015s
