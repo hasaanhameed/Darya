@@ -1,0 +1,24 @@
+# R5F: R5's kernel ridge against ridge on the FFC daily flows (19 nodes, flood seasons 2014-2023).
+# Written 16 Dec 2026, before the run. Inputs are FFC only (own lags, dam, measured upstream, season: R5's default
+# groups), so 2014 is usable. FFC values are assumed known one day later, like WAPDA (an assumption: the values come
+# from annual reports, but FFC publishes the same readings daily during the season).
+[dataset]
+ffc_file = "data/derived/virtual_sensors/ffc_daily_flows_clean.csv"   # written by experiments/virtual_sensors/extract_ffc_flows.py
+[folds]
+seasons = [2014, 2015, 2016, 2017, 2018, 2020, 2021, 2022, 2023]     # leave one season out; the parameter is chosen on the others
+[leads]
+all = [1, 3, 7]
+[ridge]
+alpha_grid = [1.0, 10.0, 100.0, 1000.0, 10000.0, 100000.0]
+[kernel]
+alpha_grid = [0.1, 1.0, 10.0, 100.0]
+gamma_grid = [0.01, 0.03, 0.1, 0.3]
+[bar]
+# The three cells R5C confirmed on WAPDA (2022, 2024, 2025, 2026). Six of the nine FFC seasons were never seen by any experiment.
+confirmed_cells = [["chashma_outflow", 1], ["tarbela_outflow", 3], ["tarbela_outflow", 7]]
+min_difference_by_lead = { 1 = 0.03, 3 = 0.03, 7 = 0.05 }
+min_positive_seasons = 6      # of 9: kernel ridge ahead of ridge in at least 6 seasons
+min_cells = 2                 # of the 3 confirmed cells, with none clearly worse (pooled interval below 0)
+[bootstrap]
+block_days = 10
+resamples = 1000
