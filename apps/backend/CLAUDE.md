@@ -57,12 +57,12 @@ app/
   ingest/pmd/      station_names (+ rain_stations.csv: station catalog with approx. coordinates and basin)
                    → sheet_parser → cleaning → load_to_db
                    station_linker (stations → node catchments, ADR-049)
-  ingest/ffc/      daily_flow_parser → daily_flow_cleaning → load_daily_flows (ADR-051, ADR-052)
   ingest/hydrorivers/ reach_builder (+ reach_edges.csv: the node pairs) → load_to_db (ADR-025)
   ingest/sentinel1/ earth_engine_reader (the only Earth Engine caller) → pass_grouper → water_threshold
                    → cleaning → load_to_db (ADR-027)
   ingest/ffc/      site_names → peaks_reader (hand transcription of the annual-report peak tables)
                    → cleaning → load_to_db (ADR-050)
+                   daily flows: daily_flow_parser → daily_flow_cleaning → load_daily_flows (ADR-051, ADR-052)
   ingest/<source>/ one package per further source (planned)
   twin/            reach state updates, history (planned)
   forecast/        baselines, LSTM/GNN wrappers, forecast runs (planned)
