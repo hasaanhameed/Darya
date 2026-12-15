@@ -19,7 +19,7 @@ from app.ingest.ffc.load_daily_flows import load_rows
 from app.ingest.ffc.daily_flow_parser import read_report
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
-DATA_DIR = REPO_ROOT / "data" / "ffc"
+DEFAULT_DATA_DIR = REPO_ROOT / "data" / "ffc"
 
 
 def print_summary(rows: pd.DataFrame) -> None:
@@ -48,14 +48,15 @@ async def load_into_database(rows: pd.DataFrame) -> int:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("report", help="file name of the PDF in data/ffc/raw/annual_reports/")
+    parser.add_argument("--data-dir", type=Path, default=DEFAULT_DATA_DIR)
     parser.add_argument("--dry-run", action="store_true", help="write the review CSV without loading the database")
     args = parser.parse_args()
 
-    report = DATA_DIR / "raw" / "annual_reports" / args.report
+    report = args.data_dir / "raw" / "annual_reports" / args.report
     rows = clean_flows(read_report(report))
     print_summary(rows)
 
-    review_file = DATA_DIR / "processed" / f"daily_flows_{report.stem}.csv"
+    review_file = args.data_dir / "processed" / f"daily_flows_{report.stem}.csv"
     write_review_file(rows, review_file)
     print(f"Review file: {review_file}")
 
