@@ -12,6 +12,7 @@ Raw data is **not in git**. Get it from the team drive and place it under `data/
 | PMD-FFD | River discharge and flood category at key sites; flood thresholds | Main rivers, incl. the Chenab, Ravi, Sutlej and lower Indus barrages | Live map; PDF bulletins 2024–25 | ffd.pmd.gov.pk (no public API found) | To investigate |
 | **FFC annual peak flows** | Each site's yearly peak flow (cusecs) and its date | 19 of our 21 nodes (not Ghazi Barotha or Warsak) | Yearly, 2010–2025 | Peak tables in the FFC annual reports 2023 and 2025, transcribed by hand | **Loaded** (`ffc_annual_peaks`, ADR-050) |
 | FFC Daily Flood Situation Report | Inflow, outflow and flood class per structure | Main dams and barrages | Daily PDFs (seen for the 2022–23 monsoons) | `ffc.gov.pk/wp-content/uploads/YYYY/MM/DFSR-DD-MM-YYYY.pdf` | To investigate |
+| **FFC Annual Flood Report** | Daily flood-season inflow and outflow; levels at Tarbela, Chashma and Mangla | 19 nodes (all but Ghazi Barotha and Warsak) | Daily, Jul – Oct, 2014–2018 and 2020–2023 | PDF per year from ffc.gov.pk | **Loaded** (`ffc_daily_flows`, ADR-051/052) |
 | IRSA daily flows | Rim-station inflows and barrage flows | Tarbela, Mangla, Nowshera, Marala, Indus barrages | Daily | pakirsa.gov.pk (unreachable during research); republished in news | To investigate |
 | Historical gauge records | Long gauge history (2015 onward) | All prototype nodes | Daily | Formal request to FFD/WAPDA through our advisor | To request (first M1 task) |
 | GloFAS reanalysis | Modelled daily river discharge (m³/s) | Global, 0.05° grid | 1979 – near real time | Copernicus **EWDS**, `cdsapi` | **Loaded** (v4.0, 2015-01-01 to 2026-11-21; ADR-021) |
@@ -198,7 +199,7 @@ Gomal Zam is in the files but is dropped (ADR-017).
 - Rasul
 - Taunsa, Guddu, Sukkur and Kotri
 
-These nodes need FFD, FFC, IRSA or the historical-records request.
+The FFC annual flood reports cover these nodes for the flood season (2014–2018 and 2020–2023). Other months need FFD, IRSA or the historical-records request.
 
 **History gap:** WAPDA history starts in Jul 2022, but the proposal wants data from 2015. GloFAS reanalysis (loaded from 2015, see "GloFAS" below) fills it with modelled flow, which misses the size of flood peaks.
 
@@ -431,6 +432,66 @@ Both tables also hold older flood years (1973–1995, and 2002–2009 in the 202
 - **IRSA:** publishes daily rim-station and barrage flows. Its site was unreachable during research; the same figures are republished in news articles.
 - **Sindh Irrigation "Daily Discharge Reporting System":** covers Guddu, Sukkur and Kotri *(format to verify)*.
 - **Reading time:** barrage values are usually gauge readings taken at 06:00, not daily means. Record which kind each value is.
+
+### FFC Annual Flood Report: daily flows (ADR-051, ADR-052)
+**What it is:** the appendix "Major Rivers Flow Data of Monsoon Season" tables each day's flow, normally from 1 July to 31 October. Each page holds one month for a group of stations.
+- **Files:** `data/ffc/raw/annual_reports/`, downloaded from `https://ffc.gov.pk/wp-content/uploads/` plus the path below. Never edited.
+- **Command:** `python -m scripts.ingest_ffc_flows <report.pdf> [--dry-run]`, once per report. The review file goes to `data/ffc/processed/`.
+- **Loaded into `ffc_daily_flows`:** 20,237 rows, 9 flood seasons, no missing days in the periods printed. 19,509 rows have no flags.
+
+| Year | File | Result |
+|---|---|---|
+| 2014 | `2020/06/Annual-Flood-Report-2014.pdf` | Loaded, 18 nodes (no Khanki) |
+| 2015 | `2020/06/Annual-Flood-Report-2015.pdf` | Loaded, 18 nodes (no Khanki) |
+| 2016 | `2020/06/Annual-Flood-Report-2016.pdf` | Loaded, 18 nodes (no Khanki) |
+| 2017 | `2018/12/Annual-Flood-Report-2017.pdf` | Loaded, 18 nodes (no Khanki) |
+| 2018 | `2020/06/Annual-Flood-Report2018.pdf` | Loaded, 19 nodes, ends 15 Oct. Balloki and Sidhnai have inflow only |
+| 2020 | `2021/04/2020-Annual-Report-of-Oo-CEA-CFFC.pdf` | Loaded, 19 nodes |
+| 2021 | `2022/02/Annual-Report-2021-Oo-CEA-CFFC.pdf` | Loaded, 19 nodes |
+| 2022 | `2023/11/Final-Annual-Report-2022-Oo-CEA-CFFC.pdf` | Loaded, 19 nodes |
+| 2023 | `2024/07/Annual-Report-2023-Oo-CEA-CFFC.pdf` | Loaded, 19 nodes |
+| 2012, 2013 | `2020/06/Annual-Flood-Report-2012.pdf`, `…-2013.pdf` | **To do.** Tables exist, but most pages have no date column, so the parser rejects them |
+| 2019 | `2024/07/Annual-Report-2019-Oo-CEA-CFFC_11zon.pdf` | **To do.** A scan with no text, so it needs OCR or hand copying |
+| 2011, 2024 | `2020/06/Annual-Flood-Report-2011.pdf`, `2025/12/ANNUAL-REPORT-2024-FFC.pdf` | No daily tables found |
+
+**How values are stored**
+- `U/S` (or "Inflow") is `inflow_cfs` and `D/S` (or "Outflow") is `outflow_cfs`. Kalabagh is our node `jinnah`. Nowshera has one value, stored as `inflow_cfs`.
+- `NIL` is stored as 0. `-`, `NR`, `Not Received` and empty cells are stored as empty, without a flag.
+- **Date:** rows are numbered by their order on the page, and must match the printed dates on at least 80% of rows. A row whose printed date is mistyped is flagged `date_from_row_order`.
+- **Reading time** is printed as 06:00 on some pages only, and is empty elsewhere.
+- The link canals and Skardu temperature are not read.
+
+**Checked against the FFC annual peaks** (`ffc_annual_peaks`, copied by hand from other tables). For each node and year, the highest unflagged daily value against the peak:
+- **Outflow matches best:** median ratio 0.99, and within 10% in 102 of 142 node-years. For inflow it is 1.06, and 73 of 152. The same peak tables in the 2021 and 2022 reports are headed "Outflow", so the annual peaks are most likely **outflow**.
+- **Short floods are missed.** One reading a day can miss the top of a flood on the Chenab and Jhelum, e.g. Marala 2014 has 562,800 here against a peak of 858,000. Use `ffc_annual_peaks` for peak size.
+
+**Checked against WAPDA.** Share of days where FFC's inflow is within 100 cusecs of WAPDA's. 2023 has only 38 shared days:
+
+| Node | Same date, 2022 | WAPDA's previous day, 2022 | WAPDA's previous day, 2023 |
+|---|---|---|---|
+| Tarbela | 3 of 122 | 117 of 121 | 33 of 38 |
+| Chashma | 2 of 122 | 114 of 121 | 33 of 38 |
+| Mangla | 10 of 122 | 119 of 121 | 35 of 38 |
+| Jinnah | 0 of 122 | 5 of 121 | 1 of 38 |
+
+- **Tarbela, Chashma and Mangla:** FFC repeats WAPDA's inflow for the previous day, so **FFC's date is one day later**. Shift it before joining with `daily_observations`, and don't treat it as an independent check. This is only checked for 2022 and 2023.
+- **Chashma outflow** does not match WAPDA on either date (median difference 6% against the previous day in 2022).
+- **Jinnah** is a separate reading: in 2022 the median inflow difference is 5% on the same date and 6% against the previous day.
+- **The other barrages** have no WAPDA data to compare with, so what their date and reading time really mean is *(to verify with FFC)*.
+
+**Flags** (values are never changed)
+
+| Flag | Meaning | Rows |
+|---|---|---|
+| `copied_inflow_cfs`, `copied_outflow_cfs` | A month of one station's flow repeats another station's. In July 2022, Panjnad's outflow is a copy of Khanki's inflow. Both are flagged; Khanki's looks like the real one, because it fits Khanki's own outflow. **Don't use Panjnad's** | 31 and 31 |
+| `suspect_inflow_cfs`, `suspect_outflow_cfs` | Negative, or more than 3 times above or below the median of the neighbouring days and over 5,000 cusecs away. A high value that shows in both inflow and outflow is treated as a real flood and not flagged | 64 and 196 |
+| `suspect_level_ft` | More than 15 ft from that median | 10 |
+| `date_from_row_order` | The printed date is mistyped; the row's position gives the date | 416 |
+| `not_numeric_<field>` | Text that isn't a number, stored as empty | 2 |
+| `duplicate_day` | The station and day are printed twice with different values; the first is kept | 0 |
+
+- **Clear typos:** Guddu inflow is 29,400 on 2022-08-16 (outflow 292,900) and 1,630,000 on 2017-09-04 (outflow 141,500).
+- **Some `suspect` rows may be real.** Outflow at the Punjab barrages can change sharply when gates open or close, and Mangla's inflow of 310,200 on 2014-09-05 is the day of its annual peak. Review them before dropping any.
 
 ### GloFAS (Copernicus Emergency Management Service)
 **What it is:** computer-modelled river discharge (not measured). It is the LISFLOOD model driven by ERA5 weather.

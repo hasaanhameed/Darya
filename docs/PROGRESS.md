@@ -35,6 +35,8 @@ The first priority is a thin end-to-end slice: one river, one data source of eac
 - [x] Write the WAPDA parser and load Jul 2022 – Oct 2026 into PostgreSQL
 - [ ] WAPDA back-fill from the "last year" columns (467 missing days, see `docs/DATA.md`)
 - [x] Satellite and model ingestion phase 0: all nodes seeded, geo libraries, ADR-019/020
+- [x] FFC daily flows (issue #7): flood seasons 2014–2018 and 2020–2023 into `ffc_daily_flows`
+- [ ] FFC daily flows: 2012 and 2013 (pages without dates) and 2019 (scan)
 - [x] Phase 1: GloFAS v4.0 reanalysis (2015 onward) into `glofas_discharge`
 - [x] Phase 2: IMERG Late catchment rainfall into `imerg_rainfall`
 - [x] Phase 3: Sentinel-1 water extent per reach into `sentinel1_reach_water`
@@ -56,6 +58,7 @@ An independent review checked the planned sources (table in `docs/DATA.md`). Not
 - **For the later water-detection model,** consider Kuro Siwo, which is much larger than Sen1Floods11.
 
 ## Log
+- **2026-12-15** (Rohail): FFC daily flows loaded into `ffc_daily_flows` (issue #7, ADR-051, ADR-052; migration `d41f7a9c2b60`, applied to the dev DB): 20,237 rows, 19 nodes, flood seasons 2014–2018 and 2020–2023. The daily values agree with the hand-copied annual peaks (median outflow ratio 0.99). 2012, 2013 and 2019 are still to do. Details in `docs/DATA.md`, handover in `docs/handovers/ffc-daily-flows-and-frontend.md`.
 - **2026-12-15** (Hasaan): FFC annual peak flows (issue #8, ADR-050).
   - Transcribed the peak tables of the FFC 2023 and 2025 annual reports by hand. The PDF text layer is scrambled, so automatic parsing would have stored values in the wrong rows.
   - Loaded 302 rows into `ffc_annual_peaks` (migration `c67951eaea53`, applied to the dev DB): one per node and year, 19 nodes, 2010–2025, with flags. 565 values were transcribed; where both editions print a year, the copies are compared and one is kept.

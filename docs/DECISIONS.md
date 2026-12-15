@@ -395,6 +395,33 @@ This is a log of significant technical decisions, kept as lightweight ADRs.
   - Whether a peak is inflow or outflow isn't stated. At the WAPDA nodes it matches WAPDA's daily maximum within a few percent in most years.
   - A new edition of the report means transcribing its new columns and re-running `python -m scripts.ingest_ffc_peaks`.
 
+## ADR-051: pdfplumber for reading PDF tables
+- Date: 2026-12-15
+- Status: Accepted
+- Context:
+  - The FFC annual flood reports hold daily flows as tables inside text PDFs (GitHub issue #7).
+  - Plain text extraction (`pdftotext -layout`) puts many values beside the wrong date, up to several rows off.
+- Decision: Use `pdfplumber`. It reads the table's drawn grid lines, so each value stays in its own row. It installs from wheels with pip.
+- Consequences:
+  - It reads the daily tables of the 2014–2018 and 2020–2023 reports.
+  - It only helps where a table has grid lines and a sound text layer. Other reports must be checked before they are trusted.
+
+## ADR-052: FFC daily flows in their own table, on FFC's own dates
+- Date: 2026-12-15
+- Status: Accepted (follows ADR-019)
+- Context:
+  - FFC's annual reports table daily flood-season flows for 19 of our 21 nodes; WAPDA covers only 6.
+  - FFC prints a date and a 06:00 reading time. At Tarbela, Chashma and Mangla in 2022 its inflows are mostly WAPDA's values for the **previous** day. At Jinnah they match WAPDA on neither day. The other barrages can't be checked.
+- Decision:
+  - **Own table,** `ffc_daily_flows`: one row per node and date, with `reading_time`, `level_ft`, `inflow_cfs` (U/S), `outflow_cfs` (D/S), `flags`, `source_file` and `page`.
+  - **FFC's own date is stored.** It is not shifted to line up with WAPDA. A few printed dates are mistyped (e.g. `17-Aug 23` in a September table). There the row's position gives the day, and the row is flagged.
+  - **Reject, don't guess.** A report whose columns, dates or stations don't fit the expected shape stops the load with an error.
+  - **Nowshera** has one flow value (a river gauge, not a barrage). It is stored as `inflow_cfs`, with `outflow_cfs` empty.
+  - **`NIL` is stored as 0.** Other text that isn't a number is stored as empty and flagged. Suspect values, and columns copied between stations, are flagged, never changed.
+- Consequences:
+  - Anyone joining FFC with `daily_observations` must allow for the one-day difference.
+  - FFC is not an independent check on WAPDA where it repeats WAPDA's values.
+
 ---
 
 ## Proposed (not yet decided)
