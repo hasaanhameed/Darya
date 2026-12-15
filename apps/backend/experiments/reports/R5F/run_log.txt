@@ -1,0 +1,60 @@
+FFC file ffc_daily_flows_clean.csv, sha256 9250b63bbce52e67690a634dc239ad22f63b61295e31340f9ffcfed6c5d4c207
+23 series, 24466 issue days
+  baseline balloki_inflow: done
+  baseline chashma_inflow: done
+  baseline guddu_inflow: done
+  baseline islam_inflow: done
+  baseline jinnah_inflow: done
+  baseline khanki_inflow: done
+  baseline kotri_inflow: done
+  baseline mangla_inflow: done
+  baseline marala_inflow: done
+  baseline nowshera_inflow: done
+  baseline panjnad_inflow: done
+  baseline qadirabad_inflow: done
+  baseline rasul_inflow: done
+  baseline sidhnai_inflow: done
+  baseline sukkur_inflow: done
+  baseline sulemanki_inflow: done
+  baseline tarbela_inflow: done
+  baseline taunsa_inflow: done
+  baseline trimmu_inflow: done
+  baseline tarbela_outflow: done
+  baseline mangla_outflow: done
+  baseline jinnah_outflow: done
+  baseline chashma_outflow: done
+forecasts_baseline.csv: done
+  kernel_ridge balloki_inflow: done
+  kernel_ridge chashma_inflow: done
+  kernel_ridge guddu_inflow: done
+  kernel_ridge islam_inflow: done
+  kernel_ridge jinnah_inflow: done
+  kernel_ridge khanki_inflow: done
+  kernel_ridge kotri_inflow: done
+  kernel_ridge mangla_inflow: done
+  kernel_ridge marala_inflow: done
+  kernel_ridge nowshera_inflow: done
+  kernel_ridge panjnad_inflow: done
+  kernel_ridge qadirabad_inflow: done
+  kernel_ridge rasul_inflow: done
+  kernel_ridge sidhnai_inflow: done
+  kernel_ridge sukkur_inflow: done
+  kernel_ridge sulemanki_inflow: done
+  kernel_ridge tarbela_inflow: done
+  kernel_ridge taunsa_inflow: done
+  kernel_ridge trimmu_inflow: done
+  kernel_ridge tarbela_outflow: done
+  kernel_ridge mangla_outflow: done
+  kernel_ridge jinnah_outflow: done
+  kernel_ridge chashma_outflow: done
+forecasts_kernel_ridge.csv: done
+             series  lead  pooled_difference  ci_low  ci_high  seasons_ahead  seasons  passes  clearly_worse
+6   chashma_outflow     1              0.070   0.015    0.144              8        9    True          False
+61  tarbela_outflow     3             -0.075  -0.126   -0.027              1        9   False           True
+62  tarbela_outflow     7             -0.131  -0.223   -0.059              0        9   False           True
+confirmed: False; all cells passing 11 of 69, clearly worse 15
+R5F finished in 5732s
+
+real	95m35.455s
+user	0m0.031s
+sys	0m0.015s
