@@ -1,6 +1,6 @@
 import { NodeShape } from "@/components/map/NodeMarker";
 import type { NodeType, ReachRisk } from "@/lib/api/types";
-import { RISK_COLOR, RISK_LABEL, RISK_ORDER, riskRank } from "@/lib/risk/categories";
+import { NOT_ASSESSED_COLOR, NOT_ASSESSED_LABEL, RISK_COLOR, RISK_LABEL, RISK_ORDER } from "@/lib/risk/categories";
 
 const STATION_TYPES: { type: NodeType; label: string }[] = [
   { type: "dam", label: "Dam" },
@@ -8,36 +8,45 @@ const STATION_TYPES: { type: NodeType; label: string }[] = [
   { type: "gauge", label: "Gauge" },
 ];
 
-/** What the colors, shapes and units on the page mean, plus a strip with one cell per reach. */
-export function MapKey({ risks }: { risks: ReachRisk[] }) {
-  const sorted = [...risks].sort((a, b) => riskRank(b.category) - riskRank(a.category));
-  const countByCategory = new Map(RISK_ORDER.map((c) => [c, risks.filter((r) => r.category === c).length]));
+/** What the colors, lines, shapes and units on the page mean, with how many reaches are at each level. */
+export function MapKey({ risks, reachCount }: { risks: ReachRisk[]; reachCount: number }) {
+  const levels = [
+    ...RISK_ORDER.map((category) => ({
+      label: RISK_LABEL[category],
+      color: RISK_COLOR[category],
+      count: risks.filter((r) => r.category === category).length,
+    })),
+    { label: NOT_ASSESSED_LABEL, color: NOT_ASSESSED_COLOR, count: reachCount - risks.length },
+  ];
 
   return (
     <div className="flex flex-col gap-3 px-4 py-3">
       <div>
-        <p className="font-medium text-ink-2">{risks.length} reaches, most at risk first</p>
-        <div aria-hidden className="mt-1.5 flex h-3 gap-0.5">
-          {sorted.map((r) => (
-            <span key={r.reach_id} className="flex-1 rounded-[2px]" style={{ backgroundColor: RISK_COLOR[r.category] }} />
-          ))}
-        </div>
-      </div>
-
-      <div>
-        <h3 className="font-medium text-ink-2">Flood risk level</h3>
+        <h3 className="font-medium text-ink-2">Flood risk, with reach count</h3>
         <ul className="mt-1 grid grid-cols-2 gap-x-4 gap-y-1">
-          {RISK_ORDER.map((category) => (
-            <li key={category} className="flex items-center gap-2">
-              <span aria-hidden className="size-2.5 shrink-0 rounded-[2px]" style={{ backgroundColor: RISK_COLOR[category] }} />
-              <span className="flex-1">{RISK_LABEL[category]}</span>
-              <span className="text-meta text-ink-3 tabular-nums" aria-label={`${countByCategory.get(category)} reaches`}>
-                {countByCategory.get(category)}
+          {levels.map(({ label, color, count }) => (
+            <li key={label} className="flex items-center gap-2">
+              <span aria-hidden className="size-2.5 shrink-0 rounded-[2px]" style={{ backgroundColor: color }} />
+              <span className="flex-1 whitespace-nowrap">{label}</span>
+              <span className="text-meta text-ink-3 tabular-nums" aria-label={`${count} reaches`}>
+                {count}
               </span>
             </li>
           ))}
         </ul>
         <p className="mt-1 text-meta text-ink-3">Levels follow the PMD-FFD flood categories.</p>
+      </div>
+
+      <div>
+        <h3 className="font-medium text-ink-2">Lines</h3>
+        <ul className="mt-1 flex flex-col gap-1">
+          <LineSample label="Based on a gauge reading" />
+          <LineSample label="Based on modelled flow" dash="9 3" />
+          <li className="flex items-center gap-2">
+            <span aria-hidden className="h-3 w-8 rounded-control bg-flood" />
+            Flood water, wider means more
+          </li>
+        </ul>
       </div>
 
       <div>
@@ -57,5 +66,16 @@ export function MapKey({ risks }: { risks: ReachRisk[] }) {
         about 28 litres a second.
       </p>
     </div>
+  );
+}
+
+function LineSample({ label, dash }: { label: string; dash?: string }) {
+  return (
+    <li className="flex items-center gap-2">
+      <svg width="32" height="4" aria-hidden>
+        <line x1="0" x2="32" y1="2" y2="2" stroke="var(--color-ink-2)" strokeWidth="4" strokeDasharray={dash} />
+      </svg>
+      {label}
+    </li>
   );
 }

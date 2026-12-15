@@ -3,20 +3,26 @@
 // "Sample data, not live" banner whenever it is on.
 // - Node list, coordinates and FFD flood limits come from docs/DATA.md.
 // - The river graph comes from docs/ARCHITECTURE.md.
-// - Every flow, level, forecast, reason and alert below is MADE UP.
+// - River shapes are real: the `reaches` table (HydroRIVERS, ADR-025), simplified to about 500 m.
+// - Every flow, level, forecast, rainfall, flood area, reason and alert below is MADE UP: an invented flood
+//   that moves down the rivers over the 30 days ending today. It does not copy any real flood.
 
 import type {
   Alert,
   FloodLimits,
+  NodeSeries,
   NodeState,
   NodeType,
   Reach,
   ReachRisk,
-  ReachSeries,
+  ReachWater,
+  ReadingKind,
   RiverNetwork,
   RiverNode,
+  Timeline,
 } from "@/lib/api/types";
-import { formatDay } from "@/lib/format/time";
+import sampleReachPaths from "@/lib/api/sampleReachPaths.json";
+import { addDays, daysBetween, formatDay } from "@/lib/format/time";
 import { categoryForFlow, riskRank, RISK_LABEL } from "@/lib/risk/categories";
 
 function limits(
@@ -43,13 +49,14 @@ function node(
   lat: number,
   lon: number,
   flood_limits: FloodLimits | null,
+  flow_note: string | null = null,
 ): RiverNode {
-  return { id, name, river, type, lat, lon, flood_limits };
+  return { id, name, river, type, lat, lon, flood_limits, flow_note };
 }
 
 const NODES: RiverNode[] = [
   node("tarbela", "Tarbela", "Indus", "dam", 34.09, 72.69, UPPER_INDUS),
-  node("ghazi_barotha", "Ghazi Barotha", "Indus", "barrage", 33.98, 72.65, null),
+  node("ghazi_barotha", "Ghazi Barotha", "Indus", "barrage", 33.98, 72.65, null, "This is the power channel only, not the whole river."),
   node("jinnah", "Jinnah", "Indus", "barrage", 32.92, 71.52, UPPER_INDUS),
   node("chashma", "Chashma", "Indus", "barrage", 32.43, 71.38, UPPER_INDUS),
   node("taunsa", "Taunsa", "Indus", "barrage", 30.51, 70.85, UPPER_INDUS),
@@ -71,8 +78,11 @@ const NODES: RiverNode[] = [
   node("panjnad", "Panjnad", "Panjnad", "headworks", 29.35, 71.02, limits(150, 250, 400, 550, 700)),
 ];
 
+const REACH_PATHS = sampleReachPaths as unknown as Record<string, [number, number][]>;
+
 function reach(river: string, from: string, to: string): Reach {
-  return { id: `${from}-${to}`, river, from_node_id: from, to_node_id: to };
+  const id = `${from}_${to}`;
+  return { id, river, from_node_id: from, to_node_id: to, path: REACH_PATHS[id] };
 }
 
 const REACHES: Reach[] = [
@@ -98,141 +108,230 @@ const REACHES: Reach[] = [
   reach("Panjnad", "panjnad", "guddu"),
 ];
 
-// Made-up inflow today and forecast peak, in thousands of cusecs.
-const FLOW_KCFS: Record<string, { today: number; peak: number }> = {
-  tarbela: { today: 262, peak: 290 },
-  ghazi_barotha: { today: 248, peak: 270 },
-  jinnah: { today: 331, peak: 368 },
-  chashma: { today: 352, peak: 401 },
-  taunsa: { today: 418, peak: 512 },
-  guddu: { today: 371, peak: 468 },
-  sukkur: { today: 318, peak: 362 },
-  kotri: { today: 214, peak: 246 },
-  warsak: { today: 52, peak: 58 },
-  nowshera: { today: 83, peak: 96 },
-  mangla: { today: 61, peak: 66 },
-  rasul: { today: 57, peak: 79 },
-  marala: { today: 162, peak: 214 },
-  khanki: { today: 141, peak: 188 },
-  qadirabad: { today: 133, peak: 176 },
-  trimmu: { today: 176, peak: 221 },
-  balloki: { today: 28, peak: 31 },
-  sidhnai: { today: 19, peak: 21 },
-  sulemanki: { today: 34, peak: 39 },
-  islam: { today: 29, peak: 33 },
-  panjnad: { today: 238, peak: 284 },
+const LAST_DAY_INDEX = 29;
+
+/** A made-up flood wave at one node: flow rises from `base` to `peak` (thousand cusecs) on day `peakDay`. */
+interface FloodWave {
+  base: number;
+  peak: number;
+  peakDay: number;
+}
+
+// Islam is left out on purpose, so the "no reading" state can be seen.
+const WAVES: Record<string, FloodWave> = {
+  tarbela: { base: 160, peak: 300, peakDay: 14 },
+  ghazi_barotha: { base: 56, peak: 61, peakDay: 14 },
+  jinnah: { base: 190, peak: 420, peakDay: 16 },
+  chashma: { base: 195, peak: 455, peakDay: 17 },
+  taunsa: { base: 190, peak: 540, peakDay: 20 },
+  guddu: { base: 170, peak: 690, peakDay: 28 },
+  sukkur: { base: 160, peak: 790, peakDay: 32 },
+  kotri: { base: 110, peak: 520, peakDay: 35 },
+  warsak: { base: 24, peak: 64, peakDay: 13 },
+  nowshera: { base: 38, peak: 118, peakDay: 14 },
+  mangla: { base: 30, peak: 58, peakDay: 12 },
+  rasul: { base: 28, peak: 81, peakDay: 13 },
+  marala: { base: 45, peak: 240, peakDay: 15 },
+  khanki: { base: 44, peak: 226, peakDay: 16 },
+  qadirabad: { base: 42, peak: 218, peakDay: 17 },
+  trimmu: { base: 70, peak: 285, peakDay: 20 },
+  balloki: { base: 15, peak: 52, peakDay: 17 },
+  sidhnai: { base: 11, peak: 34, peakDay: 19 },
+  sulemanki: { base: 20, peak: 61, peakDay: 18 },
+  panjnad: { base: 90, peak: 390, peakDay: 23 },
 };
 
-// Made-up reservoir levels for the two big dams.
-const LEVEL_FT: Record<string, number> = { tarbela: 1546.3, mangla: 1238.4 };
+// The stations WAPDA reports on. The others will use modelled flow until measured data is found (docs/DATA.md).
+const WAPDA_NODES = new Set(["tarbela", "ghazi_barotha", "jinnah", "chashma", "warsak", "mangla"]);
 
-const DAY_MS = 24 * 60 * 60 * 1000;
+// Made-up reservoir levels for the two big dams: level on the first day and rise per day.
+const LEVELS_FT: Record<string, { start: number; rise: number }> = {
+  tarbela: { start: 1521, rise: 0.9 },
+  mangla: { start: 1214, rise: 0.8 },
+};
+
+// Made-up flood area at the peak of the wave. Reaches not listed flood much less.
+const PEAK_FLOOD_AREA_KM2: Record<string, number> = {
+  taunsa_guddu: 780,
+  guddu_sukkur: 960,
+  sukkur_kotri: 1700,
+  panjnad_guddu: 420,
+};
+const DEFAULT_PEAK_FLOOD_AREA_KM2 = 140;
+const DAYS_BETWEEN_PASSES = 6;
 
 /** Today's date in Pakistan, as "YYYY-MM-DD". */
 function todayInPkt(): string {
   return new Date(Date.now() + 5 * 60 * 60 * 1000).toISOString().slice(0, 10);
 }
 
-function addDays(date: string, days: number): string {
-  return new Date(Date.parse(`${date}T00:00:00Z`) + days * DAY_MS).toISOString().slice(0, 10);
-}
-
+const FIRST_DAY = addDays(todayInPkt(), -LAST_DAY_INDEX);
 const nodesById = new Map(NODES.map((n) => [n.id, n]));
 
-function buildState(today: string): NodeState[] {
-  const readingAt = `${today}T01:00:00Z`; // 06:00 PKT gauge reading
-  return NODES.map((n) => {
-    const inflow_cfs = FLOW_KCFS[n.id].today * 1000;
-    const isWapda = n.type === "dam" || n.id === "ghazi_barotha" || n.id === "jinnah" || n.id === "chashma";
-    const source = isWapda ? "WAPDA (sample)" : "PMD-FFD (sample)";
-    const observed_at = isWapda ? today : readingAt;
+function dateOf(dayIndex: number): string {
+  return addDays(FIRST_DAY, dayIndex);
+}
+
+/** How far the flood wave has risen at a node: 0 is normal flow, 1 is the peak. It rises faster than it falls. */
+function waveHeight(wave: FloodWave, dayIndex: number): number {
+  const width = dayIndex < wave.peakDay ? 5 : 8;
+  return Math.exp(-(((dayIndex - wave.peakDay) / width) ** 2));
+}
+
+function flowCfs(nodeId: string, dayIndex: number): number {
+  const wave = WAVES[nodeId];
+  const ripple = 1 + 0.015 * Math.sin(dayIndex * 1.7 + wave.peakDay);
+  return Math.round((wave.base + (wave.peak - wave.base) * waveHeight(wave, dayIndex)) * ripple * 1000);
+}
+
+function kindOf(nodeId: string): ReadingKind {
+  return WAPDA_NODES.has(nodeId) ? "measured" : "modelled";
+}
+
+function buildForecast(nodeId: string, dayIndex: number): NodeSeries["forecast"] {
+  const now = flowCfs(nodeId, dayIndex);
+  return [1, 2, 3].map((lead) => {
+    // The sample forecast sees only most of the coming change, so it is close but never perfect.
+    const flow_cfs = Math.round(now + (flowCfs(nodeId, dayIndex + lead) - now) * 0.75);
+    const spread = 0.05 * lead;
     return {
-      node_id: n.id,
-      inflow_cfs: { value: inflow_cfs, observed_at, source },
-      outflow_cfs: { value: Math.round(inflow_cfs * 0.96), observed_at, source },
-      level_ft: n.id in LEVEL_FT ? { value: LEVEL_FT[n.id], observed_at, source } : null,
+      date: dateOf(dayIndex + lead),
+      flow_cfs,
+      low_cfs: Math.round(flow_cfs * (1 - spread)),
+      high_cfs: Math.round(flow_cfs * (1 + spread)),
     };
   });
 }
 
-function buildSeries(reachId: string, today: string): ReachSeries {
-  const r = REACHES.find((x) => x.id === reachId) ?? REACHES[0];
-  const { today: now, peak } = FLOW_KCFS[r.from_node_id];
-  const observed = Array.from({ length: 14 }, (_, i) => {
-    const daysAgo = 13 - i;
-    const rise = 0.62 + 0.38 * Math.pow(i / 13, 1.6);
-    // Today's point matches today's reading exactly.
-    const wiggle = daysAgo === 0 ? 1 : 1 + 0.025 * Math.sin(i * 1.7);
-    return { date: addDays(today, -daysAgo), flow_cfs: Math.round(now * rise * wiggle * 1000) };
-  });
-  const shape = [0.55, 1, 0.8];
-  const forecast = shape.map((s, i) => {
-    const flow = now + (peak - now) * s;
-    const spread = 0.05 * (i + 1);
+function buildState(dayIndex: number): NodeState[] {
+  const observed_at = dateOf(dayIndex);
+  return NODES.map((n) => {
+    if (!(n.id in WAVES)) return { node_id: n.id, inflow_cfs: null, outflow_cfs: null, level_ft: null };
+    const kind = kindOf(n.id);
+    const source = kind === "measured" ? "WAPDA (sample)" : "GloFAS (sample)";
+    const inflow = flowCfs(n.id, dayIndex);
+    const level = LEVELS_FT[n.id];
     return {
-      date: addDays(today, i + 1),
-      flow_cfs: Math.round(flow * 1000),
-      low_cfs: Math.round(flow * (1 - spread) * 1000),
-      high_cfs: Math.round(flow * (1 + spread) * 1000),
+      node_id: n.id,
+      inflow_cfs: { value: inflow, observed_at, source, kind },
+      // GloFAS gives one flow per site, so only WAPDA stations have an outflow.
+      outflow_cfs: kind === "measured" ? { value: Math.round(inflow * 0.96), observed_at, source, kind } : null,
+      level_ft: level ? { value: level.start + level.rise * dayIndex, observed_at, source, kind } : null,
     };
   });
+}
+
+function buildSeries(nodeId: string, dayIndex: number): NodeSeries {
+  const hasFlow = nodeId in WAVES;
+  const pastDays = Array.from({ length: 14 }, (_, i) => dayIndex - 13 + i);
+  const flowOn = (day: number) => ({ date: dateOf(day), flow_cfs: flowCfs(nodeId, day) });
+  // Rain falls about four days before the flood peak.
+  const rainDay = (WAVES[nodeId]?.peakDay ?? 16) - 4;
   return {
-    reach_id: r.id,
-    node_id: r.from_node_id,
-    observed,
-    forecast,
-    model: "Sample curve",
-    issued_at: `${today}T02:00:00Z`,
+    node_id: nodeId,
+    observed: hasFlow ? pastDays.map(flowOn) : [],
+    forecast: hasFlow ? buildForecast(nodeId, dayIndex) : [],
+    outcome: hasFlow ? [1, 2, 3].map((lead) => dayIndex + lead).filter((day) => day <= LAST_DAY_INDEX).map(flowOn) : [],
+    kind: kindOf(nodeId),
+    model: "sample curve",
+    issued_at: `${dateOf(dayIndex)}T03:00:00Z`,
+    rainfall: pastDays.map((day) => ({
+      date: dateOf(day),
+      rainfall_mm: 34 * Math.exp(-(((day - rainDay) / 2.2) ** 2)) + 2 * Math.abs(Math.sin(day * 2.3)),
+    })),
+    rainfall_source: "GPM IMERG (sample)",
   };
 }
 
-function buildRisk(today: string): ReachRisk[] {
-  return REACHES.map((r) => {
+function buildRisk(dayIndex: number): ReachRisk[] {
+  return REACHES.flatMap((r) => {
     const from = nodesById.get(r.from_node_id)!;
-    const { today: now, peak } = FLOW_KCFS[from.id];
     const lim = from.flood_limits;
-    const category = lim ? categoryForFlow(now, lim) : "normal";
-    const peak_category = lim ? categoryForFlow(peak, lim) : "normal";
+    if (!lim || !(from.id in WAVES)) return []; // not assessed
+
+    const now = flowCfs(from.id, dayIndex);
+    const peak = buildForecast(from.id, dayIndex).reduce((a, b) => (b.flow_cfs > a.flow_cfs ? b : a));
+    const category = categoryForFlow(now / 1000, lim);
+    const peak_category = categoryForFlow(peak.flow_cfs / 1000, lim);
+
     const reasons: string[] = [];
-    if (peak > now * 1.05) reasons.push(`Flow at ${from.name} has been rising for 5 days.`);
-    if (riskRank(peak_category) > riskRank(category)) {
-      reasons.push(`Forecast peak passes the ${RISK_LABEL[peak_category]} limit for ${from.name}.`);
+    const change = now / flowCfs(from.id, dayIndex - 3) - 1;
+    if (Math.abs(change) >= 0.05) {
+      reasons.push(`Flow at ${from.name} ${change > 0 ? "rose" : "fell"} ${Math.round(Math.abs(change) * 100)}% in 3 days.`);
     }
-    if (!lim) reasons.push(`FFD publishes no flood limits for ${from.name}.`);
-    return {
-      reach_id: r.id,
-      category,
-      peak_category,
-      peak_on: addDays(today, 2),
-      peak_range_low: lim ? categoryForFlow(peak * 0.9, lim) : "normal",
-      peak_range_high: lim ? categoryForFlow(peak * 1.1, lim) : "normal",
-      reasons,
-      assessed_at: `${today}T02:00:00Z`,
-    };
+    if (riskRank(peak_category) > riskRank(category)) {
+      reasons.push(`The forecast passes the ${RISK_LABEL[peak_category]} limit for ${from.name}.`);
+    } else if (category !== "normal") {
+      reasons.push(`Flow is above the ${RISK_LABEL[category]} limit for ${from.name}.`);
+    }
+    return [
+      {
+        reach_id: r.id,
+        category,
+        peak_category,
+        peak_on: peak.date,
+        peak_range_low: categoryForFlow(peak.low_cfs / 1000, lim),
+        peak_range_high: categoryForFlow(peak.high_cfs / 1000, lim),
+        reasons,
+        based_on: kindOf(from.id),
+        assessed_at: `${dateOf(dayIndex)}T03:00:00Z`,
+      },
+    ];
   });
 }
 
-function buildAlerts(today: string): Alert[] {
-  return buildRisk(today)
-    .filter((risk) => riskRank(risk.peak_category) > riskRank(risk.category) && riskRank(risk.peak_category) >= riskRank("medium"))
-    .sort((a, b) => riskRank(b.peak_category) - riskRank(a.peak_category))
+function buildAlerts(dayIndex: number): Alert[] {
+  return buildRisk(dayIndex)
+    .filter((risk) => riskRank(risk.peak_category) > riskRank(risk.category))
     .map((risk) => ({
       id: `sample-${risk.reach_id}`,
       reach_id: risk.reach_id,
       category: risk.peak_category,
-      message: `Forecast to reach ${RISK_LABEL[risk.peak_category]} on ${formatDay(risk.peak_on)}.`,
+      message: `Forecast to reach ${RISK_LABEL[risk.peak_category]} by ${formatDay(risk.peak_on)}.`,
       status: "active",
-      issued_at: `${today}T02:00:00Z`,
+      issued_at: risk.assessed_at,
     }));
 }
 
-export function sampleResponse(path: string): unknown {
-  const today = todayInPkt();
-  if (path === "/network") return { nodes: NODES, reaches: REACHES } satisfies RiverNetwork;
-  if (path === "/state") return buildState(today);
-  if (path === "/risk") return buildRisk(today);
-  if (path.startsWith("/alerts")) return buildAlerts(today);
-  const series = path.match(/^\/reaches\/([^/]+)\/series$/);
-  if (series) return buildSeries(series[1], today);
-  throw new Error(`No sample data for ${path}`);
+/** Every satellite pass over a reach up to the selected day, oldest first. */
+function buildPasses(reach: Reach, dayIndex: number): ReachWater[] {
+  const wave = WAVES[reach.from_node_id];
+  if (!wave) return [];
+  const peakArea = PEAK_FLOOD_AREA_KM2[reach.id] ?? DEFAULT_PEAK_FLOOD_AREA_KM2;
+  const passes: ReachWater[] = [];
+  for (let day = 1; day <= dayIndex; day += DAYS_BETWEEN_PASSES) {
+    passes.push({
+      reach_id: reach.id,
+      acquired_at: `${dateOf(day)}T01:20:00Z`,
+      flood_area_km2: Math.round(peakArea * (0.06 + 0.94 * waveHeight(wave, day))),
+      normal_water_km2: Math.round(peakArea * 0.18 + 30),
+      covered_fraction: 0.96,
+      source: "Sentinel-1 (sample)",
+    });
+  }
+  return passes;
+}
+
+/** Answers the same paths as the planned API (README.md). `day` picks the day to show, the last one by default. */
+export function sampleResponse(pathAndQuery: string): unknown {
+  const url = new URL(pathAndQuery, "http://sample");
+  const day = url.searchParams.get("day");
+  const dayIndex = day ? daysBetween(FIRST_DAY, day) : LAST_DAY_INDEX;
+
+  if (url.pathname === "/timeline") {
+    return { first_day: FIRST_DAY, last_day: dateOf(LAST_DAY_INDEX) } satisfies Timeline;
+  }
+  if (url.pathname === "/network") return { nodes: NODES, reaches: REACHES } satisfies RiverNetwork;
+  if (url.pathname === "/state") return buildState(dayIndex);
+  if (url.pathname === "/risk") return buildRisk(dayIndex);
+  if (url.pathname === "/alerts") return buildAlerts(dayIndex);
+  if (url.pathname === "/water") return REACHES.flatMap((r) => buildPasses(r, dayIndex).slice(-1));
+
+  const series = url.pathname.match(/^\/nodes\/([^/]+)\/series$/);
+  if (series) return buildSeries(series[1], dayIndex);
+  const water = url.pathname.match(/^\/reaches\/([^/]+)\/water$/);
+  const reachForWater = REACHES.find((r) => r.id === water?.[1]);
+  if (reachForWater) return buildPasses(reachForWater, dayIndex);
+
+  throw new Error(`No sample data for ${pathAndQuery}`);
 }

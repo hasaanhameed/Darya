@@ -3,7 +3,6 @@ import { IBM_Plex_Sans } from "next/font/google";
 
 import { Providers } from "@/app/providers";
 import { DisclaimerBar } from "@/components/layout/DisclaimerBar";
-import { SampleDataBanner } from "@/components/layout/SampleDataBanner";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import "./globals.css";
 
@@ -22,7 +21,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${plexSans.variable} h-full`}>
       <body className="flex h-full flex-col font-sans">
-        <SampleDataBanner />
         <SiteHeader />
         <DisclaimerBar />
         <Providers>

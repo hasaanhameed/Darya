@@ -35,7 +35,9 @@ Defined once in `src/app/globals.css` (Tailwind `@theme`). Never write raw hex i
 | `deep-ink` / `deep-ink-2` | `#E8EFF4` / `#B4C6D4` | Text on `deep` |
 | `shallows` | `#E3EBF0` | Left rail, reach panel header |
 | `shallows-2` / `shallows-3` | `#D3DFE7` / `#C6D5E0` | Section header bars, hover. Only `ink` and `ink-2` text on these |
-| `map-land` / `map-water` | `#E7E5DA` / `#B9D2E4` | Basemap tint (copied as hex in `RiverMap`) |
+| `not-assessed` | `#7A848B` | Reaches with no reading or no FFD limits. Never show these as Normal |
+| `flood` | `#82ACCB` | Satellite flood water on the map |
+| `map-land` / `map-water` | `#D3D0C0` / `#9DBFD6` | Basemap tint (copied as hex in `RiverMap`) |
 
 ### Risk scale (PMD-FFD categories)
 | Normal | Low | Medium | High | Very High | Exceptional |
@@ -86,17 +88,19 @@ Defined once in `src/app/globals.css` (Tailwind `@theme`). Never write raw hex i
 - **`/` (map dashboard):**
   - Header (48px), then a disclaimer line.
   - Left rail (272px by default, drag or arrow keys to resize from 220 to 480px, remembered per browser): collapsible "Active alerts" and "River system" sections. Each river in the schematic collapses too, and shows its highest risk when closed.
-  - The key (risk colors with counts, station shapes, what a cusec is) sits in a collapsible box at the top-left of the map.
-  - The map fills the rest of the screen. The time slider runs along the bottom.
-- **Reach panel:** 360px wide, over the right side of the map.
+  - A box at the top-left of the map holds the flood water switch and the key (closed by default).
+  - The map fills the rest of the screen. The day slider runs along the bottom and sets the day for the whole page.
+- **Reach and station panels:** 360px wide, over the right side of the map.
   - The risk level is the focal point (29px/600, at the top).
-  - Then the reasons, current values with their update times, the threshold staff, the chart, and the sources.
+  - Then the reasons, satellite flood water (reaches only), values with their dates, the threshold staff, the flow chart, rain, and the sources.
+- **Text pages (`/results`, `/sources`):** one left-aligned column of headings, short text and plain tables.
 - **Tables (e.g. `/alerts`):** plain rows separated by hairlines. Show the category as a small color square plus its name. Rows have no left stripe and are not cards.
 - **Alignment:** everything is left-aligned. Numbers in table columns are right-aligned.
 
 ## Map
 - **Basemap:** OpenFreeMap Positron, tinted with `map-land` and `map-water`, with place names faded. Rivers and risk colors are the only strong color on the map.
-- **Reaches:** lines colored by risk, 3px wide (4px when selected). An invisible 16px line on top gives a bigger click target.
+- **Reaches:** lines colored by risk, 4px wide (6px when selected). Solid when based on a gauge reading, dashed when based on modelled flow. A thin `sheet` edge keeps every risk color clear of the land. An invisible 16px line on top gives a bigger click target.
+- **Flood water:** a solid `flood` band under the reach line. It gets wider with the flooded area.
 - **Node markers:** small custom shapes by type, in `ink` on `sheet`.
 
 | Node type | Shape |

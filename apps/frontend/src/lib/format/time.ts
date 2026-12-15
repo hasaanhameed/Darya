@@ -27,6 +27,18 @@ export function formatObservedAt(value: string): string {
   return `${dateTimeFormat.format(new Date(value))} PKT`;
 }
 
+/** The date `days` after `date`, both "YYYY-MM-DD". */
+export function addDays(date: string, days: number): string {
+  const next = new Date(`${date}T00:00:00Z`);
+  next.setUTCDate(next.getUTCDate() + days);
+  return next.toISOString().slice(0, 10);
+}
+
+/** Whole days from one date to another, both "YYYY-MM-DD". */
+export function daysBetween(from: string, to: string): number {
+  return Math.round((Date.parse(to) - Date.parse(from)) / (24 * 60 * 60 * 1000));
+}
+
 /** "17 Oct". A plain date is a reporting day, so it is not shifted by time zone. */
 export function formatDay(date: string): string {
   if (isDateOnly(date)) return dayFormat.format(new Date(`${date}T12:00:00+05:00`));

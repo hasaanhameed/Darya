@@ -23,14 +23,17 @@ export interface RiverNode {
   lat: number;
   lon: number;
   flood_limits: FloodLimits | null; // null when FFD publishes no limits for the site
+  flow_note: string | null; // what to know before reading this site's flow, e.g. it covers only a power channel
 }
 
 /** The stretch of river between two consecutive nodes, running upstream to downstream. */
 export interface Reach {
-  id: string; // e.g. "taunsa-guddu"
+  id: string; // e.g. "taunsa_guddu"
   river: string;
   from_node_id: string;
   to_node_id: string;
+  // The river's course as [longitude, latitude] points. A tributary's path ends where it joins the bigger river.
+  path: [number, number][];
 }
 
 export interface RiverNetwork {
@@ -38,15 +41,25 @@ export interface RiverNetwork {
   reaches: Reach[];
 }
 
-/** One measured value with its provenance. */
+/** The first and last day the dashboard can show. */
+export interface Timeline {
+  first_day: string;
+  last_day: string;
+}
+
+/** Measured by a gauge, or estimated by a river model such as GloFAS. */
+export type ReadingKind = "measured" | "modelled";
+
+/** One value with its provenance. */
 export interface Reading {
   value: number;
   // A date ("2026-10-17") for daily reports such as WAPDA's, otherwise a UTC timestamp.
   observed_at: string;
   source: string;
+  kind: ReadingKind;
 }
 
-/** The latest known values at a node (twin state). */
+/** The latest known values at a node on the selected day (twin state). */
 export interface NodeState {
   node_id: string;
   inflow_cfs: Reading | null;
@@ -54,7 +67,10 @@ export interface NodeState {
   level_ft: Reading | null;
 }
 
-/** Current risk for a reach, plus the forecast peak over the next 3 days. */
+/**
+ * Risk for a reach on the selected day, plus the forecast peak over the next 3 days.
+ * A reach with no flow reading or no FFD limits is left out of the list: it is "not assessed", never Normal.
+ */
 export interface ReachRisk {
   reach_id: string;
   category: RiskCategory;
@@ -64,17 +80,37 @@ export interface ReachRisk {
   peak_range_low: RiskCategory;
   peak_range_high: RiskCategory;
   reasons: string[];
+  based_on: ReadingKind;
   assessed_at: string;
 }
 
-/** Observed and forecast discharge for a reach, measured at its upstream node. */
-export interface ReachSeries {
-  reach_id: string;
+export interface DailyFlow {
+  date: string;
+  flow_cfs: number;
+}
+
+/** Flow and rainfall at a node around the selected day. */
+export interface NodeSeries {
   node_id: string;
-  observed: { date: string; flow_cfs: number }[];
-  forecast: { date: string; flow_cfs: number; low_cfs: number; high_cfs: number }[];
+  observed: DailyFlow[]; // up to and including the selected day
+  forecast: { date: string; flow_cfs: number; low_cfs: number; high_cfs: number }[]; // issued on the selected day
+  // What the flow turned out to be on the forecast days. Empty when those days haven't happened yet.
+  outcome: DailyFlow[];
+  kind: ReadingKind;
   model: string;
   issued_at: string;
+  rainfall: { date: string; rainfall_mm: number }[]; // averaged over the node's local catchment
+  rainfall_source: string;
+}
+
+/** Water seen in a reach on one satellite pass. */
+export interface ReachWater {
+  reach_id: string;
+  acquired_at: string;
+  flood_area_km2: number; // water outside the normal river
+  normal_water_km2: number;
+  covered_fraction: number; // share of the reach the pass saw, 0 to 1
+  source: string;
 }
 
 export interface Alert {

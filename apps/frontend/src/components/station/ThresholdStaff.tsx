@@ -3,7 +3,7 @@ import { RISK_COLOR, RISK_LABEL } from "@/lib/risk/categories";
 
 interface ThresholdStaffProps {
   limits: FloodLimits;
-  today_kcfs: number;
+  flow_kcfs: number;
   peak_kcfs: number | null;
 }
 
@@ -13,11 +13,11 @@ const BAR_WIDTH = 10;
 
 /**
  * A vertical gauge staff showing the site's FFD flood limits, like the painted staff at a barrage.
- * Solid marker: today's flow. Hollow marker: the forecast peak.
+ * Solid marker: flow on the day shown. Hollow marker: the forecast peak.
  */
-export function ThresholdStaff({ limits, today_kcfs, peak_kcfs }: ThresholdStaffProps) {
+export function ThresholdStaff({ limits, flow_kcfs, peak_kcfs }: ThresholdStaffProps) {
   const top = limits.exceptional_kcfs ?? limits.very_high_kcfs * 1.25;
-  const max = Math.max(top * 1.1, today_kcfs, peak_kcfs ?? 0) * 1.02;
+  const max = Math.max(top * 1.1, flow_kcfs, peak_kcfs ?? 0) * 1.02;
   const y = (kcfs: number) => HEIGHT - (kcfs / max) * HEIGHT;
 
   const bands: { category: RiskCategory; from: number; to: number }[] = [
@@ -38,7 +38,7 @@ export function ThresholdStaff({ limits, today_kcfs, peak_kcfs }: ThresholdStaff
         height={HEIGHT + 8}
         viewBox={`0 -4 150 ${HEIGHT + 8}`}
         role="img"
-        aria-label={`FFD flood limits. Today ${Math.round(today_kcfs)} thousand cusecs${
+        aria-label={`FFD flood limits. Flow ${Math.round(flow_kcfs)} thousand cusecs${
           peak_kcfs ? `, forecast peak ${Math.round(peak_kcfs)} thousand cusecs` : ""
         }.`}
       >
@@ -61,9 +61,9 @@ export function ThresholdStaff({ limits, today_kcfs, peak_kcfs }: ThresholdStaff
             )}
           </g>
         ))}
-        {/* Today: solid pointer */}
+        {/* Day shown: solid pointer */}
         <path
-          d={`M ${BAR_X - 3} ${y(today_kcfs)} l -9 -6 v 12 z`}
+          d={`M ${BAR_X - 3} ${y(flow_kcfs)} l -9 -6 v 12 z`}
           fill="var(--color-ink)"
         />
         {/* Forecast peak: hollow pointer */}
@@ -79,7 +79,7 @@ export function ThresholdStaff({ limits, today_kcfs, peak_kcfs }: ThresholdStaff
       <figcaption className="text-meta text-ink-2">
         FFD limits, thousand cusecs.
         <br />
-        Solid marker: today. Hollow marker: forecast peak.
+        Solid marker: flow on this day. Hollow marker: forecast peak.
       </figcaption>
     </figure>
   );

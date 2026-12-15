@@ -1,0 +1,75 @@
+"use client";
+
+import { PauseIcon, PlayIcon } from "@phosphor-icons/react";
+import { useEffect, useState } from "react";
+
+import type { Timeline } from "@/lib/api/types";
+import { addDays, daysBetween, formatDay } from "@/lib/format/time";
+
+const PLAY_STEP_MS = 900;
+
+interface TimeSliderProps {
+  timeline: Timeline;
+  day: string;
+  onChange: (day: string) => void;
+}
+
+/** Picks the day the whole dashboard shows. Play steps through the days one by one. */
+export function TimeSlider({ timeline, day, onChange }: TimeSliderProps) {
+  const [playing, setPlaying] = useState(false);
+  const isLastDay = day >= timeline.last_day;
+
+  useEffect(() => {
+    if (!playing) return;
+    const timer = setTimeout(() => {
+      if (isLastDay) setPlaying(false);
+      else onChange(addDays(day, 1));
+    }, PLAY_STEP_MS);
+    return () => clearTimeout(timer);
+  }, [playing, isLastDay, day, onChange]);
+
+  function togglePlay() {
+    if (!playing && isLastDay) onChange(timeline.first_day); // play again from the start
+    setPlaying(!playing);
+  }
+
+  function pickDay(dayIndex: number) {
+    setPlaying(false);
+    onChange(addDays(timeline.first_day, dayIndex));
+  }
+
+  return (
+    <section aria-label="Day shown" className="flex shrink-0 items-center gap-4 border-t border-rule bg-shallows px-4 py-2">
+      <button
+        type="button"
+        onClick={togglePlay}
+        aria-label={playing ? "Pause" : "Play day by day"}
+        className="rounded-control bg-deep p-2 text-deep-ink hover:bg-ink"
+      >
+        {playing ? <PauseIcon size={16} weight="fill" /> : <PlayIcon size={16} weight="fill" />}
+      </button>
+
+      <div className="w-24 shrink-0">
+        <p className="text-title font-semibold tabular-nums">{formatDay(day)}</p>
+        <p className="text-meta text-ink-2">{isLastDay ? "Latest day" : "Past day"}</p>
+      </div>
+
+      <div className="min-w-0 flex-1">
+        <input
+          type="range"
+          min={0}
+          max={daysBetween(timeline.first_day, timeline.last_day)}
+          value={daysBetween(timeline.first_day, day)}
+          onChange={(event) => pickDay(Number(event.target.value))}
+          aria-label="Day shown"
+          aria-valuetext={formatDay(day)}
+          className="block w-full accent-channel"
+        />
+        <div className="flex justify-between text-meta text-ink-3 tabular-nums">
+          <span>{formatDay(timeline.first_day)}</span>
+          <span>{formatDay(timeline.last_day)}</span>
+        </div>
+      </div>
+    </section>
+  );
+}

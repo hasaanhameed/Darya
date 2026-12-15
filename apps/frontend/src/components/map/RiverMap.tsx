@@ -2,7 +2,7 @@
 
 import "maplibre-gl/dist/maplibre-gl.css";
 
-import { setWorkerUrl } from "maplibre-gl";
+import { setWorkerUrl, type ExpressionSpecification } from "maplibre-gl";
 import { useMemo, useState } from "react";
 import Map, {
   AttributionControl,
@@ -14,8 +14,8 @@ import Map, {
 } from "react-map-gl/maplibre";
 
 import { NodeShape } from "@/components/map/NodeMarker";
-import type { ReachRisk, RiverNetwork } from "@/lib/api/types";
-import { RISK_COLOR } from "@/lib/risk/categories";
+import type { ReachRisk, ReachWater, RiverNetwork } from "@/lib/api/types";
+import { NOT_ASSESSED_COLOR, RISK_COLOR } from "@/lib/risk/categories";
 
 // MapLibre finds its worker file relative to its own location, which breaks once bundled.
 // Point it at the file explicitly so the bundler ships it.
@@ -34,58 +34,86 @@ const NETWORK_BOUNDS: [[number, number], [number, number]] = [
 ];
 
 // Copies of the map-land and map-water tokens in globals.css (MapLibre can't read CSS variables).
-const MAP_LAND = "#e7e5da";
-const MAP_WATER = "#b9d2e4";
+const MAP_LAND = "#d3d0c0";
+const MAP_WATER = "#9dbfd6";
+// Copies of the flood and sheet tokens. Flood water is solid: a see-through line turns blotchy at river bends.
+const FLOOD_WATER = "#82accb";
+const LINE_EDGE = "#fafaf8";
+// Country borders, dark enough to read on map-land.
+const COUNTRY_BORDER = "#85847a";
+
+const LINE_WIDTH: ExpressionSpecification = ["case", ["get", "selected"], 6, 4];
+const LINE_EDGE_WIDTH: ExpressionSpecification = ["case", ["get", "selected"], 9, 7];
 
 /**
- * Tint the near-white Positron basemap: warm land, blue water, faded place names.
+ * Tint the near-white Positron basemap: one warm land color, blue water, clear borders, faded place names.
  * Rivers, nodes and risk colors stay the strongest thing on the map.
  */
 function tintBasemap(event: MapEvent) {
   const map = event.target;
   for (const layer of map.getStyle().layers) {
     if (layer.type === "background") map.setPaintProperty(layer.id, "background-color", MAP_LAND);
-    if (layer.type === "fill" && layer.id.startsWith("water")) map.setPaintProperty(layer.id, "fill-color", MAP_WATER);
+    if (layer.type === "fill") {
+      map.setPaintProperty(layer.id, "fill-color", layer.id.startsWith("water") ? MAP_WATER : MAP_LAND);
+    }
     if (layer.type === "line" && layer.id.startsWith("waterway")) map.setPaintProperty(layer.id, "line-color", MAP_WATER);
-    if (layer.type === "symbol") map.setPaintProperty(layer.id, "text-opacity", 0.55);
+    if (layer.id === "boundary_2" || layer.id === "boundary_disputed") {
+      map.setPaintProperty(layer.id, "line-color", COUNTRY_BORDER);
+    }
+    if (layer.type === "symbol") map.setPaintProperty(layer.id, "text-opacity", 0.7);
   }
 }
 
 interface RiverMapProps {
   network: RiverNetwork;
   risks: ReachRisk[];
+  /** The latest satellite pass per reach, or null when the flood water layer is off. */
+  water: ReachWater[] | null;
   selectedReachId: string | null;
+  selectedNodeId: string | null;
   onSelectReach: (reachId: string) => void;
+  onSelectNode: (nodeId: string) => void;
 }
 
-export default function RiverMap({ network, risks, selectedReachId, onSelectReach }: RiverMapProps) {
+/** Width of the flood water band. It grows with the square root, so a huge flood doesn't hide the map. */
+function floodBandWidth(flood_area_km2: number): number {
+  return 5 + Math.sqrt(flood_area_km2) * 0.8;
+}
+
+export default function RiverMap({
+  network,
+  risks,
+  water,
+  selectedReachId,
+  selectedNodeId,
+  onSelectReach,
+  onSelectNode,
+}: RiverMapProps) {
   const [cursor, setCursor] = useState("");
   const [zoom, setZoom] = useState(0);
 
-  // Reaches are drawn as straight lines between nodes until real geometry from HydroRIVERS is available.
   const reachLines = useMemo(() => {
-    const nodes = new globalThis.Map(network.nodes.map((n) => [n.id, n]));
     const riskByReach = new globalThis.Map(risks.map((r) => [r.reach_id, r]));
+    const waterByReach = new globalThis.Map((water ?? []).map((w) => [w.reach_id, w]));
     return {
       type: "FeatureCollection" as const,
       features: network.reaches.map((reach) => {
-        const from = nodes.get(reach.from_node_id)!;
-        const to = nodes.get(reach.to_node_id)!;
-        const category = riskByReach.get(reach.id)?.category ?? "normal";
+        const risk = riskByReach.get(reach.id);
+        const reachWater = waterByReach.get(reach.id);
         return {
           type: "Feature" as const,
-          properties: { id: reach.id, color: RISK_COLOR[category], selected: reach.id === selectedReachId },
-          geometry: {
-            type: "LineString" as const,
-            coordinates: [
-              [from.lon, from.lat],
-              [to.lon, to.lat],
-            ],
+          properties: {
+            id: reach.id,
+            color: risk ? RISK_COLOR[risk.category] : NOT_ASSESSED_COLOR,
+            modelled: risk?.based_on === "modelled",
+            selected: reach.id === selectedReachId,
+            floodWidth: reachWater ? floodBandWidth(reachWater.flood_area_km2) : 0,
           },
+          geometry: { type: "LineString" as const, coordinates: reach.path },
         };
       }),
     };
-  }, [network, risks, selectedReachId]);
+  }, [network, risks, water, selectedReachId]);
 
   function handleClick(event: MapLayerMouseEvent) {
     const reachId = event.features?.[0]?.properties?.id;
@@ -107,16 +135,34 @@ export default function RiverMap({ network, risks, selectedReachId, onSelectReac
       attributionControl={false}
       style={{ width: "100%", height: "100%" }}
     >
-      <AttributionControl position="bottom-left" compact />
+      <AttributionControl position="bottom-left" compact customAttribution="Rivers: HydroRIVERS" />
       <Source id="reaches" type="geojson" data={reachLines}>
+        <Layer
+          id="flood-water"
+          type="line"
+          layout={{ "line-cap": "round", "line-join": "round" }}
+          paint={{ "line-color": FLOOD_WATER, "line-width": ["get", "floodWidth"] }}
+        />
+        {/* A light edge, so every risk color stands out from the land and the flood water. */}
+        <Layer
+          id="reach-edge"
+          type="line"
+          layout={{ "line-cap": "round", "line-join": "round" }}
+          paint={{ "line-color": LINE_EDGE, "line-width": LINE_EDGE_WIDTH }}
+        />
         <Layer
           id="reach-line"
           type="line"
+          filter={["!", ["get", "modelled"]]}
           layout={{ "line-cap": "round", "line-join": "round" }}
-          paint={{
-            "line-color": ["get", "color"],
-            "line-width": ["case", ["get", "selected"], 5, 3],
-          }}
+          paint={{ "line-color": ["get", "color"], "line-width": LINE_WIDTH }}
+        />
+        {/* Dashed, so an estimate is never mistaken for a gauge reading. */}
+        <Layer
+          id="reach-line-modelled"
+          type="line"
+          filter={["get", "modelled"]}
+          paint={{ "line-color": ["get", "color"], "line-width": LINE_WIDTH, "line-dasharray": [4, 1.2] }}
         />
         {/* Wider invisible line on top, so reaches are easy to click. */}
         <Layer id="reach-hit" type="line" paint={{ "line-color": "#000000", "line-opacity": 0, "line-width": 16 }} />
@@ -125,14 +171,23 @@ export default function RiverMap({ network, risks, selectedReachId, onSelectReac
       {network.nodes.map((node) => (
         <Marker key={node.id} longitude={node.lon} latitude={node.lat} anchor="center">
           {/* The label is positioned outside the flow so the shape stays centred on the node. */}
-          <div className="relative" title={node.name}>
+          <button
+            type="button"
+            onClick={(event) => {
+              event.stopPropagation(); // otherwise the reach under the station is selected too
+              onSelectNode(node.id);
+            }}
+            aria-label={`${node.name} station`}
+            title={node.name}
+            className="relative block cursor-pointer p-1.5"
+          >
             <NodeShape type={node.type} />
-            {zoom >= LABEL_MIN_ZOOM && (
+            {(zoom >= LABEL_MIN_ZOOM || node.id === selectedNodeId) && (
               <span className="absolute top-1/2 left-full ml-1 -translate-y-1/2 rounded-control bg-sheet/90 px-1 text-meta font-medium whitespace-nowrap text-ink">
                 {node.name}
               </span>
             )}
-          </div>
+          </button>
         </Marker>
       ))}
     </Map>
