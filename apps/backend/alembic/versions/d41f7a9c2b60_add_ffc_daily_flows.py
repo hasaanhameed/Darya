@@ -1,7 +1,7 @@
 """add ffc_daily_flows (ADR-052)
 
 Revision ID: d41f7a9c2b60
-Revises: 3039bedb302e
+Revises: c67951eaea53
 Create Date: 2026-12-15 20:30:00.000000
 
 """
@@ -13,7 +13,7 @@ import sqlalchemy as sa
 
 # revision identifiers, used by Alembic.
 revision: str = 'd41f7a9c2b60'
-down_revision: Union[str, Sequence[str], None] = '3039bedb302e'
+down_revision: Union[str, Sequence[str], None] = 'c67951eaea53'
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 
