@@ -422,6 +422,46 @@ This is a log of significant technical decisions, kept as lightweight ADRs.
   - Anyone joining FFC with `daily_observations` must allow for the one-day difference.
   - FFC is not an independent check on WAPDA where it repeats WAPDA's values.
 
+## ADR-053: Dashboard forecasts from the FFC graph ridge, stored with their measured skill
+- Date: 2026-12-16
+- Status: Accepted for the demo (chosen under "use your best judgment"; review before merge)
+- Context:
+  - The dashboard needs a real 1–3 day forecast with a range. The FFC benchmark (branch `exp/ffc-benchmark`) found that a ridge regression on each node's own flow plus its measured upstream gauges beats persistence at every lead across the 19 FFC nodes (median pNSE 0.14 / 0.19 / 0.23).
+  - It still loses to persistence at some nodes and leads (e.g. Islam, Kotri, Trimmu, Taunsa at 2–3 days).
+- Decision:
+  - **Model:** per node and lead, StandardScaler + RidgeCV on 7 daily lags of log1p flow at the node and at its 1-hop measured upstream nodes (passing through nodes without enough data), plus sin/cos day of year. Code: `app/forecast/graph_ridge.py`.
+  - **Honest test:** every forecast is made by a model trained without its own flood season (leave one season out over 2014–2018 and 2020–2023, Jul–Oct). The timing rule is ADR-031's: issued 08:00 PKT on the day after the last known value.
+  - **Served model:** for each season, an inner leave-one-season-out on the other seasons decides ridge or persistence (ridge only if its pNSE there is above 0). The same inner run gives the 80% range (10th–90th percentile of truth ÷ forecast).
+  - **Storage:** two tables, `forecasts` (one row per node, issue day and lead) and `forecast_skill` (pNSE against persistence, range coverage overall and on flood days, per node and lead). Built by `python -m scripts.build_forecasts`, which replaces both.
+- Consequences:
+  - Skill shown in the UI is the served forecast's measured pNSE, including negative values. Flood-day range coverage is about 62–65%, not 80%, and is shown.
+  - Forecasts exist only for Jul–Oct of the FFC seasons. The 2022 replay (ADR-054) is covered; live forecasting is not built.
+
+## ADR-054: The dashboard replays the 2022 flood season from memory
+- Date: 2026-12-16
+- Status: Accepted for the demo (review before merge)
+- Context:
+  - No data source is live, and the most complete season (FFC, WAPDA, IMERG and Sentinel-1 all present) is 2022.
+  - The database is remote (Supabase); each query costs about 0.5 s, so per-request queries made pages slow (1–6 s).
+- Decision:
+  - The API serves a replay window, 2022-07-01 to 2022-10-31 by default (`REPLAY_FIRST_DAY` / `REPLAY_LAST_DAY`). `/timeline` returns it; any `day` outside it is a 422.
+  - At startup the API reads the window's readings (FFC where it has the node, else WAPDA), forecasts, skill, IMERG local rain and Sentinel-1 passes into memory once (`app/twin/replay_store.py`). Requests only filter those tables (10–200 ms).
+  - Every answer for day D uses only what was known by 08:00 PKT on D+1: readings up to D, rain up to D−1, satellite passes taken at least 72 h earlier. Only `outcome` looks ahead.
+- Consequences:
+  - Restart the API after `build_forecasts` or a data load.
+  - Moving to live data later means replacing the store loader, not the routes.
+
+## ADR-055: Risk and alert rules
+- Date: 2026-12-16
+- Status: Accepted for the demo (review before merge)
+- Context: the dashboard needs a category, reasons and alerts per reach, matched to published flood limits.
+- Decision:
+  - **Limits:** FFC's flood classification page (`app/forecast/reference/ffc_flood_thresholds.csv`, retrieved 2026-12-06). These differ from the PMD-FFD table in `docs/DATA.md` at Panjnad and for Exceptional at Warsak and Nowshera.
+  - **Where a reach is judged:** at its upstream node. Category now = latest measured inflow (at most 2 days old); peak = highest forecast over the next 3 days. No limits or no reading → not assessed (left out), never Normal.
+  - **Reasons:** the 3-day change if at least 5%, the limit the forecast passes (or the flow is above), and one sentence with the forecast's measured skill, or that it did not beat "no change".
+  - **Alert:** when the forecast peak is in a higher category than now. Worded as "Forecast to reach …", never as a warning. Alerts are computed per day, not stored, so `/alerts?status=closed` is empty.
+- Consequences: over the 2022 replay this raises 22 alerts (Low to High, at Chashma, Nowshera, Balloki, Jinnah, Guddu and Sukkur).
+
 ---
 
 ## Proposed (not yet decided)

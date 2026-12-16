@@ -17,7 +17,7 @@ pip install -r requirements.txt
 <!-- Confirm these once the app is scaffolded. -->
 | Task | Command |
 |---|---|
-| Run API | `uvicorn app.main:app --reload` (docs at `/docs`) |
+| Run API | `uvicorn app.main:app --reload` (docs at `/docs`). Reads the replay window into memory at startup (ADR-054), so restart it after a data load or `build_forecasts` |
 | Tests | `pytest` (fast only: `pytest -m "not integration"`) |
 | Migrations | `alembic revision --autogenerate -m "<msg>"`, then `alembic upgrade head` |
 | WAPDA load | `python -m scripts.ingest_wapda` (`--dry-run` writes only `review.csv` and `backfill_disagreements.csv` to `data/wapda/processed/`) |
@@ -31,6 +31,7 @@ pip install -r requirements.txt
 | Catchments | `python -m scripts.build_node_catchments` (writes `data/imerg/processed/catchment_weights.csv`; run once, before the IMERG load) |
 | IMERG load | `python -m scripts.ingest_imerg --start 2015-01-01 [--end YYYY-MM-DD] [--dry-run]` (needs `EARTHDATA_USERNAME`/`EARTHDATA_PASSWORD`; files are cached in `data/imerg/raw/`) |
 | Reaches | `python -m scripts.build_reaches [--dry-run]` (HydroRIVERS → `reaches`; downloads to `data/hydrorivers/raw/` once; review files in `data/hydrorivers/processed/`) |
+| Forecasts | `python -m scripts.build_forecasts [--dry-run]` (after the FFC load): replaces `forecasts` and `forecast_skill` with the graph ridge, tested one season at a time (ADR-053). About a minute |
 | Sentinel-1 load | `python -m scripts.ingest_sentinel1 --start YYYY-MM-DD --end YYYY-MM-DD [--dry-run]` (needs `GEE_PROJECT` and `earthengine authenticate` once; run `build_reaches` first) |
 
 Configuration lives in `app/core/config.py`, which reads environment variables through `pydantic-settings`.
@@ -41,14 +42,15 @@ Configuration lives in `app/core/config.py`, which reads environment variables t
 The code is organised by domain. Folders marked *(planned)* don't exist yet.
 ```
 app/
-  main.py          FastAPI app factory, router registration (planned)
+  main.py          FastAPI app, startup load of the replay window, router registration
   core/            settings, async DB engine/session
   models/          SQLAlchemy tables: Node, DailyObservation, FfcDailyFlow, GlofasDischarge, ImergRainfall,
                    RainStation, PmdRainfall (PMD gauges are stations, not nodes; ADR-023),
                    RainStationNode (which nodes each station's rain drains to; ADR-049),
                    FfcAnnualPeak (yearly peak flow per node, from FFC annual reports; ADR-050),
-                   Reach, Sentinel1Scene, Sentinel1ReachWater (PostGIS geometry; ADR-026)
-  routes/          API routers + Pydantic request/response schemas (empty)
+                   Reach, Sentinel1Scene, Sentinel1ReachWater (PostGIS geometry; ADR-026),
+                   Forecast, ForecastSkill (ADR-053)
+  routes/          API routers (network, state, series, risk, water), schemas.py, dependencies.py
   ingest/wapda/    station_aliases → sheet_finder → sheet_parser → cleaning → load_to_db
   ingest/glofas/   request_builder → file_downloader → grid_reader → cleaning → load_to_db
                    (grid_cell_matcher + node_grid_cells.csv: each node's grid cell)
@@ -64,9 +66,11 @@ app/
                    → cleaning → load_to_db (ADR-050)
                    daily flows: daily_flow_parser → daily_flow_cleaning → load_daily_flows (ADR-051, ADR-052)
   ingest/<source>/ one package per further source (planned)
-  twin/            reach state updates, history (planned)
-  forecast/        baselines, LSTM/GNN wrappers, forecast runs (planned)
-  risk/            category mapping, reasons, alert rules (planned)
+  twin/            replay_clock (what is known when), usable_values, node_readings, river_network,
+                   replay_store (the replay window held in memory; ADR-054)
+  forecast/        graph_ridge (model + honest test), reference/ CSVs (edges, node types, FFC limits),
+                   reference_tables, load_to_db, forecast_reader (ADR-053)
+  risk/            categories, assessment (reasons, alerts; ADR-055)
 alembic/           migrations
 scripts/           CLI jobs, e.g. ingest_wapda.py, ingest_glofas.py, ingest_imerg.py
 tests/
