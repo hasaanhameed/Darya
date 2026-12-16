@@ -29,6 +29,9 @@ rasterio==1.5.2          # GeoTIFF / COG reading and writing (bundles GDAL)
 rioxarray==0.24.0        # rasterio + xarray (clip a raster window)
 pyflwdir==0.6.0          # traces catchments on GloFAS's flow-direction grid (ADR-022)
 
+# --- Forecasting ---
+scikit-learn==1.9.1     # ridge regression for the dashboard forecast (ADR-053)
+
 # --- Source clients ---
 cdsapi==0.7.7            # GloFAS via Copernicus EWDS
 harmony-py==1.8.0        # NASA Harmony subsetter (IMERG, our bbox only)

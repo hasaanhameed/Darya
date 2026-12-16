@@ -1,0 +1,21 @@
+node_id,ffc_site,low_cfs,medium_cfs,high_cfs,very_high_cfs,exceptional_cfs,design_capacity_cfs,historic_peak_cfs,historic_peak_on,thresholds_source,thresholds_retrieved_on,peak_source
+tarbela,Tarbela,250000,375000,500000,650000,800000,1500000,604000,2010-07-30,FFC flood classification page,2026-12-06,FFC Annexure-I 16-09-2025
+jinnah,Kalabagh,250000,375000,500000,650000,800000,950000,950000,1942-07-14,FFC flood classification page,2026-12-06,FFC Annexure-I 16-09-2025
+chashma,Chashma,250000,375000,500000,650000,800000,1000000,1036673,2010-08-01,FFC flood classification page,2026-12-06,FFC Annexure-I 16-09-2025
+taunsa,Taunsa,250000,375000,500000,650000,800000,1000000,959991,2010-08-02,FFC flood classification page,2026-12-06,FFC Annexure-I 16-09-2025
+guddu,Guddu,200000,350000,500000,700000,900000,1200000,1199672,1976-08-15,FFC flood classification page,2026-12-06,FFC Annexure-I 16-09-2025
+sukkur,Sukkur,200000,350000,500000,700000,900000,900000,1161000,1976-08-16,FFC flood classification page,2026-12-06,FFC Annexure-I 16-09-2025
+kotri,Kotri,200000,300000,450000,650000,800000,875000,981000,1956-08-14,FFC flood classification page,2026-12-06,FFC Annexure-I 16-09-2025
+warsak,Warsak,40000,60000,100000,150000,400000,540000,,,FFC flood classification page,2026-12-06,
+nowshera,Nowshehra,60000,90000,140000,200000,400000,,,,FFC flood classification page,2026-12-06,
+mangla,Mangla,75000,110000,150000,225000,300000,1060000,1090000,1992-09-10,FFC flood classification page,2026-12-06,FFC Annexure-I 16-09-2025
+rasul,Rasul,75000,110000,150000,225000,300000,850000,952170,1992-09-10,FFC flood classification page,2026-12-06,FFC Annexure-I 16-09-2025
+marala,Marala,100000,150000,200000,400000,600000,1100000,1100000,1957-08-26,FFC flood classification page,2026-12-06,FFC Annexure-I 16-09-2025
+khanki,Khanki,100000,150000,200000,400000,600000,1100000,1086460,1959-08-27,FFC flood classification page,2026-12-06,FFC Annexure-I 16-09-2025
+qadirabad,Qadirabad,100000,150000,200000,400000,600000,900000,1077951,2025-08-27,FFC flood classification page,2026-12-06,FFC Annexure-I 16-09-2025
+trimmu,Trimmu,150000,200000,300000,450000,600000,675000,943225,1959-07-08,FFC flood classification page,2026-12-06,FFC Annexure-I 16-09-2025
+panjnad,Panjnad,150000,200000,300000,450000,600000,865000,802516,1973-08-17,FFC flood classification page,2026-12-06,FFC Annexure-I 16-09-2025
+balloki,Balloki,40000,65000,90000,135000,180000,380000,336200,1988-09-28,FFC flood classification page,2026-12-06,FFC Annexure-I 16-09-2025
+sidhnai,Sidhnai,30000,46000,60000,90000,130000,150000,330210,1988-10-02,FFC flood classification page,2026-12-06,FFC Annexure-I 16-09-2025
+sulemanki,Sulemanki,50000,80000,120000,175000,225000,325000,598872,1955-10-08,FFC flood classification page,2026-12-06,FFC Annexure-I 16-09-2025
+islam,Islam,50000,80000,120000,175000,225000,300000,492581,1955-10-11,FFC flood classification page,2026-12-06,FFC Annexure-I 16-09-2025

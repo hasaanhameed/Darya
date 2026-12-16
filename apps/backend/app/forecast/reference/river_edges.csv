@@ -1,0 +1,21 @@
+upstream_node_id,downstream_node_id,prior_travel_days,prior_source
+tarbela,ghazi_barotha,0,not published; the structures are about 10 km apart
+ghazi_barotha,jinnah,3,Werner & van Dijk 2005: Tarbela to Kalabagh 3 d
+jinnah,chashma,0.5,Werner & van Dijk 2005: Tarbela to Chashma 3.5 d
+chashma,taunsa,2.5,Werner & van Dijk 2005: Tarbela to Taunsa 6 d (measured about 3.75 d in 2010)
+taunsa,guddu,4,Werner & van Dijk 2005: Tarbela to Guddu 9-11 d
+guddu,sukkur,1,Werner & van Dijk 2005: Tarbela to Sukkur 10-12 d
+sukkur,kotri,3,Werner & van Dijk 2005: Tarbela to Kotri 13-15 d
+warsak,nowshera,,not published
+nowshera,jinnah,,not published
+mangla,rasul,,not published
+rasul,trimmu,,not published
+marala,khanki,,not published
+khanki,qadirabad,,not published
+qadirabad,trimmu,,not published
+trimmu,panjnad,,not published
+balloki,sidhnai,,not published
+sidhnai,panjnad,,not published
+sulemanki,islam,,not published
+islam,panjnad,,not published
+panjnad,guddu,,not published
