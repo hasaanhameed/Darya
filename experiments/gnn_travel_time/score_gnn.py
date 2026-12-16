@@ -203,7 +203,16 @@ def main():
                      "passed": stable >= 4})
     delay_chart(summary, RESULTS / "learned_vs_published_delay.png")
 
-    # GloFAS variant vs ridge + upstream + GloFAS (2015-2023)
+    pd.DataFrame(verdicts).to_csv(RESULTS / "verdicts.csv", index=False)
+    for v in verdicts:
+        print(f"{v['bar']}: {'PASS' if v['passed'] else 'FAIL'} - {v['result']}")
+    print(g1_table.round(3).to_string())
+    print(summary.round(2).to_string())
+
+    # GloFAS variant vs ridge + upstream + GloFAS (2015-2023); scored once all 5 seeds x 8 folds exist
+    if len(list((OUT_DIR / "gnn_glofas").glob("log_*.csv"))) < 40:
+        print("GloFAS variant not finished yet; skipped.")
+        return
     gf = load_forecasts(data, "gnn_glofas").merge(baselines, on=["day", "node", "lead"], how="left")
     gf_pairs = compare(gf, "ridge_up1_glofas_cfs")
     gf_pairs.to_csv(RESULTS / "glofas_gnn_vs_ridge_glofas.csv", index=False)
@@ -211,13 +220,8 @@ def main():
     gf_medians.to_csv(RESULTS / "glofas_medians.csv", index=False)
     _, gf_summary = delay_tables(data, "gnn_glofas")
     gf_summary.to_csv(RESULTS / "glofas_delays_summary.csv", index=False)
-
-    pd.DataFrame(verdicts).to_csv(RESULTS / "verdicts.csv", index=False)
-    for v in verdicts:
-        print(f"{v['bar']}: {'PASS' if v['passed'] else 'FAIL'} - {v['result']}")
-    print(g1_table.round(3).to_string())
     print(gf_medians.round(3).to_string())
-    print(summary.round(2).to_string())
+    print(gf_summary.round(2).to_string())
 
 
 if __name__ == "__main__":
