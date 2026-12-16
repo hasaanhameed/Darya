@@ -30,10 +30,10 @@ export function StationPanel({ node, state, day, onClose }: StationPanelProps) {
         <RiskBadge category={category} />
         <p className="text-ink-2">
           {category
-            ? "The flow on this day, compared with the FFD flood limits."
+            ? "The flow on this day, compared with the FFC flood limits."
             : node.flood_limits
               ? "There is no flow reading on this day."
-              : `FFD publishes no flood limits for ${node.name}.`}
+              : `FFC publishes no flood limits for ${node.name}.`}
         </p>
       </section>
       <StationReadings node={node} state={state} day={day} />

@@ -22,7 +22,7 @@ cp .env.example .env.local     # Windows PowerShell: Copy-Item .env.example .env
 
 ## Data: real API or sample data
 The dashboard only reads from the FastAPI backend, at `NEXT_PUBLIC_API_BASE_URL`.
-- **The backend has no endpoints yet.** So by default the page says it can't reach the API.
+- **Real data:** start the API first (`uvicorn app.main:app` in `apps/backend`; see `apps/backend/CLAUDE.md`). It replays the 2022 flood season (1 Jul – 31 Oct), so the day slider covers those days. If the API is down, the page says so.
 - **To preview with made-up values,** set `NEXT_PUBLIC_USE_SAMPLE_DATA=true` in `.env.local` and restart `npm run dev`.
   - A dark banner at the top says the data is sample data.
   - The sample lives in `src/lib/api/sample.ts`. The node list, FFD flood limits and river shapes (`sampleReachPaths.json`) in it are real (from `docs/DATA.md`). Every flow, forecast, rainfall, flood area and alert is made up.
@@ -43,7 +43,7 @@ Once the backend publishes `/openapi.json`, the hand-written types get replaced 
 | GET | `/alerts?status=active&day=` | `Alert[]` | Active alerts list |
 | GET | `/water?day=` | `ReachWater[]` (latest satellite pass per reach) | Flood water on the map |
 | GET | `/reaches/{reach_id}/water?day=` | `ReachWater[]` (every pass up to that day, oldest first) | Reach panel flood water |
-| GET | `/nodes/{node_id}/series?day=` | `NodeSeries` (14 days of flow and rain, 3-day forecast, and what happened) | Panel charts and staff |
+| GET | `/nodes/{node_id}/series?day=` | `NodeSeries` (14 days of flow and rain, 3-day forecast, what happened, and the forecast's measured skill) | Panel charts and staff |
 
 Reach ids match the backend's `reaches` table: `<upstream>_<downstream>`, e.g. `taunsa_guddu`.
 

@@ -202,7 +202,8 @@ function ApiUnavailable({ message }: { message: string }) {
       <h2 className="text-page font-semibold">No river data to show</h2>
       <p>{message}</p>
       <p className="text-ink-2">
-        The Darya API has no endpoints yet. To preview the dashboard with made-up values, set{" "}
+        Start the Darya API (see <code className="font-medium text-ink">apps/backend/CLAUDE.md</code>). To preview the
+        dashboard with made-up values instead, set{" "}
         <code className="font-medium text-ink">NEXT_PUBLIC_USE_SAMPLE_DATA=true</code> in{" "}
         <code className="font-medium text-ink">apps/frontend/.env.local</code> and restart the dev server.
       </p>

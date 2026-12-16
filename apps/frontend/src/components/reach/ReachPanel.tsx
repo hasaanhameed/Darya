@@ -29,7 +29,7 @@ export function ReachPanel({ reach, name, fromNode, risk, state, day, onClose }:
           <p className="text-ink-2">
             {fromNode.flood_limits
               ? "There is no risk level for this reach on this day."
-              : `FFD publishes no flood limits for ${fromNode.name}.`}
+              : `FFC publishes no flood limits for ${fromNode.name}.`}
           </p>
         )}
       </section>

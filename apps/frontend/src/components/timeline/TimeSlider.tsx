@@ -51,7 +51,7 @@ export function TimeSlider({ timeline, day, onChange }: TimeSliderProps) {
 
       <div className="w-24 shrink-0">
         <p className="text-title font-semibold tabular-nums">{formatDay(day)}</p>
-        <p className="text-meta text-ink-2">{isLastDay ? "Latest day" : "Past day"}</p>
+        <p className="text-meta text-ink-2">{day.slice(0, 4)} replay</p>
       </div>
 
       <div className="min-w-0 flex-1">
@@ -66,8 +66,12 @@ export function TimeSlider({ timeline, day, onChange }: TimeSliderProps) {
           className="block w-full accent-channel"
         />
         <div className="flex justify-between text-meta text-ink-3 tabular-nums">
-          <span>{formatDay(timeline.first_day)}</span>
-          <span>{formatDay(timeline.last_day)}</span>
+          <span>
+            {formatDay(timeline.first_day)} {timeline.first_day.slice(0, 4)}
+          </span>
+          <span>
+            {formatDay(timeline.last_day)} {timeline.last_day.slice(0, 4)}
+          </span>
         </div>
       </div>
     </section>

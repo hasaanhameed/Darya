@@ -12,7 +12,7 @@ const BAR_X = 22;
 const BAR_WIDTH = 10;
 
 /**
- * A vertical gauge staff showing the site's FFD flood limits, like the painted staff at a barrage.
+ * A vertical gauge staff showing the site's FFC flood limits, like the painted staff at a barrage.
  * Solid marker: flow on the day shown. Hollow marker: the forecast peak.
  */
 export function ThresholdStaff({ limits, flow_kcfs, peak_kcfs }: ThresholdStaffProps) {
@@ -38,7 +38,7 @@ export function ThresholdStaff({ limits, flow_kcfs, peak_kcfs }: ThresholdStaffP
         height={HEIGHT + 8}
         viewBox={`0 -4 150 ${HEIGHT + 8}`}
         role="img"
-        aria-label={`FFD flood limits. Flow ${Math.round(flow_kcfs)} thousand cusecs${
+        aria-label={`FFC flood limits. Flow ${Math.round(flow_kcfs)} thousand cusecs${
           peak_kcfs ? `, forecast peak ${Math.round(peak_kcfs)} thousand cusecs` : ""
         }.`}
       >
@@ -77,7 +77,7 @@ export function ThresholdStaff({ limits, flow_kcfs, peak_kcfs }: ThresholdStaffP
         )}
       </svg>
       <figcaption className="text-meta text-ink-2">
-        FFD limits, thousand cusecs.
+        FFC limits, thousand cusecs.
         <br />
         Solid marker: flow on this day. Hollow marker: forecast peak.
       </figcaption>

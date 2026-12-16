@@ -240,6 +240,7 @@ function buildSeries(nodeId: string, dayIndex: number): NodeSeries {
       rainfall_mm: 34 * Math.exp(-(((day - rainDay) / 2.2) ** 2)) + 2 * Math.abs(Math.sin(day * 2.3)),
     })),
     rainfall_source: "GPM IMERG (sample)",
+    skill: [],
   };
 }
 

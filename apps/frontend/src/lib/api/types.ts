@@ -89,6 +89,19 @@ export interface DailyFlow {
   flow_cfs: number;
 }
 
+/**
+ * How the forecast scored at one lead on past flood seasons it was not trained on.
+ * pnse = 1 - SSE(forecast) / SSE(no change from the last reading): 0 is as good as no change, 1 is perfect.
+ */
+export interface ForecastSkill {
+  lead_days: number;
+  pnse: number;
+  seasons: number;
+  days: number;
+  range_coverage: number; // share of days whose outcome fell inside the 80% range
+  flood_range_coverage: number | null; // the same, on days at or above the site's Low limit
+}
+
 /** Flow and rainfall at a node around the selected day. */
 export interface NodeSeries {
   node_id: string;
@@ -101,6 +114,7 @@ export interface NodeSeries {
   issued_at: string;
   rainfall: { date: string; rainfall_mm: number }[]; // averaged over the node's local catchment
   rainfall_source: string;
+  skill: ForecastSkill[]; // empty where there is no forecast
 }
 
 /** Water seen in a reach on one satellite pass. */

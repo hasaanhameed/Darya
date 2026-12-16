@@ -2,6 +2,7 @@
 
 import { DailyBars } from "@/components/charts/DailyBars";
 import { TimeSeriesWithBand } from "@/components/charts/TimeSeriesWithBand";
+import { ForecastSkillTable } from "@/components/station/ForecastSkillTable";
 import { ThresholdStaff } from "@/components/station/ThresholdStaff";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { useNodeSeries } from "@/lib/api/hooks";
@@ -76,6 +77,7 @@ export function StationReadings({ node, state, day }: StationReadingsProps) {
           <TimeSeriesWithBand series={series.data} />
         </section>
       )}
+      {series.data && <ForecastSkillTable skill={series.data.skill} />}
       {series.data && series.data.rainfall.length > 0 && (
         <section>
           <h3 className="font-semibold">Rain upstream, mm per day</h3>

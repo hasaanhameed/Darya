@@ -22,6 +22,14 @@ const MODEL_SCORES = [
 // Bar length per point of score, so the best model fills most of the column.
 const BAR_PERCENT_PER_SCORE = 180;
 
+// The dashboard's own forecast: forecast_skill table, written by apps/backend/scripts/build_forecasts.py (ADR-053).
+// Median over the 19 FFC stations of the served forecast's skill, tested one flood season at a time.
+const DASHBOARD_SKILL = [
+  { lead: 1, median: "0.14", beats: "13 of 19", rangeAll: "79%", rangeFlood: "62%" },
+  { lead: 2, median: "0.19", beats: "14 of 19", rangeAll: "80%", rangeFlood: "62%" },
+  { lead: 3, median: "0.22", beats: "15 of 19", rangeAll: "80%", rangeFlood: "65%" },
+];
+
 // N6/coverage.csv, model "system", 80% interval.
 const RANGE_COVERAGE = [
   { days: "All monsoon days", in2025: "79%", in2026: "74%" },
@@ -75,6 +83,44 @@ export default function ResultsPage() {
         </p>
       </TextSection>
 
+      <TextSection title="The forecast on the map, tested on 9 flood seasons">
+        <p className="max-w-2xl">
+          The map shows a ridge regression for each station, fed the last 7 days of flow at the station and at the
+          measured stations just upstream. It was tested on the July to October flood seasons of 2014 to 2018 and 2020 to
+          2023, one season at a time, each forecast by a model that never saw that season. Where the regression did not
+          beat &ldquo;no change&rdquo; on the other seasons, the map shows &ldquo;no change&rdquo; instead.
+        </p>
+        <table className="w-full max-w-3xl tabular-nums">
+          <thead className="border-b border-rule-strong text-left text-ink-2">
+            <tr>
+              <th className="py-2 font-medium">Days ahead</th>
+              <th className="py-2 text-right font-medium">Median skill</th>
+              <th className="py-2 text-right font-medium">Stations above 0</th>
+              <th className="py-2 text-right font-medium">In 80% range</th>
+              <th className="py-2 text-right font-medium">In range, flood days</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-rule">
+            {DASHBOARD_SKILL.map((row) => (
+              <tr key={row.lead}>
+                <th scope="row" className="py-2 text-left font-medium">
+                  {row.lead}
+                </th>
+                <td className="py-2 text-right">{row.median}</td>
+                <td className="py-2 text-right">{row.beats}</td>
+                <td className="py-2 text-right">{row.rangeAll}</td>
+                <td className="py-2 text-right">{row.rangeFlood}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <p className="max-w-2xl text-ink-2">
+          It works best on the lower Indus, where the flow arriving from upstream gauges sets what comes next: Sukkur
+          scores about 0.5 and Guddu up to 0.5. It does worse than &ldquo;no change&rdquo; at Islam, Kotri and Trimmu, and
+          badly at Taunsa 2 and 3 days ahead. Each station&apos;s own scores are shown in its panel on the map.
+        </p>
+      </TextSection>
+
       <TextSection title="Forecast ranges are too narrow on flood days">
         <p className="max-w-2xl">
           Each forecast comes with a range that should contain the real flow on 80% of days. It comes close overall, but
@@ -105,8 +151,8 @@ export default function ResultsPage() {
       <TextSection title="What limits these results">
         <ul className="flex max-w-2xl list-disc flex-col gap-1 pl-5">
           <li>
-            These tests used measured flow from only 6 of our 21 stations, and only from July 2022. We have since added
-            flood-season flow for 15 more stations, back to 2014, but the models have not been tested on it yet.
+            The model comparison above used measured flow from only 6 of our 21 stations, and only from July 2022. The
+            forecast on the map uses flood-season flow at 19 stations back to 2014, but only from July to October.
           </li>
           <li>Only 5 days in the tested record reached the High flood level, so we can&apos;t yet test forecasts of the worst floods.</li>
           <li>Dam releases are decided by people, which makes the flow just below a dam hard to predict.</li>

@@ -14,7 +14,7 @@ const SOURCES = [
   { name: "Sentinel-1", gives: "Flood water seen by radar, even through cloud", coverage: "20 reaches, Jun to Oct, 2022 to 2026" },
   { name: "PMD rain gauges", gives: "Measured rainfall", coverage: "116 stations, 1981 to 2015" },
   { name: "HydroRIVERS", gives: "The course of each river", coverage: "20 reaches" },
-  { name: "PMD-FFD", gives: "Flood limits for each site", coverage: "20 of our 21 stations" },
+  { name: "Federal Flood Commission", gives: "Flood limits for each site", coverage: "20 of our 21 stations" },
 ];
 
 const STEPS = [
@@ -22,7 +22,7 @@ const STEPS = [
   { name: "Check", detail: "Flag values that look wrong. Suspect values are marked, never quietly corrected." },
   { name: "Combine", detail: "Keep a dated record for every station and river reach. This is the digital twin." },
   { name: "Forecast", detail: "Predict flow 1 to 3 days ahead, with a likely range." },
-  { name: "Assess", detail: "Compare the flow with the FFD flood limits and give the reasons for each risk level." },
+  { name: "Assess", detail: "Compare the flow with the FFC flood limits and give the reasons for each risk level." },
 ];
 
 export default function SourcesPage() {
