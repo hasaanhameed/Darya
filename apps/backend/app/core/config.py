@@ -1,3 +1,4 @@
+import datetime as dt
 from pathlib import Path
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -16,6 +17,13 @@ class Settings(BaseSettings):
     earthdata_username: str | None = None  # NASA Earthdata (IMERG)
     earthdata_password: str | None = None
     gee_project: str | None = None  # Google Earth Engine (Sentinel-1); login via `earthengine authenticate`
+
+    # The days the dashboard replays (ADR-054). The default is the 2022 flood season, where every source overlaps.
+    replay_first_day: dt.date = dt.date(2022, 7, 1)
+    replay_last_day: dt.date = dt.date(2022, 10, 31)
+
+    # Browser origins allowed to call the API (the Next.js dashboard).
+    cors_origins: list[str] = ["http://localhost:3000"]
 
 
 settings = Settings()
