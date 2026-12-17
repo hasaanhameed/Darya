@@ -9,7 +9,7 @@ interface GaugeOffSelectProps {
 /** Picks the one gauge that is switched off in the simulation, or none. */
 export function GaugeOffSelect({ gauges, gaugeOff, onChange }: GaugeOffSelectProps) {
   return (
-    <label className="flex items-center justify-between gap-2 border-t border-rule px-4 py-2">
+    <label className="flex items-center justify-between gap-2 px-4 py-2">
       Turn a gauge off
       <select
         value={gaugeOff ?? ""}

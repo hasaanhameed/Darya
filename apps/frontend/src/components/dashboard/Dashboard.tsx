@@ -2,7 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { usePathname, useSearchParams } from "next/navigation";
-import { useCallback, useState } from "react";
+import { useCallback } from "react";
 
 import { AlertList } from "@/components/alerts/AlertList";
 import { RAIL_WIDTH, RailResizeHandle, useRailWidth } from "@/components/dashboard/RailResizeHandle";
@@ -56,7 +56,6 @@ export function Dashboard() {
   const alerts = useActiveAlerts(day, gaugeOff);
   const water = useLatestWater(day);
   const [railWidth, setRailWidth] = useRailWidth();
-  const [showWater, setShowWater] = useState(true);
 
   // The day, the selected reach or station and the switched-off gauge live in the URL, so a view can be shared by copying the link.
   const setUrlParams = useCallback(
@@ -150,7 +149,7 @@ export function Dashboard() {
               <RiverMap
                 network={network.data}
                 risks={risks.data ?? []}
-                water={showWater && water.data ? water.data : null}
+                water={water.data ?? []}
                 selectedReachId={selectedReachId}
                 selectedNodeId={selectedNodeId}
                 gaugeOff={gaugeOff}
@@ -164,15 +163,6 @@ export function Dashboard() {
                     Risk levels could not be loaded. {risks.error.message}
                   </p>
                 )}
-                <label className="flex cursor-pointer items-center gap-2 px-4 py-2">
-                  <input
-                    type="checkbox"
-                    checked={showWater}
-                    onChange={(event) => setShowWater(event.target.checked)}
-                    className="accent-channel"
-                  />
-                  Show satellite flood water
-                </label>
                 {switchableGauges.length > 0 && (
                   <GaugeOffSelect gauges={switchableGauges} gaugeOff={gaugeOff} onChange={switchGaugeOff} />
                 )}

@@ -67,8 +67,8 @@ function tintBasemap(event: MapEvent) {
 interface RiverMapProps {
   network: RiverNetwork;
   risks: ReachRisk[];
-  /** The latest satellite pass per reach, or null when the flood water layer is off. */
-  water: ReachWater[] | null;
+  /** The latest satellite pass per reach. */
+  water: ReachWater[];
   selectedReachId: string | null;
   selectedNodeId: string | null;
   /** The station switched off in the simulation, and the stations whose forecast that changes. */
@@ -104,7 +104,7 @@ export default function RiverMap({
 
   const reachLines = useMemo(() => {
     const riskByReach = new globalThis.Map(risks.map((r) => [r.reach_id, r]));
-    const waterByReach = new globalThis.Map((water ?? []).map((w) => [w.reach_id, w]));
+    const waterByReach = new globalThis.Map(water.map((w) => [w.reach_id, w]));
     return {
       type: "FeatureCollection" as const,
       features: network.reaches.map((reach) => {

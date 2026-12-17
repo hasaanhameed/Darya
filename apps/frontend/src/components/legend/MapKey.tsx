@@ -44,7 +44,7 @@ export function MapKey({ risks, reachCount }: { risks: ReachRisk[]; reachCount: 
           <LineSample label="Based on modelled or estimated flow" dash="9 3" />
           <li className="flex items-center gap-2">
             <span aria-hidden className="h-3 w-8 rounded-control bg-flood" />
-            Flood water, wider means more
+            Satellite flood water, wider means more
           </li>
         </ul>
       </div>
