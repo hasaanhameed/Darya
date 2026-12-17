@@ -468,6 +468,22 @@ This is a log of significant technical decisions, kept as lightweight ADRs.
   - Alerts mostly report floods already under way. Over the nine seasons, the forecast flagged only 6% of the station-days that were below Medium and reached it within 3 days.
   - Kotri is the last node, so no reach is judged there and it never raises an alert.
 
+## ADR-056: Gauge-off simulation on the map
+- Date: 2026-12-17
+- Status: Accepted for the demo (review before merge)
+- Context: we want to show what Darya does when a gauge stops reporting. Experiment E5 found that filling the gap with an average ruins the forecast, and that estimating the gauge from the others keeps most of the skill.
+- Decision:
+  - **Estimate:** a ridge regression on the inflow at every other usable gauge (that day and the 3 days before) plus the time of year. Trained without the season shown.
+  - **Forecast:** the ADR-053 model, unchanged, reads the estimate in place of the gauge. Only forecasts that read the gauge change: its own, and those of the stations directly below it.
+  - **Comparison shown:** gauge on, off with the estimate, off with the gauge's average instead, and what happened.
+  - **Gauges:** Taunsa, Guddu and Sukkur, one at a time. In a 2014–2021 trial the estimate was poor at Rasul, Islam, Sidhnai and Sulemanki.
+  - **Worked out in advance** by `python -m scripts.build_gauge_off` into `data/derived/gauge_off/`, so the switch is fast and the shared database is unchanged. Without those files the switch is hidden.
+  - **API:** `?gauge_off=<node>` on the dashboard routes, and `/gauge-off/<node>` for the explanation.
+- Consequences:
+  - Over nine held-out seasons the estimate is typically 6–8% off, and 4–7% too low on the highest flows. The day-3 forecast one station down goes from 6–10% error to 8–13%, against 13–29% with the average.
+  - The estimate also reads the gauge downstream, so it is a same-day stand-in, not a forecast. It needs past readings from the station.
+  - Experiment V1 (`apps/backend/experiments/reports/V1/`) failed: upper gauges alone can't replace the lower Indus. The simulation therefore covers one missing gauge, not a missing stretch.
+
 ---
 
 ## Proposed (not yet decided)
