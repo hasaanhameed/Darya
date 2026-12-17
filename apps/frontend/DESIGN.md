@@ -93,7 +93,7 @@ Defined once in `src/app/globals.css` (Tailwind `@theme`). Never write raw hex i
 - **Reach and station panels:** 360px wide, over the right side of the map.
   - The risk level is the focal point (29px/600, at the top).
   - Then the reasons, satellite flood water (reaches only), values with their dates, the threshold staff, the flow chart, rain, and the sources.
-- **Gauge-off simulation:** a switch in the station panel of the gauges that support it.
+- **Gauge-off simulation:** one on-off switch per supported gauge in the box on the map, and the same switch in that gauge's station panel. Switching a gauge off on the map opens its panel.
   - A bar above the map names the switched-off gauge and turns it back on.
   - The station's marker is dashed and larger. It and the affected stations keep their labels at every zoom.
   - The panel shows the estimate beside the hidden reading, how it is made, and the changed forecasts.

@@ -6,6 +6,7 @@ import { useCallback, useState } from "react";
 
 import { AlertList } from "@/components/alerts/AlertList";
 import { RAIL_WIDTH, RailResizeHandle, useRailWidth } from "@/components/dashboard/RailResizeHandle";
+import { MapGaugeSwitches } from "@/components/gauge-off/MapGaugeSwitches";
 import { SimulationBar } from "@/components/gauge-off/SimulationBar";
 import { MapKey } from "@/components/legend/MapKey";
 import { ReachPanel } from "@/components/reach/ReachPanel";
@@ -71,6 +72,9 @@ export function Dashboard() {
   const selectReach = (reachId: string) => setUrlParams({ reach: reachId, station: null });
   const selectNode = (nodeId: string) => setUrlParams({ station: nodeId, reach: null });
   const switchGaugeOff = (nodeId: string | null) => setUrlParams({ gauge_off: nodeId });
+  // From the map, switching a gauge off also opens its panel, which explains the estimate and the affected forecasts.
+  const switchGaugeOffFromMap = (nodeId: string | null) =>
+    setUrlParams(nodeId ? { gauge_off: nodeId, station: nodeId, reach: null } : { gauge_off: null });
   const closePanel = () => setUrlParams({ reach: null, station: null });
 
   const loadError = network.error ?? timeline.error;
@@ -83,6 +87,7 @@ export function Dashboard() {
   // While another gauge's report loads, the previous one is still held, so check whose it is.
   const report = gaugeOffReport.data?.gauge_id === gaugeOff ? gaugeOffReport.data : undefined;
   const affectedBelow = report?.affected.filter((station) => station.node_id !== gaugeOff) ?? [];
+  const switchableGauges = network.data?.nodes.filter((node) => simulatedGauges.data?.includes(node.id)) ?? [];
   const stateOf = (nodeId: string) => states.data?.find((s) => s.node_id === nodeId);
 
   return (
@@ -166,6 +171,9 @@ export function Dashboard() {
                   />
                   Show satellite flood water
                 </label>
+                {switchableGauges.length > 0 && (
+                  <MapGaugeSwitches gauges={switchableGauges} gaugeOff={gaugeOff} onChange={switchGaugeOffFromMap} />
+                )}
                 <Collapsible title="Key" defaultOpen={false}>
                   <MapKey risks={risks.data ?? []} reachCount={network.data.reaches.length} />
                 </Collapsible>
