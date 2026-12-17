@@ -25,13 +25,13 @@ def tables() -> GaugeOffTables:
 
 def test_the_gauges_readings_are_replaced_by_the_estimate(tables):
     simulated = switch_off(fake_store(), tables, "guddu")
-    reading = latest_value(simulated.readings, "guddu", "inflow_cfs", FIRST)
+    reading = latest_value(simulated.reading_lookup, "guddu", "inflow_cfs", FIRST)
     assert (reading["value"], reading["kind"]) == (222_000.0, "estimated")
 
 
 def test_the_real_readings_stay_available_for_comparison(tables):
     simulated = switch_off(fake_store(), tables, "guddu")
-    reading = latest_value(simulated.measured, "guddu", "inflow_cfs", FIRST)
+    reading = latest_value(simulated.measured_lookup, "guddu", "inflow_cfs", FIRST)
     assert (reading["value"], reading["kind"]) == (280_000.0, "measured")
 
 
@@ -43,4 +43,4 @@ def test_forecasts_that_read_the_gauge_are_replaced(tables):
 def test_the_original_store_is_not_changed(tables):
     store = fake_store()
     switch_off(store, tables, "guddu")
-    assert latest_value(store.readings, "guddu", "inflow_cfs", FIRST)["kind"] == "measured"
+    assert latest_value(store.reading_lookup, "guddu", "inflow_cfs", FIRST)["kind"] == "measured"

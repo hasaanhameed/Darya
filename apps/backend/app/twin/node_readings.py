@@ -55,18 +55,28 @@ def reading_kind(source: str) -> str:
     return "estimated" if source == ESTIMATE_SOURCE else "measured"
 
 
-def latest_value(readings: pd.DataFrame, node_id: str, field: str, day: dt.date,
+ReadingLookup = dict[tuple[str, dt.date], dict]
+
+
+def readings_by_node_and_day(readings: pd.DataFrame) -> ReadingLookup:
+    """Each reading row under its node and day. The routes look up hundreds of values per dashboard day, and
+    searching the table for each one made Play slow."""
+    return {(row["node_id"], row["observed_on"]): row for row in readings.to_dict("records")}
+
+
+def value_on(readings: ReadingLookup, node_id: str, field: str, day: dt.date) -> float | None:
+    row = readings.get((node_id, day))
+    return float(row[field]) if row is not None and pd.notna(row[field]) else None
+
+
+def latest_value(readings: ReadingLookup, node_id: str, field: str, day: dt.date,
                  max_age_days: int = 2) -> dict | None:
     """The newest value of `field` at a node on or before `day`, at most `max_age_days` old, as a Reading."""
-    oldest = day - dt.timedelta(days=max_age_days)
-    rows = readings[(readings.node_id == node_id) & readings.observed_on.between(oldest, day) & readings[field].notna()]
-    if rows.empty:
-        return None
-    newest = rows.iloc[-1]
-    return {"value": float(newest[field]), "observed_at": newest.observed_on.isoformat(), "source": newest.source,
-            "kind": reading_kind(newest.source)}
-
-
-def value_on(readings: pd.DataFrame, node_id: str, field: str, day: dt.date) -> float | None:
-    rows = readings[(readings.node_id == node_id) & (readings.observed_on == day) & readings[field].notna()]
-    return float(rows.iloc[0][field]) if not rows.empty else None
+    for age in range(max_age_days + 1):
+        observed_on = day - dt.timedelta(days=age)
+        value = value_on(readings, node_id, field, observed_on)
+        if value is not None:
+            source = readings[(node_id, observed_on)]["source"]
+            return {"value": value, "observed_at": observed_on.isoformat(), "source": source,
+                    "kind": reading_kind(source)}
+    return None

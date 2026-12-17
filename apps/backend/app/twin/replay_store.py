@@ -7,6 +7,7 @@ forecast build to pick up the change.
 
 import datetime as dt
 from dataclasses import dataclass
+from functools import cached_property
 
 import pandas as pd
 from sqlalchemy import select
@@ -15,7 +16,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.forecast.forecast_reader import read_forecasts, read_skill
 from app.models import ImergRainfall, Sentinel1ReachWater
 from app.twin.copied_row import without_copied_readings, without_forecasts_from_copied_readings
-from app.twin.node_readings import read_daily_readings
+from app.twin.node_readings import ReadingLookup, read_daily_readings, readings_by_node_and_day
 from app.twin.river_network import read_network
 from app.twin.replay_clock import issue_day
 
@@ -35,6 +36,14 @@ class ReplayStore:
     skill: pd.DataFrame  # node_id, lead_days, served_pnse, seasons, days, range_coverage, flood_range_coverage
     rain: pd.DataFrame  # node_id, observed_on, rainfall_mm
     passes: pd.DataFrame  # reach_id, acquired_at, flood_area_km2, normal_water_km2, covered_fraction
+
+    @cached_property
+    def reading_lookup(self) -> ReadingLookup:
+        return readings_by_node_and_day(self.readings)
+
+    @cached_property
+    def measured_lookup(self) -> ReadingLookup:
+        return readings_by_node_and_day(self.measured)
 
 
 async def read_local_rain(session: AsyncSession, first: dt.date, last: dt.date) -> pd.DataFrame:

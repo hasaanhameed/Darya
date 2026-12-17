@@ -2,16 +2,16 @@ import datetime as dt
 
 import pandas as pd
 
-from app.twin.node_readings import latest_value
+from app.twin.node_readings import latest_value, readings_by_node_and_day
 
-READINGS = pd.DataFrame({
+READINGS = readings_by_node_and_day(pd.DataFrame({
     "node_id": ["sukkur"] * 3,
     "observed_on": [dt.date(2022, 8, 18), dt.date(2022, 8, 19), dt.date(2022, 8, 20)],
     "inflow_cfs": [300_000.0, 320_000.0, None],
     "outflow_cfs": [None, None, None],
     "level_ft": [None, None, None],
     "source": ["FFC annual flood report"] * 3,
-})
+}))
 
 
 def test_latest_value_skips_a_missing_day_and_says_when_it_was_measured():

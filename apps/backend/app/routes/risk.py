@@ -29,7 +29,7 @@ def assess_day(store: ReplayStore, day: dt.date) -> list[dict]:
     risks = []
     for reach in store.network["reaches"]:
         node_id = reach["from_node_id"]
-        flow = latest_value(store.readings, node_id, "inflow_cfs", day)
+        flow = latest_value(store.reading_lookup, node_id, "inflow_cfs", day)
         node_forecasts = forecasts[forecasts.node_id == node_id]
         node_skill = store.skill[store.skill.node_id == node_id]
         risk = assess_reach(
@@ -37,7 +37,7 @@ def assess_day(store: ReplayStore, day: dt.date) -> list[dict]:
             node_name=names[node_id],
             limits=limits[node_id],
             flow_cfs=flow["value"] if flow else None,
-            flow_3_days_ago_cfs=value_on(store.readings, node_id, "inflow_cfs", day - dt.timedelta(days=3)),
+            flow_3_days_ago_cfs=value_on(store.reading_lookup, node_id, "inflow_cfs", day - dt.timedelta(days=3)),
             forecast=[ForecastPoint(row.target_on, row.lead_days, row.flow_cfs, row.low_cfs, row.high_cfs, row.model)
                       for row in node_forecasts.itertuples()],
             skill_by_lead=dict(zip(node_skill.lead_days, node_skill.served_pnse)),

@@ -18,7 +18,7 @@ def neighbours(store: ReplayStore, gauge: str, day: dt.date) -> list[dict]:
     upstream = [(r["from_node_id"], "upstream") for r in store.network["reaches"] if r["to_node_id"] == gauge]
     downstream = [(r["to_node_id"], "downstream") for r in store.network["reaches"] if r["from_node_id"] == gauge]
     return [{"node_id": node_id, "name": names[node_id], "position": position,
-             "inflow_cfs": value_on(store.measured, node_id, "inflow_cfs", day)}
+             "inflow_cfs": value_on(store.measured_lookup, node_id, "inflow_cfs", day)}
             for node_id, position in upstream + downstream]
 
 
@@ -29,7 +29,7 @@ def estimate_on(store: ReplayStore, tables: GaugeOffTables, gauge: str, day: dt.
     errors = tables.estimate_errors.iloc[0]
     return {
         **estimate.iloc[0][["flow_cfs", "low_cfs", "high_cfs"]].to_dict(),
-        "measured_cfs": value_on(store.measured, gauge, "inflow_cfs", day),
+        "measured_cfs": value_on(store.measured_lookup, gauge, "inflow_cfs", day),
         **errors[["typical_error_pct", "high_flow_bias_pct", "seasons", "gauges_used"]].to_dict(),
         "neighbours": neighbours(store, gauge, day),
     }
@@ -45,7 +45,7 @@ def affected_stations(store: ReplayStore, tables: GaugeOffTables, gauge: str, da
         forecast = [{
             "lead_days": row.lead_days, "date": row.target_on, "gauge_on_cfs": row.gauge_on_cfs,
             "estimated_cfs": row.flow_cfs, "average_fill_cfs": row.average_fill_cfs,
-            "outcome_cfs": value_on(store.measured, node_id, "inflow_cfs", row.target_on),
+            "outcome_cfs": value_on(store.measured_lookup, node_id, "inflow_cfs", row.target_on),
             "gauge_on_error_pct": row.gauge_on_error_pct, "estimated_error_pct": row.estimated_error_pct,
             "average_fill_error_pct": row.average_fill_error_pct,
         } for row in issued[issued.node_id == node_id].itertuples()]

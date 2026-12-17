@@ -15,7 +15,7 @@ def get_state(day: dt.date = Depends(replay_day), store: ReplayStore = Depends(g
     """The newest measured inflow, outflow and level at every node on `day` (at most 2 days old)."""
     return [{
         "node_id": node["id"],
-        "inflow_cfs": latest_value(store.readings, node["id"], "inflow_cfs", day),
-        "outflow_cfs": latest_value(store.readings, node["id"], "outflow_cfs", day),
-        "level_ft": latest_value(store.readings, node["id"], "level_ft", day),
+        "inflow_cfs": latest_value(store.reading_lookup, node["id"], "inflow_cfs", day),
+        "outflow_cfs": latest_value(store.reading_lookup, node["id"], "outflow_cfs", day),
+        "level_ft": latest_value(store.reading_lookup, node["id"], "level_ft", day),
     } for node in store.network["nodes"]]

@@ -36,6 +36,7 @@ function useDayQuery<T>(path: string, day: string | null) {
     queryKey: [path, day],
     queryFn: day ? () => apiGet<T>(`${path}${separator}day=${day}`) : skipToken,
     placeholderData: keepPreviousData,
+    staleTime: Infinity, // the replay's past days never change, so each is fetched once
   });
 }
 

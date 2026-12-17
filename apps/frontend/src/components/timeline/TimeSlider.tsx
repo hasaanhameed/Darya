@@ -7,7 +7,7 @@ import { useEffect, useState } from "react";
 import type { Timeline } from "@/lib/api/types";
 import { addDays, daysBetween, formatDay } from "@/lib/format/time";
 
-// How long Play shows each day once its data has loaded.
+// How long Play takes per day. Loading happens inside this time, so the pace stays even unless loading takes longer.
 const PLAY_STEP_MS = 600;
 
 interface TimeSliderProps {
@@ -19,21 +19,27 @@ interface TimeSliderProps {
 /** Picks the day the whole dashboard shows. Play steps through the days, waiting for each one to load. */
 export function TimeSlider({ timeline, day, onChange }: TimeSliderProps) {
   const [playing, setPlaying] = useState(false);
+  const [dayWithTimeUp, setDayWithTimeUp] = useState<string | null>(null);
   const isLastDay = day >= timeline.last_day;
   const isLoading = useIsFetching() > 0;
 
   useEffect(() => {
-    // Without waiting, a slow API would leave the map on an old day while the slider runs ahead.
-    if (!playing || isLoading) return;
+    if (!playing) return;
     const timer = setTimeout(() => {
       if (isLastDay) setPlaying(false);
-      else onChange(addDays(day, 1));
+      else setDayWithTimeUp(day);
     }, PLAY_STEP_MS);
     return () => clearTimeout(timer);
-  }, [playing, isLoading, isLastDay, day, onChange]);
+  }, [playing, isLastDay, day]);
+
+  useEffect(() => {
+    // Without waiting for the data, a slow API would leave the map on an old day while the slider runs ahead.
+    if (playing && dayWithTimeUp === day && !isLoading) onChange(addDays(day, 1));
+  }, [playing, dayWithTimeUp, isLoading, day, onChange]);
 
   function togglePlay() {
     if (!playing && isLastDay) onChange(timeline.first_day); // play again from the start
+    setDayWithTimeUp(null);
     setPlaying(!playing);
   }
 
