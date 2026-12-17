@@ -30,6 +30,14 @@ const DASHBOARD_SKILL = [
   { lead: 3, median: "0.22", beats: "15 of 19", rangeAll: "80%", rangeFlood: "65%" },
 ];
 
+// The gauge-off simulation (ADR-056), from data/derived/gauge_off/forecast_errors.csv, lead 3: median error of the
+// forecast at the next station down, over the 9 flood seasons.
+const GAUGE_OFF_ERRORS = [
+  { gauge: "Taunsa", below: "Guddu", gaugeOn: "6%", estimate: "8%", average: "13%" },
+  { gauge: "Guddu", below: "Sukkur", gaugeOn: "7%", estimate: "8%", average: "22%" },
+  { gauge: "Sukkur", below: "Kotri", gaugeOn: "10%", estimate: "13%", average: "29%" },
+];
+
 // N6/coverage.csv, model "system", 80% interval.
 const RANGE_COVERAGE = [
   { days: "All monsoon days", in2025: "79%", in2026: "74%" },
@@ -118,6 +126,45 @@ export default function ResultsPage() {
           It works best on the lower Indus, where the flow arriving from upstream gauges sets what comes next: Sukkur
           scores about 0.5 and Guddu up to 0.5. It does worse than &ldquo;no change&rdquo; at Islam, Kotri and Trimmu, and
           badly at Taunsa 2 and 3 days ahead. Each station&apos;s own scores are shown in its panel on the map.
+        </p>
+      </TextSection>
+
+      <TextSection title="Losing one gauge costs little">
+        <p className="max-w-2xl">
+          We switched one gauge off and estimated its flow from the other 17. The forecast at the next station down stayed
+          close to normal, and much better than filling the gap with the gauge&apos;s long-term average.
+        </p>
+        <table className="w-full max-w-3xl tabular-nums">
+          <caption className="pb-2 text-left text-meta text-ink-2">
+            Typical error of the 3-day forecast at the next station down, over 9 flood seasons. Lower is better.
+          </caption>
+          <thead className="border-b border-rule-strong text-left text-ink-2">
+            <tr>
+              <th className="py-2 font-medium">Gauge off</th>
+              <th className="py-2 font-medium">Forecast for</th>
+              <th className="py-2 text-right font-medium">Gauge on</th>
+              <th className="py-2 text-right font-medium">Off, with estimate</th>
+              <th className="py-2 text-right font-medium">Off, long-term average</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-rule">
+            {GAUGE_OFF_ERRORS.map((row) => (
+              <tr key={row.gauge}>
+                <th scope="row" className="py-2 text-left font-medium">
+                  {row.gauge}
+                </th>
+                <td className="py-2">{row.below}</td>
+                <td className="py-2 text-right">{row.gaugeOn}</td>
+                <td className="py-2 text-right">{row.estimate}</td>
+                <td className="py-2 text-right">{row.average}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <p className="max-w-2xl text-ink-2">
+          The estimate itself is typically 6 to 8% off, but 11 to 14% off in the 2022 flood season, when
+          it read too low at Sukkur on most days. It also needs gauges nearby: using only four gauges far upstream did not
+          work well enough.
         </p>
       </TextSection>
 
