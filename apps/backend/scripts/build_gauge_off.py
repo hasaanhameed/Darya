@@ -19,6 +19,7 @@ from app.forecast.gauge_off import (
     estimate_gauge,
     forecast_errors,
     forecast_gauge_off,
+    input_gauges,
 )
 from app.forecast.graph_ridge import build_panel, skill_table
 from app.forecast.reference_tables import read_flood_limits, read_river_edges
@@ -38,11 +39,13 @@ def main() -> None:
         forecasts.append(gauge_forecasts)
         skills.append(skill_table(gauge_forecasts, low_limits).assign(gauge_id=gauge))
 
+    errors = estimate_errors(pd.concat(estimates))
+    errors["gauges_used"] = [len(input_gauges(panel, gauge)) for gauge in errors["gauge_id"]]
     tables = {
         "estimates": pd.concat(estimates),
         "forecasts": pd.concat(forecasts),
         "skill": pd.concat(skills),
-        "estimate_errors": estimate_errors(pd.concat(estimates)),
+        "estimate_errors": errors,
         "forecast_errors": forecast_errors(pd.concat(forecasts)),
     }
     settings.gauge_off_dir.mkdir(parents=True, exist_ok=True)

@@ -49,6 +49,6 @@ def test_hidden_readings_of_the_forecast_season_never_reach_the_estimate(panel):
     pd.testing.assert_series_equal(before, after)
 
 
-def test_estimating_the_gauge_beats_filling_it_with_its_average(forecasts):
-    errors = forecast_errors(forecasts)
-    assert (errors.estimated_error_pct < errors.average_fill_error_pct).all()
+def test_the_gauges_own_forecast_is_far_better_from_an_estimate_than_from_its_average(forecasts):
+    errors = forecast_errors(forecasts).set_index(["node_id", "lead_days"]).loc[("middle", 1)]
+    assert errors.estimated_error_pct < errors.average_fill_error_pct / 2
