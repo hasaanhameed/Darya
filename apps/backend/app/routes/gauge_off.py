@@ -36,18 +36,19 @@ def estimate_on(store: ReplayStore, tables: GaugeOffTables, gauge: str, day: dt.
 
 
 def affected_stations(store: ReplayStore, tables: GaugeOffTables, gauge: str, day: dt.date) -> list[dict]:
+    """Every station whose forecast reads `gauge`. Its forecast is empty on days the dashboard has none for it."""
     names = {node["id"]: node["name"] for node in store.network["nodes"]}
     issued = tables.forecasts[tables.forecasts.issued_on == issue_day(day)]
     issued = issued.merge(tables.forecast_errors, on=["gauge_id", "node_id", "lead_days"]).sort_values("lead_days")
     stations = []
-    for node_id, rows in issued.groupby("node_id"):
+    for node_id in tables.forecast_errors.node_id.unique():
         forecast = [{
             "lead_days": row.lead_days, "date": row.target_on, "gauge_on_cfs": row.gauge_on_cfs,
             "estimated_cfs": row.flow_cfs, "average_fill_cfs": row.average_fill_cfs,
             "outcome_cfs": value_on(store.measured, node_id, "inflow_cfs", row.target_on),
             "gauge_on_error_pct": row.gauge_on_error_pct, "estimated_error_pct": row.estimated_error_pct,
             "average_fill_error_pct": row.average_fill_error_pct,
-        } for row in rows.itertuples()]
+        } for row in issued[issued.node_id == node_id].itertuples()]
         stations.append({"node_id": node_id, "name": names[node_id], "forecast": forecast})
     return sorted(stations, key=lambda station: station["node_id"] != gauge)
 
