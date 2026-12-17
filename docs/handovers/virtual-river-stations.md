@@ -1,7 +1,7 @@
 # Handover for Ali: experiment V1, virtual river stations
 
 **From:** Rohail, 2026-12-15. **Needed for:** the mid defense on Friday 18 Dec, 10:00.
-**Status:** the script below is written and tested on past years. The final test years, 2022 and 2023, have **not been scored**. That run is yours.
+**Status:** done. The final run on 2022 and 2023 was made on 2026-12-17 and **failed** the pass rule. Results: `apps/backend/experiments/reports/V1/REPORT.md`. The rest of this file is kept as it was before the run.
 
 ## The test in one line
 Hide the real gauges at Taunsa, Guddu, Sukkur and Kotri, rebuild their flow from the four upper gauges only (Tarbela, Jinnah, Chashma, Mangla), then compare with what the hidden gauges really measured.

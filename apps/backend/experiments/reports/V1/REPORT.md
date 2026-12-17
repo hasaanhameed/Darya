@@ -45,6 +45,6 @@ At Sukkur, copying Guddu's outflow is better still (0.96).
 
 ## Limits
 - Two test years. Estimates are for the same day, not forecasts, and peaks come out too low.
-- Several stations show a one-day drop around 30 August 2022. It may be an error in the FFC table. It was left in, because the rules were fixed before the run.
+- The one-day drop at the 2022 peak is an FFC error, not real: the 31 August row repeats 1 August at Taunsa, Guddu, Sukkur and Kotri (issue #13). It was left in, because the data rules were fixed before the run, so it slightly lowers every 2022 score.
 
 Files: `part1_lower_indus.csv`, `part2_one_station_hidden.csv`. Command: `python -m scripts.run_experiment_v1` (needs `matplotlib`).
