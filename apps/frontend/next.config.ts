@@ -1,7 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  devIndicators: false, // the development button covers part of the river list
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {
