@@ -41,7 +41,7 @@ export function MapKey({ risks, reachCount }: { risks: ReachRisk[]; reachCount: 
         <h3 className="font-medium text-ink-2">Lines</h3>
         <ul className="mt-1 flex flex-col gap-1">
           <LineSample label="Based on a gauge reading" />
-          <LineSample label="Based on modelled flow" dash="9 3" />
+          <LineSample label="Based on modelled or estimated flow" dash="9 3" />
           <li className="flex items-center gap-2">
             <span aria-hidden className="h-3 w-8 rounded-control bg-flood" />
             Flood water, wider means more

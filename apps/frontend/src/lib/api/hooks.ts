@@ -5,6 +5,7 @@ import { keepPreviousData, skipToken, useQuery } from "@tanstack/react-query";
 import { apiGet } from "@/lib/api/client";
 import type {
   Alert,
+  GaugeOffReport,
   NodeSeries,
   NodeState,
   ReachRisk,
@@ -38,16 +39,32 @@ function useDayQuery<T>(path: string, day: string | null) {
   });
 }
 
-export function useNodeStates(day: string | null) {
-  return useDayQuery<NodeState[]>("/state", day);
+/** The same path, as it looks with one gauge switched off (ADR-056). */
+function withGaugeOff(path: string, gaugeOff: string | null): string {
+  if (!gaugeOff) return path;
+  return `${path}${path.includes("?") ? "&" : "?"}gauge_off=${gaugeOff}`;
 }
 
-export function useReachRisks(day: string | null) {
-  return useDayQuery<ReachRisk[]>("/risk", day);
+export function useNodeStates(day: string | null, gaugeOff: string | null) {
+  return useDayQuery<NodeState[]>(withGaugeOff("/state", gaugeOff), day);
 }
 
-export function useActiveAlerts(day: string | null) {
-  return useDayQuery<Alert[]>("/alerts?status=active", day);
+export function useReachRisks(day: string | null, gaugeOff: string | null) {
+  return useDayQuery<ReachRisk[]>(withGaugeOff("/risk", gaugeOff), day);
+}
+
+export function useActiveAlerts(day: string | null, gaugeOff: string | null) {
+  return useDayQuery<Alert[]>(withGaugeOff("/alerts?status=active", gaugeOff), day);
+}
+
+/** The gauges that can be switched off in a simulation. */
+export function useSimulatedGauges() {
+  return useQuery({ queryKey: ["gauge-off"], queryFn: () => apiGet<string[]>("/gauge-off") });
+}
+
+/** How the switched-off gauge is estimated on one day, and which forecasts that changes. */
+export function useGaugeOffReport(gaugeOff: string | null, day: string | null) {
+  return useDayQuery<GaugeOffReport>(`/gauge-off/${gaugeOff}`, gaugeOff ? day : null);
 }
 
 /** The latest satellite pass over every reach. */
@@ -60,6 +77,6 @@ export function useReachWater(reachId: string, day: string) {
   return useDayQuery<ReachWater[]>(`/reaches/${reachId}/water`, day);
 }
 
-export function useNodeSeries(nodeId: string, day: string) {
-  return useDayQuery<NodeSeries>(`/nodes/${nodeId}/series`, day);
+export function useNodeSeries(nodeId: string, day: string, gaugeOff: string | null) {
+  return useDayQuery<NodeSeries>(withGaugeOff(`/nodes/${nodeId}/series`, gaugeOff), day);
 }

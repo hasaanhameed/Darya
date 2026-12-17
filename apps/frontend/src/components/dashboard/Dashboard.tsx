@@ -6,6 +6,7 @@ import { useCallback, useState } from "react";
 
 import { AlertList } from "@/components/alerts/AlertList";
 import { RAIL_WIDTH, RailResizeHandle, useRailWidth } from "@/components/dashboard/RailResizeHandle";
+import { SimulationBar } from "@/components/gauge-off/SimulationBar";
 import { MapKey } from "@/components/legend/MapKey";
 import { ReachPanel } from "@/components/reach/ReachPanel";
 import { RiverSchematic } from "@/components/schematic/RiverSchematic";
@@ -15,10 +16,12 @@ import { Collapsible } from "@/components/ui/Collapsible";
 import { Skeleton } from "@/components/ui/Skeleton";
 import {
   useActiveAlerts,
+  useGaugeOffReport,
   useLatestWater,
   useNetwork,
   useNodeStates,
   useReachRisks,
+  useSimulatedGauges,
   useTimeline,
 } from "@/lib/api/hooks";
 import type { Timeline } from "@/lib/api/types";
@@ -40,14 +43,18 @@ export function Dashboard() {
   const network = useNetwork();
   const timeline = useTimeline();
   const day = timeline.data ? dayWithin(timeline.data, searchParams.get("day")) : null;
-  const risks = useReachRisks(day);
-  const states = useNodeStates(day);
-  const alerts = useActiveAlerts(day);
+  const simulatedGauges = useSimulatedGauges();
+  const askedGaugeOff = searchParams.get("gauge_off");
+  const gaugeOff = simulatedGauges.data?.find((id) => id === askedGaugeOff) ?? null;
+  const gaugeOffReport = useGaugeOffReport(gaugeOff, day);
+  const risks = useReachRisks(day, gaugeOff);
+  const states = useNodeStates(day, gaugeOff);
+  const alerts = useActiveAlerts(day, gaugeOff);
   const water = useLatestWater(day);
   const [railWidth, setRailWidth] = useRailWidth();
   const [showWater, setShowWater] = useState(true);
 
-  // The day and the selected reach or station live in the URL, so a view can be shared by copying the link.
+  // The day, the selected reach or station and the switched-off gauge live in the URL, so a view can be shared by copying the link.
   const setUrlParams = useCallback(
     (changes: Record<string, string | null>) => {
       const params = new URLSearchParams(searchParams.toString());
@@ -63,6 +70,7 @@ export function Dashboard() {
   const changeDay = useCallback((nextDay: string) => setUrlParams({ day: nextDay }), [setUrlParams]);
   const selectReach = (reachId: string) => setUrlParams({ reach: reachId, station: null });
   const selectNode = (nodeId: string) => setUrlParams({ station: nodeId, reach: null });
+  const switchGaugeOff = (nodeId: string | null) => setUrlParams({ gauge_off: nodeId });
   const closePanel = () => setUrlParams({ reach: null, station: null });
 
   const loadError = network.error ?? timeline.error;
@@ -71,6 +79,10 @@ export function Dashboard() {
   const nodes = network.data ? nodeById(network.data) : null;
   const selectedReach = network.data?.reaches.find((r) => r.id === selectedReachId);
   const selectedNode = selectedNodeId ? nodes?.get(selectedNodeId) : undefined;
+  const gaugeOffNode = gaugeOff ? nodes?.get(gaugeOff) : undefined;
+  // While another gauge's report loads, the previous one is still held, so check whose it is.
+  const report = gaugeOffReport.data?.gauge_id === gaugeOff ? gaugeOffReport.data : undefined;
+  const affectedBelow = report?.affected.filter((station) => station.node_id !== gaugeOff) ?? [];
   const stateOf = (nodeId: string) => states.data?.find((s) => s.node_id === nodeId);
 
   return (
@@ -117,6 +129,13 @@ export function Dashboard() {
       </div>
 
       <div className="flex min-h-0 min-w-0 flex-col">
+        {gaugeOffNode && (
+          <SimulationBar
+            stationName={gaugeOffNode.name}
+            affectedNames={affectedBelow.map((station) => station.name)}
+            onReset={() => switchGaugeOff(null)}
+          />
+        )}
         <div className="relative min-h-0 flex-1">
           {network.data && (risks.data || risks.isError) ? (
             <>
@@ -127,6 +146,8 @@ export function Dashboard() {
                 water={showWater && water.data ? water.data : null}
                 selectedReachId={selectedReachId}
                 selectedNodeId={selectedNodeId}
+                gaugeOff={gaugeOff}
+                affectedNodeIds={affectedBelow.map((station) => station.node_id)}
                 onSelectReach={selectReach}
                 onSelectNode={selectNode}
               />
@@ -163,6 +184,7 @@ export function Dashboard() {
               risk={risks.data?.find((r) => r.reach_id === selectedReach.id)}
               state={stateOf(selectedReach.from_node_id)}
               day={day}
+              gaugeOff={gaugeOff}
               onClose={closePanel}
             />
           )}
@@ -172,6 +194,12 @@ export function Dashboard() {
               node={selectedNode}
               state={stateOf(selectedNode.id)}
               day={day}
+              canSwitchOff={simulatedGauges.data?.includes(selectedNode.id) ?? false}
+              gaugeOff={gaugeOffNode ?? null}
+              gaugeOffReport={report}
+              gaugeOffError={gaugeOffReport.error}
+              onGaugeOffChange={switchGaugeOff}
+              onSelectNode={selectNode}
               onClose={closePanel}
             />
           )}

@@ -93,13 +93,17 @@ Defined once in `src/app/globals.css` (Tailwind `@theme`). Never write raw hex i
 - **Reach and station panels:** 360px wide, over the right side of the map.
   - The risk level is the focal point (29px/600, at the top).
   - Then the reasons, satellite flood water (reaches only), values with their dates, the threshold staff, the flow chart, rain, and the sources.
+- **Gauge-off simulation:** a switch in the station panel of the gauges that support it.
+  - A bar above the map names the switched-off gauge and turns it back on.
+  - The station's marker is dashed and larger. It and the affected stations keep their labels at every zoom.
+  - The panel shows the estimate beside the hidden reading, how it is made, and the changed forecasts.
 - **Text pages (`/results`, `/sources`):** one left-aligned column of headings, short text and plain tables.
 - **Tables (e.g. `/alerts`):** plain rows separated by hairlines. Show the category as a small color square plus its name. Rows have no left stripe and are not cards.
 - **Alignment:** everything is left-aligned. Numbers in table columns are right-aligned.
 
 ## Map
 - **Basemap:** OpenFreeMap Positron, tinted with `map-land` and `map-water`, with place names faded. Rivers and risk colors are the only strong color on the map.
-- **Reaches:** lines colored by risk, 4px wide (6px when selected). Solid when based on a gauge reading, dashed when based on modelled flow. A thin `sheet` edge keeps every risk color clear of the land. An invisible 16px line on top gives a bigger click target.
+- **Reaches:** lines colored by risk, 4px wide (6px when selected). Solid when based on a gauge reading, dashed when based on modelled or estimated flow. A thin `sheet` edge keeps every risk color clear of the land. An invisible 16px line on top gives a bigger click target.
 - **Flood water:** a solid `flood` band under the reach line. It gets wider with the flooded area.
 - **Node markers:** small custom shapes by type, in `ink` on `sheet`.
 

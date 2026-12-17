@@ -14,9 +14,15 @@ import {
 } from "recharts";
 
 import { ChartTooltipBox } from "@/components/charts/ChartTooltipBox";
-import type { NodeSeries } from "@/lib/api/types";
+import type { NodeSeries, ReadingKind } from "@/lib/api/types";
 import { formatDay } from "@/lib/format/time";
 import { formatCfs } from "@/lib/format/units";
+
+const FLOW_LABEL: Record<ReadingKind, string> = {
+  measured: "Measured",
+  modelled: "Modelled",
+  estimated: "Darya's estimate",
+};
 
 interface ChartRow {
   date: string;
@@ -52,7 +58,7 @@ export function TimeSeriesWithBand({ series }: { series: NodeSeries }) {
   return (
     <figure className="flex flex-col gap-2">
       <ul className="flex flex-wrap gap-x-4 gap-y-1 text-meta text-ink-2">
-        <LineKey label={series.kind === "measured" ? "Measured" : "Modelled"} stroke="var(--color-channel)" />
+        <LineKey label={FLOW_LABEL[series.kind]} stroke="var(--color-channel)" />
         <LineKey label="Forecast, likely range shaded" stroke="var(--color-channel)" dash="5 4" />
         {series.outcome.length > 0 && <LineKey label="What happened" stroke="var(--color-ink)" />}
       </ul>

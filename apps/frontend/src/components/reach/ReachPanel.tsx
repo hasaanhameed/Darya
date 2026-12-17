@@ -15,10 +15,11 @@ interface ReachPanelProps {
   risk: ReachRisk | undefined;
   state: NodeState | undefined;
   day: string;
+  gaugeOff: string | null;
   onClose: () => void;
 }
 
-export function ReachPanel({ reach, name, fromNode, risk, state, day, onClose }: ReachPanelProps) {
+export function ReachPanel({ reach, name, fromNode, risk, state, day, gaugeOff, onClose }: ReachPanelProps) {
   return (
     <DetailPanel title={name} subtitle={`${reach.river} river`} onClose={onClose}>
       <section className="flex flex-col gap-1">
@@ -46,7 +47,7 @@ export function ReachPanel({ reach, name, fromNode, risk, state, day, onClose }:
       )}
 
       <FloodWater reachId={reach.id} day={day} />
-      <StationReadings node={fromNode} state={state} day={day} />
+      <StationReadings node={fromNode} state={state} day={day} gaugeOff={gaugeOff} />
       {risk && <p className="text-meta text-ink-3">Risk assessed {formatObservedAt(risk.assessed_at)}.</p>}
     </DetailPanel>
   );

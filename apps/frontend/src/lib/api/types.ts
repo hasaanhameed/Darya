@@ -47,8 +47,8 @@ export interface Timeline {
   last_day: string;
 }
 
-/** Measured by a gauge, or estimated by a river model such as GloFAS. */
-export type ReadingKind = "measured" | "modelled";
+/** Measured by a gauge, from a river model such as GloFAS, or Darya's estimate for a switched-off gauge. */
+export type ReadingKind = "measured" | "modelled" | "estimated";
 
 /** One value with its provenance. */
 export interface Reading {
@@ -134,4 +134,51 @@ export interface Alert {
   message: string;
   status: "active" | "closed";
   issued_at: string;
+}
+
+/** A gauge next to the switched-off one, which the estimate can still read. */
+export interface NeighbourReading {
+  node_id: string;
+  name: string;
+  position: "upstream" | "downstream";
+  inflow_cfs: number | null;
+}
+
+/** What Darya puts in place of a switched-off gauge, next to the real reading it was not shown. */
+export interface GaugeEstimate {
+  flow_cfs: number;
+  low_cfs: number; // 80% range
+  high_cfs: number;
+  measured_cfs: number | null;
+  typical_error_pct: number; // median over past flood seasons the estimate was not trained on
+  high_flow_bias_pct: number; // on the highest 10% of days; below 0 is too low
+  seasons: number;
+  gauges_used: number;
+  neighbours: NeighbourReading[];
+}
+
+/** One forecast day with the gauge on, with Darya's estimate, and with the gauge's long-term average instead. */
+export interface AffectedForecast {
+  lead_days: number;
+  date: string;
+  gauge_on_cfs: number;
+  estimated_cfs: number;
+  average_fill_cfs: number;
+  outcome_cfs: number | null;
+  gauge_on_error_pct: number; // typical errors over past flood seasons
+  estimated_error_pct: number;
+  average_fill_error_pct: number;
+}
+
+export interface AffectedStation {
+  node_id: string;
+  name: string;
+  forecast: AffectedForecast[]; // empty on days without a forecast
+}
+
+/** What switching one gauge off does on one day (ADR-056). */
+export interface GaugeOffReport {
+  gauge_id: string;
+  estimate: GaugeEstimate | null;
+  affected: AffectedStation[]; // the gauge itself first, then the stations directly below it
 }

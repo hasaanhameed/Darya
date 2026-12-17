@@ -71,6 +71,9 @@ interface RiverMapProps {
   water: ReachWater[] | null;
   selectedReachId: string | null;
   selectedNodeId: string | null;
+  /** The station switched off in the simulation, and the stations whose forecast that changes. */
+  gaugeOff: string | null;
+  affectedNodeIds: string[];
   onSelectReach: (reachId: string) => void;
   onSelectNode: (nodeId: string) => void;
 }
@@ -86,6 +89,8 @@ export default function RiverMap({
   water,
   selectedReachId,
   selectedNodeId,
+  gaugeOff,
+  affectedNodeIds,
   onSelectReach,
   onSelectNode,
 }: RiverMapProps) {
@@ -110,7 +115,7 @@ export default function RiverMap({
           properties: {
             id: reach.id,
             color: risk ? RISK_COLOR[risk.category] : NOT_ASSESSED_COLOR,
-            modelled: risk?.based_on === "modelled",
+            modelled: risk !== undefined && risk.based_on !== "measured",
             selected: reach.id === selectedReachId,
             floodWidth: reachWater ? floodBandWidth(reachWater.flood_area_km2) : 0,
           },
@@ -174,28 +179,33 @@ export default function RiverMap({
         <Layer id="reach-hit" type="line" paint={{ "line-color": "#000000", "line-opacity": 0, "line-width": 16 }} />
       </Source>
 
-      {network.nodes.map((node) => (
-        <Marker key={node.id} longitude={node.lon} latitude={node.lat} anchor="center">
-          {/* The label is positioned outside the flow so the shape stays centred on the node. */}
-          <button
-            type="button"
-            onClick={(event) => {
-              event.stopPropagation(); // otherwise the reach under the station is selected too
-              onSelectNode(node.id);
-            }}
-            aria-label={`${node.name} station`}
-            title={node.name}
-            className="relative block cursor-pointer p-1.5"
-          >
-            <NodeShape type={node.type} />
-            {(zoom >= LABEL_MIN_ZOOM || node.id === selectedNodeId) && (
-              <span className="absolute top-1/2 left-full ml-1 -translate-y-1/2 rounded-control bg-sheet/90 px-1 text-meta font-medium whitespace-nowrap text-ink">
-                {node.name}
-              </span>
-            )}
-          </button>
-        </Marker>
-      ))}
+      {network.nodes.map((node) => {
+        const isOff = node.id === gaugeOff;
+        const simulationNote = isOff ? ": gauge off" : affectedNodeIds.includes(node.id) ? ": forecast affected" : "";
+        return (
+          <Marker key={node.id} longitude={node.lon} latitude={node.lat} anchor="center">
+            {/* The label is positioned outside the flow so the shape stays centred on the node. */}
+            <button
+              type="button"
+              onClick={(event) => {
+                event.stopPropagation(); // otherwise the reach under the station is selected too
+                onSelectNode(node.id);
+              }}
+              aria-label={`${node.name} station${simulationNote}`}
+              title={node.name}
+              className="relative block cursor-pointer p-1.5"
+            >
+              <NodeShape type={node.type} size={isOff ? 18 : 12} isOff={isOff} />
+              {(zoom >= LABEL_MIN_ZOOM || node.id === selectedNodeId || simulationNote) && (
+                <span className="absolute top-1/2 left-full ml-1 -translate-y-1/2 rounded-control bg-sheet/90 px-1 text-meta font-medium whitespace-nowrap text-ink">
+                  {node.name}
+                  {simulationNote}
+                </span>
+              )}
+            </button>
+          </Marker>
+        );
+      })}
     </Map>
   );
 }

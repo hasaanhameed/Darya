@@ -14,11 +14,12 @@ interface StationReadingsProps {
   node: RiverNode;
   state: NodeState | undefined;
   day: string;
+  gaugeOff: string | null;
 }
 
 /** Everything known about the water at one station: readings, flood limits, flow chart and rain. */
-export function StationReadings({ node, state, day }: StationReadingsProps) {
-  const series = useNodeSeries(node.id, day);
+export function StationReadings({ node, state, day, gaugeOff }: StationReadingsProps) {
+  const series = useNodeSeries(node.id, day, gaugeOff);
   const inflow = state?.inflow_cfs;
   const forecast = series.data?.forecast ?? [];
   const peakCfs = forecast.length > 0 ? Math.max(...forecast.map((point) => point.flow_cfs)) : null;
@@ -54,6 +55,9 @@ export function StationReadings({ node, state, day }: StationReadingsProps) {
           <p className="mt-2 text-ink-2">
             No gauge data here. This flow is a computer model&apos;s estimate, and it can miss flood peaks.
           </p>
+        )}
+        {inflow?.kind === "estimated" && (
+          <p className="mt-2 text-ink-2">This gauge is off in the simulation. The flow is Darya&apos;s estimate.</p>
         )}
         {node.flow_note && <p className="mt-2 text-ink-2">{node.flow_note}</p>}
       </section>

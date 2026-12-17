@@ -326,6 +326,7 @@ export function sampleResponse(pathAndQuery: string): unknown {
   if (url.pathname === "/state") return buildState(dayIndex);
   if (url.pathname === "/risk") return buildRisk(dayIndex);
   if (url.pathname === "/alerts") return buildAlerts(dayIndex);
+  if (url.pathname === "/gauge-off") return []; // the simulation needs real data
   if (url.pathname === "/water") return REACHES.flatMap((r) => buildPasses(r, dayIndex).slice(-1));
 
   const series = url.pathname.match(/^\/nodes\/([^/]+)\/series$/);

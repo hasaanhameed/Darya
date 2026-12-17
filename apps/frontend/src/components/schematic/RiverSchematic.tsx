@@ -2,11 +2,17 @@
 
 import { NodeShape } from "@/components/map/NodeMarker";
 import { Collapsible } from "@/components/ui/Collapsible";
-import type { NodeState, ReachRisk, RiverNetwork, RiverNode } from "@/lib/api/types";
+import type { NodeState, ReachRisk, ReadingKind, RiverNetwork, RiverNode } from "@/lib/api/types";
 import { formatObservedAt } from "@/lib/format/time";
 import { formatCfs } from "@/lib/format/units";
 import { nodeById, reachesByRiver, reachName } from "@/lib/network";
 import { NOT_ASSESSED_COLOR, NOT_ASSESSED_LABEL, RISK_COLOR, RISK_LABEL, riskRank } from "@/lib/risk/categories";
+
+const FLOW_LABEL: Record<ReadingKind, string> = {
+  measured: "Flow in",
+  modelled: "Modelled flow",
+  estimated: "Estimated flow",
+};
 
 interface RiverSchematicProps {
   network: RiverNetwork;
@@ -88,7 +94,7 @@ export function RiverSchematic({
                           className="flex flex-1 items-baseline justify-between gap-2 py-2 tabular-nums"
                           title={`Water flowing into ${fromName}, ${formatObservedAt(inflow.observed_at)}`}
                         >
-                          <span className="text-meta text-ink-3">{inflow.kind === "modelled" ? "Modelled flow" : "Flow in"}</span>
+                          <span className="text-meta text-ink-3">{FLOW_LABEL[inflow.kind]}</span>
                           <span>
                             <span className="font-semibold">{formatCfs(inflow.value)}</span>{" "}
                             <span className="text-meta text-ink-2">cusecs</span>
