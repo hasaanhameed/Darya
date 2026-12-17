@@ -59,7 +59,7 @@ def get_risk(day: dt.date = Depends(replay_day), store: ReplayStore = Depends(ge
 @router.get("/alerts", response_model=list[Alert])
 def get_alerts(status: Literal["active", "closed"] = Query("active"), day: dt.date = Depends(replay_day),
                store: ReplayStore = Depends(get_store)) -> list[dict]:
-    """Reaches whose forecast peak is in a higher flood category than today's flow. Not an official warning."""
+    """Reaches at the Low flood level or above, now or at the forecast peak. Not an official warning."""
     if status == "closed":
         return []  # alerts are worked out per day and not stored, so there is no history of closed ones yet
     names = {node["id"]: node["name"] for node in store.network["nodes"]}

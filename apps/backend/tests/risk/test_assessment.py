@@ -49,8 +49,19 @@ def test_node_without_forecast_keeps_todays_category_as_peak():
     assert risk["peak_category"] == risk["category"] == "medium"
 
 
-def test_alert_only_when_the_forecast_peak_is_in_a_higher_category():
-    rising, steady = assess(), assess(reach_id="taunsa_guddu", forecast=[point(1, 400_000)])
-    alerts = alerts_from([rising, steady], {"guddu_sukkur": "Guddu", "taunsa_guddu": "Taunsa"})
-    assert [a["reach_id"] for a in alerts] == ["guddu_sukkur"]
-    assert alerts[0]["message"] == "Forecast to reach High at Guddu by 29 Aug."
+def alerts_for(risk):
+    return [(a["category"], a["message"]) for a in alerts_from([risk], {"guddu_sukkur": "Guddu"})]
+
+
+def test_alert_when_the_forecast_reaches_a_higher_category():
+    assert alerts_for(assess()) == [("high", "Forecast to reach the High flood level at Guddu by 29 Aug.")]
+
+
+def test_alert_when_the_flow_is_already_medium_even_if_it_is_forecast_to_fall():
+    falling = assess(flow_cfs=400_000, forecast=[point(1, 300_000)])
+    assert alerts_for(falling) == [("medium", "Flow is at the Medium flood level at Guddu.")]
+
+
+def test_alert_starts_at_the_low_limit():
+    assert alerts_for(assess(flow_cfs=200_000, forecast=[])) == [("low", "Flow is at the Low flood level at Guddu.")]
+    assert alerts_for(assess(flow_cfs=199_000, forecast=[])) == []

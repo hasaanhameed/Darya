@@ -87,7 +87,7 @@ Defined once in `src/app/globals.css` (Tailwind `@theme`). Never write raw hex i
 ## Layout
 - **`/` (map dashboard):**
   - Header (48px), then a disclaimer line.
-  - Left rail (272px by default, drag or arrow keys to resize from 220 to 480px, remembered per browser): collapsible "Active alerts" and "River system" sections. Each river in the schematic collapses too, and shows its highest risk when closed.
+  - Left rail (272px by default, drag or arrow keys to resize from 220 to 480px, remembered per browser): collapsible "Active alerts" (with Low, Medium and High tabs) and "River system" sections. Each river in the schematic collapses too, and shows its highest risk when closed.
   - A box at the top-left of the map holds the flood water switch and the key (closed by default).
   - The map fills the rest of the screen. The day slider runs along the bottom and sets the day for the whole page.
 - **Reach and station panels:** 360px wide, over the right side of the map.

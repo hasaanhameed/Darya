@@ -33,6 +33,15 @@ export const RISK_COLOR: Record<RiskCategory, string> = {
 export const NOT_ASSESSED_COLOR = "#7a848b";
 export const NOT_ASSESSED_LABEL = "Not assessed";
 
+/** The tabs of the alert list. High also holds Very High and Exceptional. */
+export type AlertLevel = "low" | "medium" | "high";
+export const ALERT_LEVELS: AlertLevel[] = ["low", "medium", "high"];
+
+export function alertLevel(category: RiskCategory): AlertLevel {
+  if (riskRank(category) >= riskRank("high")) return "high";
+  return category === "medium" ? "medium" : "low";
+}
+
 export function riskRank(category: RiskCategory): number {
   return RISK_ORDER.indexOf(category);
 }

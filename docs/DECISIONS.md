@@ -459,8 +459,14 @@ This is a log of significant technical decisions, kept as lightweight ADRs.
   - **Limits:** FFC's flood classification page (`app/forecast/reference/ffc_flood_thresholds.csv`, retrieved 2026-12-06). These differ from the PMD-FFD table in `docs/DATA.md` at Panjnad and for Exceptional at Warsak and Nowshera.
   - **Where a reach is judged:** at its upstream node. Category now = latest measured inflow (at most 2 days old); peak = highest forecast over the next 3 days. No limits or no reading → not assessed (left out), never Normal.
   - **Reasons:** the 3-day change if at least 5%, the limit the forecast passes (or the flow is above), and one sentence with the forecast's measured skill, or that it did not beat "no change".
-  - **Alert:** when the forecast peak is in a higher category than now. Worded as "Forecast to reach …", never as a warning. Alerts are computed per day, not stored, so `/alerts?status=closed` is empty.
-- Consequences: over the 2022 replay this raises 22 alerts (Low to High, at Chashma, Nowshera, Balloki, Jinnah, Guddu and Sukkur).
+  - **Alert (changed 2026-12-17):** when the reach is at Low or above, now or at the forecast peak, against its own site's limits. Worded as "Flow is at the … flood level" or "Forecast to reach the … flood level", never as a warning.
+    - The first rule, alerting only when the forecast was in a higher category than now, left out reaches already in flood.
+    - The dashboard splits alerts into Low, Medium and High tabs (High also holds Very High and Exceptional) and opens on the most severe one that has alerts.
+    - Low alerts are common, so they sit in their own tab. Share of days with at least one alert over the nine FFC seasons (Jul–Oct): Low and up 57%, Medium and up 18%, High and up 9%, Very High and up 2%.
+    - Alerts are computed per day, not stored, so `/alerts?status=closed` is empty.
+- Consequences: over the 2022 replay, 66 of 123 days have an alert, with at most 9 on one day. 35 days have one at Medium or above.
+  - Alerts mostly report floods already under way. Over the nine seasons, the forecast flagged only 6% of the station-days that were below Medium and reached it within 3 days.
+  - Kotri is the last node, so no reach is judged there and it never raises an alert.
 
 ---
 

@@ -9,6 +9,7 @@ from dataclasses import dataclass
 
 from app.risk.categories import CATEGORY_LABEL, category_for_flow, rank
 
+ALERT_FROM = "low"  # alerts are shown from this flood category up (ADR-055)
 CHANGE_WORTH_MENTIONING = 0.05  # a 3-day change of 5% or more is listed as a reason
 
 
@@ -84,18 +85,23 @@ def assess_reach(reach_id: str, node_name: str, limits: dict[str, float] | None,
 
 
 def alerts_from(risks: list[dict], node_name_by_reach: dict[str, str]) -> list[dict]:
-    """An alert for every reach whose forecast peak is in a higher flood category than today's flow."""
+    """An alert for every reach at ALERT_FROM or above, now or at the forecast peak."""
     alerts = []
     for risk in risks:
-        if rank(risk["peak_category"]) <= rank(risk["category"]):
+        category = max(risk["category"], risk["peak_category"], key=rank)
+        if rank(category) < rank(ALERT_FROM):
             continue
-        label = CATEGORY_LABEL[risk["peak_category"]]
         node_name = node_name_by_reach[risk["reach_id"]]
+        if rank(category) > rank(risk["category"]):
+            message = (f"Forecast to reach the {CATEGORY_LABEL[category]} flood level at {node_name} "
+                       f"by {format_day(risk['peak_on'])}.")
+        else:
+            message = f"Flow is at the {CATEGORY_LABEL[category]} flood level at {node_name}."
         alerts.append({
             "id": f"{risk['reach_id']}-{risk['assessed_at']:%Y%m%d}",
             "reach_id": risk["reach_id"],
-            "category": risk["peak_category"],
-            "message": f"Forecast to reach {label} at {node_name} by {format_day(risk['peak_on'])}.",
+            "category": category,
+            "message": message,
             "status": "active",
             "issued_at": risk["assessed_at"],
         })
