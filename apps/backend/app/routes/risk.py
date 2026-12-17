@@ -45,6 +45,7 @@ def assess_day(store: ReplayStore, day: dt.date) -> list[dict]:
             assessed_at=issue_time(day),
         )
         if risk is not None:
+            risk["based_on"] = flow["kind"]
             risks.append(risk)
     return risks
 

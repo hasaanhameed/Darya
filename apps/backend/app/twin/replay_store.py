@@ -29,6 +29,7 @@ class ReplayStore:
     last_day: dt.date
     network: dict
     readings: pd.DataFrame  # node_id, observed_on, inflow_cfs, outflow_cfs, level_ft, source
+    measured: pd.DataFrame  # the same, and always the real gauge readings, also in a gauge-off simulation (ADR-056)
     forecasts: pd.DataFrame  # node_id, issued_on, lead_days, target_on, model, flow_cfs, low_cfs, high_cfs
     skill: pd.DataFrame  # node_id, lead_days, served_pnse, seasons, days, range_coverage, flood_range_coverage
     rain: pd.DataFrame  # node_id, observed_on, rainfall_mm
@@ -60,12 +61,14 @@ async def read_passes(session: AsyncSession, first: dt.datetime, last: dt.dateti
 async def load_replay_store(session: AsyncSession, first_day: dt.date, last_day: dt.date) -> ReplayStore:
     water_start = dt.datetime(first_day.year, *WATER_SEASON_START, tzinfo=dt.UTC)
     water_end = dt.datetime.combine(last_day + dt.timedelta(days=1), dt.time(23, 59), tzinfo=dt.UTC)
+    readings = await read_daily_readings(session, first_day - dt.timedelta(days=DAYS_BEFORE_WINDOW),
+                                         last_day + dt.timedelta(days=DAYS_AFTER_WINDOW))
     return ReplayStore(
         first_day=first_day,
         last_day=last_day,
         network=await read_network(session),
-        readings=await read_daily_readings(session, first_day - dt.timedelta(days=DAYS_BEFORE_WINDOW),
-                                           last_day + dt.timedelta(days=DAYS_AFTER_WINDOW)),
+        readings=readings,
+        measured=readings,
         forecasts=await read_forecasts(session, issue_day(first_day), issue_day(last_day)),
         skill=await read_skill(session),
         rain=await read_local_rain(session, first_day - dt.timedelta(days=DAYS_BEFORE_WINDOW), last_day),

@@ -8,7 +8,8 @@ from fastapi.routing import APIRoute
 
 from app.core.config import settings
 from app.core.database import SessionLocal
-from app.routes import network, risk, series, state, water
+from app.routes import gauge_off, network, risk, series, state, water
+from app.twin.gauge_off_store import read_gauge_off_tables, switch_off
 from app.twin.replay_store import load_replay_store
 
 
@@ -17,6 +18,10 @@ async def lifespan(app: FastAPI):
     """Read the replay window's data once, before the first request (ADR-054)."""
     async with SessionLocal() as session:
         app.state.replay_store = await load_replay_store(session, settings.replay_first_day, settings.replay_last_day)
+    tables = read_gauge_off_tables(settings.gauge_off_dir)
+    app.state.gauge_off_tables = tables
+    app.state.gauge_off_stores = {gauge: switch_off(app.state.replay_store, tables, gauge)
+                                  for gauge in (tables.gauges if tables else [])}
     yield
 
 
@@ -33,5 +38,5 @@ app = FastAPI(
 )
 app.add_middleware(CORSMiddleware, allow_origins=settings.cors_origins, allow_methods=["GET"], allow_headers=["*"])
 
-for module in (network, state, series, risk, water):
+for module in (network, state, series, risk, water, gauge_off):
     app.include_router(module.router)

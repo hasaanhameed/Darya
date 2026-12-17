@@ -10,7 +10,7 @@ from pydantic import BaseModel
 
 RiskCategory = Literal["normal", "low", "medium", "high", "very_high", "exceptional"]
 NodeType = Literal["dam", "barrage", "headworks", "gauge", "confluence"]
-ReadingKind = Literal["measured", "modelled"]
+ReadingKind = Literal["measured", "modelled", "estimated"]  # estimated: Darya's stand-in for a switched-off gauge
 
 
 class FloodLimits(BaseModel):
@@ -135,3 +135,54 @@ class Alert(BaseModel):
     message: str
     status: Literal["active", "closed"]
     issued_at: dt.datetime
+
+
+class NeighbourReading(BaseModel):
+    """A gauge next to the switched-off one, which the estimate can still read."""
+
+    node_id: str
+    name: str
+    position: Literal["upstream", "downstream"]
+    inflow_cfs: float | None
+
+
+class GaugeEstimate(BaseModel):
+    """What Darya puts in place of the switched-off gauge, next to the real reading it was not shown."""
+
+    flow_cfs: float
+    low_cfs: float  # 80% range
+    high_cfs: float
+    measured_cfs: float | None
+    typical_error_pct: float  # median over past flood seasons the estimate was not trained on
+    high_flow_bias_pct: float  # how far off it is on the highest 10% of days; below 0 is too low
+    seasons: int
+    gauges_used: int
+    neighbours: list[NeighbourReading]
+
+
+class AffectedForecast(BaseModel):
+    """One forecast day at a station that reads the switched-off gauge, under the three situations."""
+
+    lead_days: int
+    date: dt.date
+    gauge_on_cfs: float
+    estimated_cfs: float
+    average_fill_cfs: float  # the gauge replaced by its long-term average, as a model without a fallback would do
+    outcome_cfs: float | None
+    gauge_on_error_pct: float  # typical errors over past flood seasons
+    estimated_error_pct: float
+    average_fill_error_pct: float
+
+
+class AffectedStation(BaseModel):
+    node_id: str
+    name: str
+    forecast: list[AffectedForecast]
+
+
+class GaugeOffReport(BaseModel):
+    """What switching one gauge off does on one day (ADR-056)."""
+
+    gauge_id: str
+    estimate: GaugeEstimate | None
+    affected: list[AffectedStation]  # the gauge itself first, then the stations directly below it

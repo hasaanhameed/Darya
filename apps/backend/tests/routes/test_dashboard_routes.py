@@ -37,7 +37,7 @@ def fake_store() -> ReplayStore:
     passes = pd.DataFrame({"reach_id": "guddu_sukkur",
                            "acquired_at": [pd.Timestamp("2022-07-30T01:00Z"), pd.Timestamp("2022-08-04T01:00Z")],
                            "flood_area_km2": [10.0, 50.0], "normal_water_km2": 20.0, "covered_fraction": 0.9})
-    return ReplayStore(FIRST, LAST, {"nodes": nodes, "reaches": reaches}, readings, forecasts, skill, rain, passes)
+    return ReplayStore(FIRST, LAST, {"nodes": nodes, "reaches": reaches}, readings, readings, forecasts, skill, rain, passes)
 
 
 @pytest.fixture
@@ -81,7 +81,7 @@ async def test_risk_and_alert_when_the_forecast_crosses_a_limit(client):
     risk = (await client.get("/risk", params={"day": "2022-08-03"})).json()
     assert [(r["reach_id"], r["category"], r["peak_category"]) for r in risk] == [("guddu_sukkur", "low", "medium")]
     alerts = (await client.get("/alerts", params={"status": "active", "day": "2022-08-03"})).json()
-    assert alerts[0]["message"] == "Forecast to reach Medium at Guddu by 6 Aug."
+    assert alerts[0]["message"] == "Forecast to reach the Medium flood level at Guddu by 6 Aug."
 
 
 @pytest.mark.anyio

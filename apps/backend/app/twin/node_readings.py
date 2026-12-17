@@ -15,6 +15,7 @@ from app.twin.usable_values import drop_flagged_values
 
 FFC_SOURCE = "FFC annual flood report"
 WAPDA_SOURCE = "WAPDA hydel synopsis"
+ESTIMATE_SOURCE = "Darya estimate from the other gauges"  # stands in for a switched-off gauge (ADR-056)
 COLUMNS = ["node_id", "observed_on", "inflow_cfs", "outflow_cfs", "level_ft", "source"]
 FIELDS = ["inflow_cfs", "outflow_cfs", "level_ft"]
 
@@ -50,6 +51,10 @@ async def read_daily_readings(session: AsyncSession, first: dt.date, last: dt.da
     return readings[COLUMNS].sort_values(["node_id", "observed_on"], ignore_index=True)
 
 
+def reading_kind(source: str) -> str:
+    return "estimated" if source == ESTIMATE_SOURCE else "measured"
+
+
 def latest_value(readings: pd.DataFrame, node_id: str, field: str, day: dt.date,
                  max_age_days: int = 2) -> dict | None:
     """The newest value of `field` at a node on or before `day`, at most `max_age_days` old, as a Reading."""
@@ -59,7 +64,7 @@ def latest_value(readings: pd.DataFrame, node_id: str, field: str, day: dt.date,
         return None
     newest = rows.iloc[-1]
     return {"value": float(newest[field]), "observed_at": newest.observed_on.isoformat(), "source": newest.source,
-            "kind": "measured"}
+            "kind": reading_kind(newest.source)}
 
 
 def value_on(readings: pd.DataFrame, node_id: str, field: str, day: dt.date) -> float | None:
