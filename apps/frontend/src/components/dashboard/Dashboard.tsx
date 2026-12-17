@@ -34,6 +34,9 @@ const RiverMap = dynamic(() => import("@/components/map/RiverMap"), {
   loading: () => <Skeleton className="size-full rounded-none" />,
 });
 
+// The peak of the 2022 flood. The last day of the replay is after the flood, so it shows little.
+const OPENING_DAY = "2022-08-24";
+
 /** The map dashboard: alerts and river schematic on the left, the map on the right, the day slider under it. */
 export function Dashboard() {
   const pathname = usePathname();
@@ -218,9 +221,10 @@ export function Dashboard() {
   );
 }
 
-/** The day from the URL if the timeline covers it, otherwise the latest day. */
-function dayWithin(timeline: Timeline, day: string | null): string {
-  return day && day >= timeline.first_day && day <= timeline.last_day ? day : timeline.last_day;
+/** The day from the URL if the timeline covers it, otherwise the opening day, otherwise the latest day. */
+function dayWithin(timeline: Timeline, dayFromUrl: string | null): string {
+  const isCovered = (day: string | null) => day !== null && day >= timeline.first_day && day <= timeline.last_day;
+  return [dayFromUrl, OPENING_DAY].find(isCovered) ?? timeline.last_day;
 }
 
 function Count({ value }: { value: number }) {
