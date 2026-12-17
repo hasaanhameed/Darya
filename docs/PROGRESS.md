@@ -59,6 +59,7 @@ An independent review checked the planned sources (table in `docs/DATA.md`). Not
 - **For the later water-detection model,** consider Kuro Siwo, which is much larger than Sen1Floods11.
 
 ## Log
+- **2026-12-17** (Hasaan): New logo: a waterline "Darya" wordmark in the header and a matching tab icon (`apps/frontend/DESIGN.md`, Logo).
 - **2026-12-17** (Rohail): The replay leaves out the 31 Aug 2022 row that FFC copied from 1 Aug at four stations (ADR-057, issue #13; the database is unchanged), and the river stretch card gives the real reason for a missing forecast. Restart the API to pick it up.
 - **2026-12-17** (Rohail): Simpler station card: the forecast score table is gone (overall scores stay on Model performance), and days without a forecast now give the real reason. Guddu has no forecast on 54 of the 123 replay days, Trimmu 48 and Khanki 45.
 - **2026-12-17** (Rohail): Gauge-off simulation on the map (ADR-056): switch off Taunsa, Guddu or Sukkur from the box on the map to compare Darya's estimate with the real readings and see the forecasts it changes. Run `python -m scripts.build_gauge_off` once, then restart the API.

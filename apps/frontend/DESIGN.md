@@ -18,6 +18,11 @@ It should feel **calm and exact, like a control-room schematic**.
   - It shows the site's FFD flood limits (from `docs/DATA.md`).
   - A solid marker shows the current flow, and a hollow marker shows the forecast peak.
 
+## Logo
+- **Waterline wordmark.** "Darya" in IBM Plex Sans 600, with a wavy water level about a third of the way up the letters. Above the line is `deep-ink`, a thin crest band at the surface is `#8FD0FF`, and the water below is `#3B9EF0`. It is drawn for the `deep` header.
+- **Files.** `public/darya-wordmark.svg` (header) and `src/app/icon.svg` (tab icon: a waterline "D" on a `deep` tile). The letters are outlines, so the logo does not depend on the font loading.
+- The two logo blues belong to the logo only. Never use them in the UI.
+
 ## Color tokens
 Defined once in `src/app/globals.css` (Tailwind `@theme`). Never write raw hex in components.
 

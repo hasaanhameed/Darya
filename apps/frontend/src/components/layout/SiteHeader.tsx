@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 
 import { MainNav } from "@/components/layout/MainNav";
@@ -5,8 +6,8 @@ import { MainNav } from "@/components/layout/MainNav";
 export function SiteHeader() {
   return (
     <header className="flex h-12 shrink-0 items-center gap-8 bg-deep px-4 text-deep-ink">
-      <Link href="/" className="text-title font-semibold">
-        Darya
+      <Link href="/" className="shrink-0">
+        <Image src="/darya-wordmark.svg" alt="Darya" width={78} height={28} priority />
       </Link>
       <MainNav />
       <p className="ml-auto text-meta text-deep-ink-2">Indus river system, research prototype</p>
