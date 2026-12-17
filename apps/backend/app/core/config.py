@@ -5,6 +5,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 # apps/backend/.env, located relative to this file so it is found from any working directory
 ENV_FILE = Path(__file__).resolve().parents[2] / ".env"
+REPO_ROOT = Path(__file__).resolve().parents[4]
 
 
 class Settings(BaseSettings):
@@ -21,6 +22,9 @@ class Settings(BaseSettings):
     # The days the dashboard replays (ADR-054). The default is the 2022 flood season, where every source overlaps.
     replay_first_day: dt.date = dt.date(2022, 7, 1)
     replay_last_day: dt.date = dt.date(2022, 10, 31)
+
+    # Written by scripts.build_gauge_off. Without these files the dashboard has no gauge-off simulation (ADR-056).
+    gauge_off_dir: Path = REPO_ROOT / "data" / "derived" / "gauge_off"
 
     # Browser origins allowed to call the API (the Next.js dashboard).
     cors_origins: list[str] = ["http://localhost:3000"]
