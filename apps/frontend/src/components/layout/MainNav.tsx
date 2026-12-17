@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 // Only pages that exist are listed.
 const NAV_ITEMS = [
   { href: "/", label: "Map" },
-  { href: "/results", label: "Forecast results" },
+  { href: "/results", label: "Model performance" },
   { href: "/sources", label: "Data and method" },
 ];
 

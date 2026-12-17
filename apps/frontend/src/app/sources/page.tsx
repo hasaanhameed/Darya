@@ -72,13 +72,9 @@ export default function SourcesPage() {
         </p>
       </TextSection>
 
-      <TextSection title="Official warnings">
+      <TextSection title="Not a warning service">
         <p className="max-w-2xl">
-          Darya is a final-year research project and does not issue flood warnings. For official warnings, see{" "}
-          <a href="https://ffd.pmd.gov.pk" className="text-channel underline" target="_blank" rel="noreferrer">
-            PMD-FFD
-          </a>
-          .
+          Darya is a final-year research project and does not issue official flood warnings.
         </p>
       </TextSection>
     </TextPage>

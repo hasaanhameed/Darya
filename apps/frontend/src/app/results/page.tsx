@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 
 import { TextPage, TextSection } from "@/components/layout/TextPage";
 
-export const metadata: Metadata = { title: "Forecast results | Darya" };
+export const metadata: Metadata = { title: "Model performance | Darya" };
 
 // Real results from the team's experiments (branch `experiments`, apps/backend/experiments/reports).
 // Scores: LEADERBOARD.md, "main stem, 2025", column pnse_lead2. Rows, top to bottom: E1 ridge,
@@ -39,7 +39,7 @@ const RANGE_COVERAGE = [
 export default function ResultsPage() {
   return (
     <TextPage
-      title="Forecast results"
+      title="Model performance"
       intro="How well our models predict river flow 1 to 3 days ahead, tested on past monsoons. These are real results from our experiments, not sample data."
     >
       <TextSection title="The simplest model is the hardest to beat">
