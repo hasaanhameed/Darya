@@ -16,7 +16,7 @@ export function GaugeOffDetails({ report, gaugeName, day, onSelectNode }: GaugeO
   return (
     <>
       {report.estimate ? (
-        <EstimateExplanation stationName={gaugeName} estimate={report.estimate} day={day} />
+        <EstimateExplanation stationId={report.gauge_id} stationName={gaugeName} estimate={report.estimate} day={day} />
       ) : (
         <p className="text-ink-2">There is no estimate for {gaugeName} on this day.</p>
       )}

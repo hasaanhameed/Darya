@@ -1,15 +1,17 @@
+import { EstimateComparison } from "@/components/gauge-off/EstimateComparison";
 import type { GaugeEstimate } from "@/lib/api/types";
 import { formatDay } from "@/lib/format/time";
 import { formatCfs } from "@/lib/format/units";
 
 interface EstimateExplanationProps {
+  stationId: string;
   stationName: string;
   estimate: GaugeEstimate;
   day: string;
 }
 
-/** The estimate for a switched-off gauge, next to the hidden real reading, and how it is worked out. */
-export function EstimateExplanation({ stationName, estimate, day }: EstimateExplanationProps) {
+/** The estimate for a switched-off gauge, compared with the hidden real readings, and how it is worked out. */
+export function EstimateExplanation({ stationId, stationName, estimate, day }: EstimateExplanationProps) {
   const { flow_cfs, low_cfs, high_cfs, measured_cfs, neighbours } = estimate;
   const bias = Math.round(estimate.high_flow_bias_pct);
   return (
@@ -29,6 +31,8 @@ export function EstimateExplanation({ stationName, estimate, day }: EstimateExpl
           {measured_cfs !== null && measured_cfs > 0 && <> {describeGap(flow_cfs, measured_cfs)}</>}
         </p>
       </section>
+
+      <EstimateComparison gaugeId={stationId} gaugeName={stationName} day={day} />
 
       <section>
         <h3 className="font-semibold">How the estimate is made</h3>

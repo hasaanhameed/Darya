@@ -96,7 +96,7 @@ Defined once in `src/app/globals.css` (Tailwind `@theme`). Never write raw hex i
 - **Gauge-off simulation:** one on-off switch per supported gauge in the box on the map, and the same switch in that gauge's station panel. Switching a gauge off on the map opens its panel.
   - A bar above the map names the switched-off gauge and turns it back on.
   - The station's marker is dashed and larger. It and the affected stations keep their labels at every zoom.
-  - The panel shows the estimate beside the hidden reading, how it is made, and the changed forecasts.
+  - The panel shows the estimate beside the hidden reading, a two-week chart and table of estimate against real readings, how the estimate is made, and the changed forecasts.
 - **Text pages (`/results`, `/sources`):** one left-aligned column of headings, short text and plain tables.
 - **Tables (e.g. `/alerts`):** plain rows separated by hairlines. Show the category as a small color square plus its name. Rows have no left stripe and are not cards.
 - **Alignment:** everything is left-aligned. Numbers in table columns are right-aligned.
