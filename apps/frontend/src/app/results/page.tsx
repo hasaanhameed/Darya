@@ -34,24 +34,24 @@ const DASHBOARD_SKILL = [
 // data/derived/gauge_off. Khanki's readings are too patchy to feed another station's forecast; Kotri is the last station.
 const GAUGE_OFF_RESULTS = [
   { gauge: "Tarbela", river: "Indus", estimateError: "10%", in2022: "11%", highFlows: "−11%", below: "Jinnah", gaugeOn: "10%", gaugeOff: "10%" },
-  { gauge: "Jinnah", river: "Indus", estimateError: "10%", in2022: "25%", highFlows: "−10%", below: "Chashma", gaugeOn: "9%", gaugeOff: "9%" },
-  { gauge: "Chashma", river: "Indus", estimateError: "7%", in2022: "14%", highFlows: "−3%", below: "Taunsa", gaugeOn: "7%", gaugeOff: "7%" },
-  { gauge: "Taunsa", river: "Indus", estimateError: "7%", in2022: "11%", highFlows: "−7%", below: "Guddu", gaugeOn: "6%", gaugeOff: "8%" },
-  { gauge: "Guddu", river: "Indus", estimateError: "6%", in2022: "12%", highFlows: "−4%", below: "Sukkur", gaugeOn: "7%", gaugeOff: "8%" },
-  { gauge: "Sukkur", river: "Indus", estimateError: "8%", in2022: "14%", highFlows: "−5%", below: "Kotri", gaugeOn: "10%", gaugeOff: "13%" },
-  { gauge: "Kotri", river: "Indus", estimateError: "31%", in2022: "66%", highFlows: "−37%", below: "–", gaugeOn: "–", gaugeOff: "–" },
+  { gauge: "Jinnah", river: "Indus", estimateError: "10%", in2022: "27%", highFlows: "−10%", below: "Chashma", gaugeOn: "9%", gaugeOff: "9%" },
+  { gauge: "Chashma", river: "Indus", estimateError: "7%", in2022: "12%", highFlows: "−3%", below: "Taunsa", gaugeOn: "7%", gaugeOff: "8%" },
+  { gauge: "Taunsa", river: "Indus", estimateError: "6%", in2022: "9%", highFlows: "−6%", below: "Guddu", gaugeOn: "6%", gaugeOff: "8%" },
+  { gauge: "Guddu", river: "Indus", estimateError: "6%", in2022: "11%", highFlows: "−5%", below: "Sukkur", gaugeOn: "7%", gaugeOff: "8%" },
+  { gauge: "Sukkur", river: "Indus", estimateError: "6%", in2022: "9%", highFlows: "−5%", below: "Kotri", gaugeOn: "10%", gaugeOff: "11%" },
+  { gauge: "Kotri", river: "Indus", estimateError: "16%", in2022: "42%", highFlows: "−20%", below: "–", gaugeOn: "–", gaugeOff: "–" },
   { gauge: "Nowshera", river: "Kabul", estimateError: "22%", in2022: "29%", highFlows: "−21%", below: "Jinnah", gaugeOn: "10%", gaugeOff: "9%" },
   { gauge: "Mangla", river: "Jhelum", estimateError: "16%", in2022: "20%", highFlows: "−25%", below: "Rasul", gaugeOn: "21%", gaugeOff: "23%" },
-  { gauge: "Rasul", river: "Jhelum", estimateError: "48%", in2022: "44%", highFlows: "−64%", below: "Trimmu", gaugeOn: "21%", gaugeOff: "19%" },
+  { gauge: "Rasul", river: "Jhelum", estimateError: "19%", in2022: "14%", highFlows: "−14%", below: "Trimmu", gaugeOn: "21%", gaugeOff: "18%" },
   { gauge: "Marala", river: "Chenab", estimateError: "10%", in2022: "10%", highFlows: "−14%", below: "Khanki", gaugeOn: "22%", gaugeOff: "24%" },
-  { gauge: "Khanki", river: "Chenab", estimateError: "18%", in2022: "34%", highFlows: "+1%", below: "–", gaugeOn: "–", gaugeOff: "–" },
-  { gauge: "Qadirabad", river: "Chenab", estimateError: "21%", in2022: "25%", highFlows: "−36%", below: "Trimmu", gaugeOn: "21%", gaugeOff: "18%" },
-  { gauge: "Trimmu", river: "Chenab", estimateError: "24%", in2022: "33%", highFlows: "−19%", below: "Panjnad", gaugeOn: "17%", gaugeOff: "18%" },
-  { gauge: "Panjnad", river: "Panjnad", estimateError: "24%", in2022: "28%", highFlows: "+3%", below: "Guddu", gaugeOn: "6%", gaugeOff: "6%" },
+  { gauge: "Khanki", river: "Chenab", estimateError: "13%", in2022: "13%", highFlows: "−6%", below: "–", gaugeOn: "–", gaugeOff: "–" },
+  { gauge: "Qadirabad", river: "Chenab", estimateError: "16%", in2022: "19%", highFlows: "−28%", below: "Trimmu", gaugeOn: "21%", gaugeOff: "18%" },
+  { gauge: "Trimmu", river: "Chenab", estimateError: "25%", in2022: "39%", highFlows: "−21%", below: "Panjnad", gaugeOn: "17%", gaugeOff: "18%" },
+  { gauge: "Panjnad", river: "Panjnad", estimateError: "25%", in2022: "32%", highFlows: "−14%", below: "Guddu", gaugeOn: "6%", gaugeOff: "6%" },
   { gauge: "Balloki", river: "Ravi", estimateError: "10%", in2022: "8%", highFlows: "−12%", below: "Sidhnai", gaugeOn: "13%", gaugeOff: "13%" },
-  { gauge: "Sidhnai", river: "Ravi", estimateError: "18%", in2022: "23%", highFlows: "−23%", below: "Panjnad", gaugeOn: "17%", gaugeOff: "17%" },
+  { gauge: "Sidhnai", river: "Ravi", estimateError: "18%", in2022: "24%", highFlows: "−23%", below: "Panjnad", gaugeOn: "17%", gaugeOff: "17%" },
   { gauge: "Sulemanki", river: "Sutlej", estimateError: "20%", in2022: "35%", highFlows: "−63%", below: "Islam", gaugeOn: "36%", gaugeOff: "38%" },
-  { gauge: "Islam", river: "Sutlej", estimateError: "41%", in2022: "49%", highFlows: "−25%", below: "Panjnad", gaugeOn: "17%", gaugeOff: "15%" },
+  { gauge: "Islam", river: "Sutlej", estimateError: "41%", in2022: "45%", highFlows: "−42%", below: "Panjnad", gaugeOn: "17%", gaugeOff: "16%" },
 ];
 
 // N6/coverage.csv, model "system", 80% interval.
@@ -147,12 +147,12 @@ export default function ResultsPage() {
 
       <TextSection title="What happens when one gauge is lost">
         <p className="max-w-2xl">
-          We masked each of the 19 FFC gauges in turn and estimated its flow from the others, with a model trained on other
-          flood seasons. Then we ran the forecast for the next station down using that estimate.
+          We masked each of the 19 FFC gauges in turn and estimated its flow from the others and from the water
+          released just upstream, with a model trained on other flood seasons. Then we ran the forecast for the next station down using that estimate.
         </p>
         <table className="w-full max-w-4xl tabular-nums">
           <caption className="pb-2 text-left text-meta text-ink-2">
-            Typical errors over 9 flood seasons (5 at Khanki). Lower is better. A minus on the highest flows means the
+            The error on a typical (median) day, as a share of the actual flow, over 9 flood seasons (5 at Khanki). Lower is better. A minus on the highest flows means the
             estimate was too low.
           </caption>
           <thead className="border-b border-rule-strong text-left text-ink-2">
@@ -185,7 +185,8 @@ export default function ResultsPage() {
           </tbody>
         </table>
         <p className="max-w-2xl text-ink-2">
-          The estimate works well on the main Indus from Tarbela to Sukkur, and poorly on several side rivers and at Kotri.
+          The estimate works well on the main Indus from Tarbela to Sukkur. It is weakest where the flow is very small (Islam)
+          or where no gauge upstream sees the flood coming (Sulemanki).
           Most were further off in the 2022 flood, and most are too low on the highest flows, so a lost gauge still needs repair. The next station&apos;s
           forecast gets at most about 3 points worse, partly because it also reads its own gauge.
         </p>

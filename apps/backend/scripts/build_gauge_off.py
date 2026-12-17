@@ -34,7 +34,7 @@ GAUGES_AT_ONCE = 6
 
 def simulate_gauge(gauge: str, panel: pd.DataFrame, edges: pd.DataFrame, low_limits: pd.Series) -> tuple:
     """The estimates, forecasts and forecast skill with `gauge` off."""
-    estimator = GaugeEstimator(panel, gauge)
+    estimator = GaugeEstimator(panel, gauge, edges)
     estimates = estimate_gauge(panel, gauge, estimator)
     forecasts = forecast_gauge_off(panel, edges, gauge, estimator)
     print(f"{gauge} done", flush=True)

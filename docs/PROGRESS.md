@@ -59,6 +59,7 @@ An independent review checked the planned sources (table in `docs/DATA.md`). Not
 - **For the later water-detection model,** consider Kuro Siwo, which is much larger than Sen1Floods11.
 
 ## Log
+- **2026-12-17** (Rohail): The gauge-off estimate now also reads the water released directly upstream (ADR-059). Rasul's typical error falls from 48% to 19% and Kotri's from 31% to 16%. Run `python -m scripts.build_gauge_off` again, then restart the API.
 - **2026-12-17** (Hasaan): New logo: a waterline "Darya" wordmark in the header and a matching tab icon (`apps/frontend/DESIGN.md`, Logo).
 - **2026-12-17** (Rohail): All 19 FFC gauges can now be switched off on the map, the station card gives the estimate's typical error, and the Model performance page lists every result, good and bad (ADR-058). Run `python -m scripts.build_gauge_off` again (about 2 minutes), then restart the API. Play now moves at an even pace: the API looks values up directly, and loading no longer adds to each day's time.
 - **2026-12-17** (Rohail): The replay leaves out the 31 Aug 2022 row that FFC copied from 1 Aug at four stations (ADR-057, issue #13; the database is unchanged), and the river stretch card gives the real reason for a missing forecast. Restart the API to pick it up.

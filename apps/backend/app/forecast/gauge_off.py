@@ -1,8 +1,8 @@
 """What happens when one gauge stops reporting: estimate its flow, then forecast again (ADR-056).
 
 1. Hide every reading of the gauge.
-2. Estimate its flow each day from all the other gauges: their inflow that day and the 3 days before, plus the
-   time of year, in a ridge regression.
+2. Estimate its flow each day from all the other gauges: their inflow that day and the 3 days before, the water
+   released by the gauges directly upstream over the last 10 days, and the time of year, in a ridge regression.
 3. Run the dashboard's own forecast model (graph_ridge) with the estimate in place of the real readings. The model
    is the same one, trained with the gauge on.
 4. Also run it with the gauge's training average instead, to show what happens without an estimate.
@@ -44,6 +44,7 @@ SIMULATED_GAUGES = [
     "sulemanki", "islam",  # Sutlej
 ]
 ESTIMATE_DAYS = 4  # the day itself and the 3 days before
+RELEASE_DAYS = 11  # the day itself and the 10 days before: water can take over a week to reach Kotri
 
 
 def input_gauges(panel: pd.DataFrame, gauge: str) -> list[str]:
@@ -63,14 +64,22 @@ def gauge_columns(gauge: str) -> list[str]:
     return [f"{gauge}_inflow", f"{gauge}_outflow"]
 
 
+def recent_flow(panel: pd.DataFrame, column: str, days: int) -> pd.DataFrame:
+    """Log of `column` on each day and the days before it, `days` in all. Shifts stay inside a season."""
+    by_season = log_flow(panel[column]).groupby(panel["season"])
+    return pd.concat([by_season.shift(day).rename(f"{column}_{day}") for day in range(days)], axis=1)
+
+
 class GaugeEstimator:
     """Estimates one gauge's flow from the others, remembering each result because the nested loops repeat them."""
 
-    def __init__(self, panel: pd.DataFrame, gauge: str):
+    def __init__(self, panel: pd.DataFrame, gauge: str, edges: pd.DataFrame):
         self.panel = panel
-        flows = [log_flow(panel[f"{n}_inflow"]).groupby(panel["season"]).shift(days).rename(f"{n}_{days}")
-                 for n in input_gauges(panel, gauge) for days in range(ESTIMATE_DAYS)]
-        self.inputs = pd.concat([*flows, time_of_year(panel)], axis=1)
+        flows = [recent_flow(panel, f"{n}_inflow", ESTIMATE_DAYS) for n in input_gauges(panel, gauge)]
+        # What a dam or barrage lets through can be far from what reaches it, so its outflow is read as well.
+        releases = [recent_flow(panel, column, RELEASE_DAYS) for column in upstream_inputs(gauge, edges, panel)
+                    if column.endswith("_outflow")]
+        self.inputs = pd.concat([*flows, *releases, time_of_year(panel)], axis=1)
         self.results: dict[tuple, pd.Series] = {}
 
     def estimate(self, column: str, season: int, left_out: frozenset[int]) -> pd.Series:

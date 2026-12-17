@@ -504,6 +504,16 @@ This is a log of significant technical decisions, kept as lightweight ADRs.
   - The day-3 forecast at the next station down gets at most about 3 points worse. Where filling with the average does equally well, the gauge simply matters little to that forecast.
   - Rebuild with `python -m scripts.build_gauge_off` (about 2 minutes), then restart the API.
 
+## ADR-059: The gauge-off estimate also reads the release directly upstream
+- Date: 2026-12-17
+- Status: Accepted for the demo (review before merge)
+- Context: At Rasul the estimate was typically 48% off. It read what flows into Mangla Dam, but Rasul receives what Mangla releases. At Kotri (31% off) it looked back 3 days, while the water takes about a week from Sukkur.
+- Decision: Add the outflow of the gauges directly upstream, for the day and the 10 days before, to the ADR-056 inputs. One rule for every gauge. It was picked from four options on the 2014-2021 seasons only.
+- Consequences:
+  - Typical error: Rasul 48% to 19%, Kotri 31% to 16%, Khanki 18% to 13%, Qadirabad 21% to 16%, Sukkur 8% to 6%. Trimmu and Panjnad get about 1 point worse. Gauges with no measured release upstream do not change.
+  - Islam (41%) is not helped, and its highest flows come out lower than before (42% too low, from 25%). Kotri was still 42% off in 2022. These figures replace the ones in ADR-058.
+  - Errors are the median over days, as a share of the actual flow, so a small flow can show a very large percentage.
+
 ---
 
 ## Proposed (not yet decided)
