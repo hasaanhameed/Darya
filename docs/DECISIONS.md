@@ -484,6 +484,15 @@ This is a log of significant technical decisions, kept as lightweight ADRs.
   - The estimate also reads the gauge downstream, so it is a same-day stand-in, not a forecast. It needs past readings from the station.
   - Experiment V1 (`apps/backend/experiments/reports/V1/`) failed: upper gauges alone can't replace the lower Indus. The simulation therefore covers one missing gauge, not a missing stretch.
 
+## ADR-057: The dashboard leaves out the row FFC copied by mistake
+- Date: 2026-12-17
+- Status: Accepted for the demo (the lasting fix, a flag in the loader, is open in issue #13)
+- Context: In the 2022 FFC report, 31 August repeats 1 August at Taunsa, Guddu, Sukkur and Kotri. It showed as a false drop of up to half at the flood peak, and the forecasts issued from it were far too low.
+- Decision: When the API loads the replay, it leaves out those four readings, the forecasts issued from them the next morning, and the gauge-off estimates for that day. Code: `app/twin/copied_row.py`. The database is unchanged.
+- Consequences:
+  - On 31 August those stations show the 30 August reading with its date, and no forecast.
+  - Forecasts issued 2 to 7 September still read the copied value as an older day, and the models were trained with it. Only a rebuild after the loader fix removes that.
+
 ---
 
 ## Proposed (not yet decided)

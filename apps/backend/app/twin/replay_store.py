@@ -14,6 +14,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.forecast.forecast_reader import read_forecasts, read_skill
 from app.models import ImergRainfall, Sentinel1ReachWater
+from app.twin.copied_row import without_copied_readings, without_forecasts_from_copied_readings
 from app.twin.node_readings import read_daily_readings
 from app.twin.river_network import read_network
 from app.twin.replay_clock import issue_day
@@ -63,13 +64,15 @@ async def load_replay_store(session: AsyncSession, first_day: dt.date, last_day:
     water_end = dt.datetime.combine(last_day + dt.timedelta(days=1), dt.time(23, 59), tzinfo=dt.UTC)
     readings = await read_daily_readings(session, first_day - dt.timedelta(days=DAYS_BEFORE_WINDOW),
                                          last_day + dt.timedelta(days=DAYS_AFTER_WINDOW))
+    readings = without_copied_readings(readings)
+    forecasts = await read_forecasts(session, issue_day(first_day), issue_day(last_day))
     return ReplayStore(
         first_day=first_day,
         last_day=last_day,
         network=await read_network(session),
         readings=readings,
         measured=readings,
-        forecasts=await read_forecasts(session, issue_day(first_day), issue_day(last_day)),
+        forecasts=without_forecasts_from_copied_readings(forecasts),
         skill=await read_skill(session),
         rain=await read_local_rain(session, first_day - dt.timedelta(days=DAYS_BEFORE_WINDOW), last_day),
         passes=await read_passes(session, water_start, water_end),

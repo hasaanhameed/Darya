@@ -9,6 +9,7 @@ from pathlib import Path
 
 import pandas as pd
 
+from app.twin.copied_row import without_estimates_from_copied_readings, without_forecasts_from_copied_readings
 from app.twin.node_readings import ESTIMATE_SOURCE
 from app.twin.replay_store import ReplayStore
 
@@ -40,6 +41,8 @@ def read_gauge_off_tables(folder: Path) -> GaugeOffTables | None:
     estimates["observed_on"] = pd.to_datetime(estimates["observed_on"]).dt.date
     for column in ("issued_on", "target_on"):
         forecasts[column] = pd.to_datetime(forecasts[column]).dt.date
+    estimates = without_estimates_from_copied_readings(estimates)
+    forecasts = without_forecasts_from_copied_readings(forecasts)
     return GaugeOffTables(estimates, forecasts, pd.read_csv(folder / "skill.csv"),
                           pd.read_csv(folder / "estimate_errors.csv"), pd.read_csv(folder / "forecast_errors.csv"))
 
