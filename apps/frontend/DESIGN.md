@@ -98,10 +98,10 @@ Defined once in `src/app/globals.css` (Tailwind `@theme`). Never write raw hex i
 - **Reach and station panels:** 360px wide, over the right side of the map.
   - The risk level is the focal point (29px/600, at the top).
   - Then the reasons, satellite flood water (reaches only), values with their dates, the threshold staff, the flow chart, rain, and the sources.
-- **Gauge-off simulation:** one "Turn a gauge off" choice in the box on the map, listing the supported gauges from upstream down. Choosing a gauge opens its panel.
+- **Gauge-off simulation:** one "Turn a gauge off" choice in the box on the map, listing the 19 FFC gauges by river, upstream first. Choosing a gauge opens its panel.
   - A bar above the map names the switched-off gauge and turns it back on.
-  - The station's marker is dashed and larger. It and the affected stations keep their labels at every zoom.
-  - The panel shows only the estimate against the actual flow (the day, then two weeks as a chart) and the forecast it changes downstream. Nothing else goes here: the method and long-term errors are on `/results`.
+  - The station's marker is a 30px `ink` disc with a `sheet` cross, and its label is white on `ink`, so it is the strongest mark on the map. It and the affected stations keep their labels at every zoom.
+  - The panel starts with the estimate's typical error. Below that it shows only the estimate against the actual flow (the day, then two weeks as a chart) and the forecast it changes downstream. Nothing else goes here: the method and all results are on `/results`.
 - **Text pages (`/results`, `/sources`):** one left-aligned column of headings, short text and plain tables.
 - **Tables (e.g. `/alerts`):** plain rows separated by hairlines. Show the category as a small color square plus its name. Rows have no left stripe and are not cards.
 - **Alignment:** everything is left-aligned. Numbers in table columns are right-aligned.

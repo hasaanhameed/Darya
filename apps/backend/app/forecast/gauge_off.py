@@ -34,8 +34,15 @@ from app.forecast.graph_ridge import (
     upstream_inputs,
 )
 
-# The main-Indus stations where the estimate is good enough to show (ADR-056).
-SIMULATED_GAUGES = ["taunsa", "guddu", "sukkur"]
+# Every gauge with FFC daily flows, by river and upstream first: the order of the dashboard's list (ADR-058).
+SIMULATED_GAUGES = [
+    "tarbela", "jinnah", "chashma", "taunsa", "guddu", "sukkur", "kotri",  # Indus
+    "nowshera",  # Kabul
+    "mangla", "rasul",  # Jhelum
+    "marala", "khanki", "qadirabad", "trimmu", "panjnad",  # Chenab
+    "balloki", "sidhnai",  # Ravi
+    "sulemanki", "islam",  # Sutlej
+]
 ESTIMATE_DAYS = 4  # the day itself and the 3 days before
 
 

@@ -476,7 +476,7 @@ This is a log of significant technical decisions, kept as lightweight ADRs.
   - **Estimate:** a ridge regression on the inflow at every other usable gauge (that day and the 3 days before) plus the time of year. Trained without the season shown.
   - **Forecast:** the ADR-053 model, unchanged, reads the estimate in place of the gauge. Only forecasts that read the gauge change: its own, and those of the stations directly below it.
   - **Comparison shown:** gauge on, off with the estimate, off with the gauge's average instead, and what happened.
-  - **Gauges:** Taunsa, Guddu and Sukkur, one at a time. In a 2014–2021 trial the estimate was poor at Rasul, Islam, Sidhnai and Sulemanki.
+  - **Gauges:** one at a time. First Taunsa, Guddu and Sukkur; ADR-058 extends it to all 19 FFC gauges.
   - **Worked out in advance** by `python -m scripts.build_gauge_off` into `data/derived/gauge_off/`, so the switch is fast and the shared database is unchanged. Without those files the switch is hidden.
   - **API:** `?gauge_off=<node>` on the dashboard routes, and `/gauge-off/<node>` for the explanation.
 - Consequences:
@@ -492,6 +492,17 @@ This is a log of significant technical decisions, kept as lightweight ADRs.
 - Consequences:
   - On 31 August those stations show the 30 August reading with its date, and no forecast.
   - Forecasts issued 2 to 7 September still read the copied value as an older day, and the models were trained with it. Only a rebuild after the loader fix removes that.
+
+## ADR-058: Every FFC gauge can be switched off, with its error shown
+- Date: 2026-12-17
+- Status: Accepted for the demo (review before merge)
+- Context: ADR-056 offered only three gauges where the estimate is good, which hides where it fails.
+- Decision: All 19 gauges with FFC daily flows can be switched off, one at a time. The station card gives the gauge's typical error, and the Model performance page shows all the results. Ghazi Barotha and Warsak are left out because FFC has no daily flows there.
+- Consequences:
+  - Typical error over nine seasons is 6–10% on the Indus from Tarbela to Sukkur, 10–24% at most other gauges, 31% at Kotri, 41% at Islam and 48% at Rasul. At Rasul and Sulemanki the highest flows come out about 63% too low.
+  - Most gauges were further off in 2022, the season the dashboard replays: 11–25% from Tarbela to Sukkur and 66% at Kotri.
+  - The day-3 forecast at the next station down gets at most about 3 points worse. Where filling with the average does equally well, the gauge simply matters little to that forecast.
+  - Rebuild with `python -m scripts.build_gauge_off` (about 2 minutes), then restart the API.
 
 ---
 

@@ -15,7 +15,13 @@ export function GaugeOffDetails({ report, gaugeName, day, onSelectNode }: GaugeO
   return (
     <>
       {report.estimate ? (
-        <EstimateComparison gaugeId={report.gauge_id} day={day} />
+        <>
+          <p className="text-ink-2">
+            Darya&apos;s estimate for {gaugeName} is usually {Math.round(report.estimate.typical_error_pct)}% off, tested on{" "}
+            {report.estimate.seasons} flood seasons.
+          </p>
+          <EstimateComparison gaugeId={report.gauge_id} day={day} />
+        </>
       ) : (
         <p className="text-ink-2">There is no estimate for {gaugeName} on this day.</p>
       )}

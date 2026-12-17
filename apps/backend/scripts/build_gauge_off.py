@@ -8,6 +8,8 @@ Run from apps/backend, after scripts.build_forecasts:
 """
 
 import asyncio
+from concurrent.futures import ProcessPoolExecutor
+from itertools import repeat
 
 import pandas as pd
 
@@ -27,17 +29,25 @@ from app.twin.usable_values import drop_flagged_values
 from scripts.build_forecasts import read_rows
 
 
+GAUGES_AT_ONCE = 6
+
+
+def simulate_gauge(gauge: str, panel: pd.DataFrame, edges: pd.DataFrame, low_limits: pd.Series) -> tuple:
+    """The estimates, forecasts and forecast skill with `gauge` off."""
+    estimator = GaugeEstimator(panel, gauge)
+    estimates = estimate_gauge(panel, gauge, estimator)
+    forecasts = forecast_gauge_off(panel, edges, gauge, estimator)
+    print(f"{gauge} done", flush=True)
+    return estimates, forecasts, skill_table(forecasts, low_limits).assign(gauge_id=gauge)
+
+
 def main() -> None:
     panel = build_panel(drop_flagged_values(asyncio.run(read_rows()), ["inflow_cfs", "outflow_cfs"]))
     edges = read_river_edges()
     low_limits = read_flood_limits()["low_cfs"]
-    estimates, forecasts, skills = [], [], []
-    for gauge in SIMULATED_GAUGES:
-        estimator = GaugeEstimator(panel, gauge)
-        estimates.append(estimate_gauge(panel, gauge, estimator))
-        gauge_forecasts = forecast_gauge_off(panel, edges, gauge, estimator)
-        forecasts.append(gauge_forecasts)
-        skills.append(skill_table(gauge_forecasts, low_limits).assign(gauge_id=gauge))
+    with ProcessPoolExecutor(GAUGES_AT_ONCE) as pool:
+        results = pool.map(simulate_gauge, SIMULATED_GAUGES, repeat(panel), repeat(edges), repeat(low_limits))
+        estimates, forecasts, skills = zip(*results)
 
     errors = estimate_errors(pd.concat(estimates))
     errors["gauges_used"] = [len(input_gauges(panel, gauge)) for gauge in errors["gauge_id"]]
