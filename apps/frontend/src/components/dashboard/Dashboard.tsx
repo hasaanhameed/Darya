@@ -95,7 +95,7 @@ export function Dashboard() {
       <div className="relative min-h-0">
         <aside
           aria-label="Alerts and river system"
-          className="flex h-full flex-col overflow-y-auto border-r border-rule bg-shallows"
+          className="relative flex h-full flex-col overflow-y-auto border-r border-rule bg-shallows"
         >
           <Collapsible title="Active alerts" aside={alerts.data && <Count value={alerts.data.length} />}>
             {alerts.isError ? (
