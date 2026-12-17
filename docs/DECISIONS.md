@@ -444,7 +444,7 @@ This is a log of significant technical decisions, kept as lightweight ADRs.
   - No data source is live, and the most complete season (FFC, WAPDA, IMERG and Sentinel-1 all present) is 2022.
   - The database is remote (Supabase); each query costs about 0.5 s, so per-request queries made pages slow (1–6 s).
 - Decision:
-  - The API serves a replay window, 2022-07-01 to 2022-10-31 by default (`REPLAY_FIRST_DAY` / `REPLAY_LAST_DAY`). `/timeline` returns it; any `day` outside it is a 422.
+  - The API serves a replay window, 2022-07-07 to 2022-10-31 by default (`REPLAY_FIRST_DAY` / `REPLAY_LAST_DAY`). It starts on 7 July because the readings start on 1 July and a forecast needs 7 days of them; the charts still show the earlier readings. `/timeline` returns it; any `day` outside it is a 422.
   - At startup the API reads the window's readings (FFC where it has the node, else WAPDA), forecasts, skill, IMERG local rain and Sentinel-1 passes into memory once (`app/twin/replay_store.py`). Requests only filter those tables (10–200 ms).
   - Every answer for day D uses only what was known by 08:00 PKT on D+1: readings up to D, rain up to D−1, satellite passes taken at least 72 h earlier. Only `outcome` looks ahead.
 - Consequences:

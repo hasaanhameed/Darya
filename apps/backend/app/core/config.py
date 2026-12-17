@@ -20,7 +20,8 @@ class Settings(BaseSettings):
     gee_project: str | None = None  # Google Earth Engine (Sentinel-1); login via `earthengine authenticate`
 
     # The days the dashboard replays (ADR-054). The default is the 2022 flood season, where every source overlaps.
-    replay_first_day: dt.date = dt.date(2022, 7, 1)
+    # It starts on 7 July: the readings start on 1 July, and a forecast needs 7 days of them.
+    replay_first_day: dt.date = dt.date(2022, 7, 7)
     replay_last_day: dt.date = dt.date(2022, 10, 31)
 
     # Written by scripts.build_gauge_off. Without these files the dashboard has no gauge-off simulation (ADR-056).
