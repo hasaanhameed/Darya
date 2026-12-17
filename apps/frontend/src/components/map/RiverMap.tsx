@@ -183,7 +183,7 @@ export default function RiverMap({
         const isOff = node.id === gaugeOff;
         const simulationNote = isOff ? ": gauge off" : affectedNodeIds.includes(node.id) ? ": forecast affected" : "";
         return (
-          <Marker key={node.id} longitude={node.lon} latitude={node.lat} anchor="center">
+          <Marker key={node.id} longitude={node.lon} latitude={node.lat} anchor="center" style={isOff ? { zIndex: 1 } : undefined}>
             {/* The label is positioned outside the flow so the shape stays centred on the node. */}
             <button
               type="button"
@@ -195,9 +195,14 @@ export default function RiverMap({
               title={node.name}
               className="relative block cursor-pointer p-1.5"
             >
-              <NodeShape type={node.type} size={isOff ? 18 : 12} isOff={isOff} />
+              <NodeShape type={node.type} size={isOff ? 30 : 12} isOff={isOff} />
               {(zoom >= LABEL_MIN_ZOOM || node.id === selectedNodeId || simulationNote) && (
-                <span className="absolute top-1/2 left-full ml-1 -translate-y-1/2 rounded-control bg-sheet/90 px-1 text-meta font-medium whitespace-nowrap text-ink">
+                // The switched-off label goes on the left, where the station panel can't cover it.
+                <span
+                  className={`absolute top-1/2 -translate-y-1/2 rounded-control whitespace-nowrap ${
+                    isOff ? "right-full mr-1 bg-ink px-2 py-0.5 font-semibold text-sheet" : "left-full ml-1 bg-sheet/90 px-1 text-meta font-medium text-ink"
+                  }`}
+                >
                   {node.name}
                   {simulationNote}
                 </span>

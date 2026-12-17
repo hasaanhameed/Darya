@@ -51,13 +51,17 @@ export function MapKey({ risks, reachCount }: { risks: ReachRisk[]; reachCount: 
 
       <div>
         <h3 className="font-medium text-ink-2">Stations</h3>
-        <ul className="mt-1 flex gap-4">
+        <ul className="mt-1 flex flex-wrap gap-x-4 gap-y-1">
           {STATION_TYPES.map(({ type, label }) => (
             <li key={type} className="flex items-center gap-1.5">
               <NodeShape type={type} size={10} />
               {label}
             </li>
           ))}
+          <li className="flex items-center gap-1.5">
+            <NodeShape type="gauge" size={14} isOff />
+            Gauge switched off
+          </li>
         </ul>
       </div>
 
