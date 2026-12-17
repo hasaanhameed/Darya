@@ -17,8 +17,13 @@ export function compareWithMeasured(estimated: DailyFlow[], measured: DailyFlow[
   });
 }
 
-/** The average size of the daily gaps, ignoring whether they are above or below. Null when no day can be compared. */
-export function averageGapPct(days: ComparisonDay[]): number | null {
-  const gaps = days.flatMap((day) => (day.gap_pct === null ? [] : [Math.abs(day.gap_pct)]));
-  return gaps.length > 0 ? gaps.reduce((sum, gap) => sum + gap, 0) / gaps.length : null;
+/**
+ * The middle (median) daily gap, ignoring whether it is above or below. This is the same measure as the API's
+ * typical_error_pct, so the two can be compared. Null when no day can be compared.
+ */
+export function typicalGapPct(days: ComparisonDay[]): number | null {
+  const gaps = days.flatMap((day) => (day.gap_pct === null ? [] : [Math.abs(day.gap_pct)])).sort((a, b) => a - b);
+  if (gaps.length === 0) return null;
+  const middle = Math.floor(gaps.length / 2);
+  return gaps.length % 2 === 1 ? gaps[middle] : (gaps[middle - 1] + gaps[middle]) / 2;
 }

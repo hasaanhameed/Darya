@@ -5,7 +5,7 @@ import { Skeleton } from "@/components/ui/Skeleton";
 import { useNodeSeries } from "@/lib/api/hooks";
 import { formatDay } from "@/lib/format/time";
 import { formatCfs } from "@/lib/format/units";
-import { averageGapPct, compareWithMeasured } from "@/lib/gauge-off/comparison";
+import { compareWithMeasured, typicalGapPct } from "@/lib/gauge-off/comparison";
 
 /** The estimate against the switched-off gauge's actual flow: the selected day, then the two weeks up to it. */
 export function EstimateComparison({ gaugeId, day }: { gaugeId: string; day: string }) {
@@ -17,7 +17,7 @@ export function EstimateComparison({ gaugeId, day }: { gaugeId: string; day: str
 
   const days = compareWithMeasured(estimated.data.observed, measured.data.observed);
   const today = days.find((row) => row.date === day);
-  const averageGap = averageGapPct(days);
+  const typicalGap = typicalGapPct(days);
   return (
     <>
       {today && (
@@ -28,12 +28,17 @@ export function EstimateComparison({ gaugeId, day }: { gaugeId: string; day: str
             <Figure label="Actual" value={today.measured_cfs === null ? "No reading" : formatCfs(today.measured_cfs)} />
             <Figure label="Difference" value={today.gap_pct === null ? "–" : formatGap(today.gap_pct)} />
           </dl>
+          {today.measured_cfs !== null && (
+            <p className="mt-1 text-meta text-ink-2">
+              {formatCfs(Math.abs(today.estimated_cfs - today.measured_cfs))} cusecs apart. The % is of the actual flow.
+            </p>
+          )}
         </section>
       )}
       <section>
         <h3 className="font-semibold">Past 2 weeks</h3>
-        {averageGap !== null && (
-          <p className="mb-2 text-ink-2">The estimate was {Math.round(averageGap)}% off on average.</p>
+        {typicalGap !== null && (
+          <p className="mb-2 text-ink-2">On a typical day the estimate was {Math.round(typicalGap)}% off.</p>
         )}
         <EstimateComparisonChart days={days} />
       </section>

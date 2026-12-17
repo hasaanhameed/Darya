@@ -17,8 +17,8 @@ export function GaugeOffDetails({ report, gaugeName, day, onSelectNode }: GaugeO
       {report.estimate ? (
         <>
           <p className="text-ink-2">
-            Darya&apos;s estimate for {gaugeName} is usually {Math.round(report.estimate.typical_error_pct)}% off, tested on{" "}
-            {report.estimate.seasons} flood seasons.
+            On a typical day Darya&apos;s estimate for {gaugeName} is {Math.round(report.estimate.typical_error_pct)}% off,
+            tested on {report.estimate.seasons} flood seasons. Half of all days are closer, half are further off.
           </p>
           <EstimateComparison gaugeId={report.gauge_id} day={day} />
         </>
