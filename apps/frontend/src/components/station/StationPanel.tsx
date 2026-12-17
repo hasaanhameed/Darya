@@ -2,7 +2,6 @@
 
 import { AffectedForecastTable } from "@/components/gauge-off/AffectedForecastTable";
 import { GaugeOffDetails } from "@/components/gauge-off/GaugeOffDetails";
-import { GaugeOffSwitch } from "@/components/gauge-off/GaugeOffSwitch";
 import { RiskBadge } from "@/components/reach/RiskBadge";
 import { StationReadings } from "@/components/station/StationReadings";
 import { DetailPanel } from "@/components/ui/DetailPanel";
@@ -22,12 +21,10 @@ interface StationPanelProps {
   node: RiverNode;
   state: NodeState | undefined;
   day: string;
-  canSwitchOff: boolean;
   /** The station whose gauge is switched off in the simulation, if any. */
   gaugeOff: RiverNode | null;
   gaugeOffReport: GaugeOffReport | undefined;
   gaugeOffError: Error | null;
-  onGaugeOffChange: (nodeId: string | null) => void;
   onSelectNode: (nodeId: string) => void;
   onClose: () => void;
 }
@@ -36,11 +33,9 @@ export function StationPanel({
   node,
   state,
   day,
-  canSwitchOff,
   gaugeOff,
   gaugeOffReport,
   gaugeOffError,
-  onGaugeOffChange,
   onSelectNode,
   onClose,
 }: StationPanelProps) {
@@ -60,13 +55,6 @@ export function StationPanel({
               : `FFC publishes no flood limits for ${node.name}.`}
         </p>
       </section>
-      {canSwitchOff && (
-        <GaugeOffSwitch
-          stationName={node.name}
-          isOff={isOff}
-          onChange={(off) => onGaugeOffChange(off ? node.id : null)}
-        />
-      )}
       {isOff && gaugeOffError && <p className="text-ink-2">{gaugeOffError.message}</p>}
       {isOff && !gaugeOffError && !gaugeOffReport && <Skeleton className="h-48 w-full" />}
       {isOff && gaugeOffReport && (
@@ -82,7 +70,7 @@ export function StationPanel({
           <AffectedForecastTable station={affected} />
         </section>
       )}
-      <StationReadings node={node} state={state} day={day} gaugeOff={gaugeOff?.id ?? null} />
+      <StationReadings node={node} state={state} day={day} gaugeOff={gaugeOff?.id ?? null} showFlow={!isOff} />
     </DetailPanel>
   );
 }

@@ -1,0 +1,28 @@
+import type { RiverNode } from "@/lib/api/types";
+
+interface GaugeOffSelectProps {
+  gauges: RiverNode[];
+  gaugeOff: string | null;
+  onChange: (gaugeOff: string | null) => void;
+}
+
+/** Picks the one gauge that is switched off in the simulation, or none. */
+export function GaugeOffSelect({ gauges, gaugeOff, onChange }: GaugeOffSelectProps) {
+  return (
+    <label className="flex items-center justify-between gap-2 border-t border-rule px-4 py-2">
+      Turn a gauge off
+      <select
+        value={gaugeOff ?? ""}
+        onChange={(event) => onChange(event.target.value || null)}
+        className="cursor-pointer rounded-control border border-rule-strong bg-sheet px-2 py-1 font-medium"
+      >
+        <option value="">None</option>
+        {gauges.map((gauge) => (
+          <option key={gauge.id} value={gauge.id}>
+            {gauge.name}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+}

@@ -1,5 +1,7 @@
 import { AffectedForecastTable } from "@/components/gauge-off/AffectedForecastTable";
-import { EstimateExplanation } from "@/components/gauge-off/EstimateExplanation";
+import { EstimateComparison } from "@/components/gauge-off/EstimateComparison";
+import { EstimateMethod } from "@/components/gauge-off/EstimateMethod";
+import { Disclosure } from "@/components/ui/Disclosure";
 import type { GaugeOffReport } from "@/lib/api/types";
 
 interface GaugeOffDetailsProps {
@@ -16,41 +18,43 @@ export function GaugeOffDetails({ report, gaugeName, day, onSelectNode }: GaugeO
   return (
     <>
       {report.estimate ? (
-        <EstimateExplanation stationId={report.gauge_id} stationName={gaugeName} estimate={report.estimate} day={day} />
+        <div className="flex flex-col gap-2">
+          <EstimateComparison gaugeId={report.gauge_id} day={day} />
+          <Disclosure summary="How the estimate is made">
+            <EstimateMethod stationName={gaugeName} estimate={report.estimate} />
+          </Disclosure>
+        </div>
       ) : (
         <p className="text-ink-2">There is no estimate for {gaugeName} on this day.</p>
       )}
 
-      <section className="flex flex-col gap-4">
-        <div>
-          <h3 className="font-semibold">What else this affects</h3>
-          <p className="text-ink-2">
-            No other gauge&apos;s reading changes. The forecasts below change because they use {gaugeName}&apos;s flow as an
-            input. &ldquo;No estimate&rdquo; means filling the gap with {gaugeName}&apos;s long-term average.
-          </p>
-        </div>
-        {below.map((station) => (
-          <div key={station.node_id}>
-            <h4 className="font-medium">
-              <button type="button" onClick={() => onSelectNode(station.node_id)} className="text-channel underline">
-                {station.name}
-              </button>
-              , next station downstream
-            </h4>
-            <AffectedForecastTable station={station} />
-          </div>
-        ))}
+      {below.map((station) => (
+        <section key={station.node_id}>
+          <h3 className="font-semibold">
+            Effect on{" "}
+            <button type="button" onClick={() => onSelectNode(station.node_id)} className="text-channel underline">
+              {station.name}
+            </button>
+            , next downstream
+          </h3>
+          <p className="text-ink-2">Its forecast uses {gaugeName}&apos;s flow, so it changes.</p>
+          <AffectedForecastTable station={station} />
+        </section>
+      ))}
+
+      <div className="flex flex-col gap-2">
         {itself && (
-          <div>
-            <h4 className="font-medium">{gaugeName}&apos;s own forecast</h4>
+          <Disclosure summary={`${gaugeName}'s own forecast`}>
             <AffectedForecastTable station={itself} />
-          </div>
+          </Disclosure>
         )}
-        <p className="text-ink-2">
-          Stations further down are not affected. Their forecasts read the next gauge on the river, which is still on and
-          has already measured the water that passed {gaugeName}.
-        </p>
-      </section>
+        <Disclosure summary="Why other stations don't change">
+          <p className="text-ink-2">
+            Their own gauges are still on. Forecasts further down read the next gauge on the river, which has already
+            measured the water that passed {gaugeName}.
+          </p>
+        </Disclosure>
+      </div>
     </>
   );
 }

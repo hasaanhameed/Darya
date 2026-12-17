@@ -6,7 +6,7 @@ import { useCallback, useState } from "react";
 
 import { AlertList } from "@/components/alerts/AlertList";
 import { RAIL_WIDTH, RailResizeHandle, useRailWidth } from "@/components/dashboard/RailResizeHandle";
-import { MapGaugeSwitches } from "@/components/gauge-off/MapGaugeSwitches";
+import { GaugeOffSelect } from "@/components/gauge-off/GaugeOffSelect";
 import { SimulationBar } from "@/components/gauge-off/SimulationBar";
 import { MapKey } from "@/components/legend/MapKey";
 import { ReachPanel } from "@/components/reach/ReachPanel";
@@ -74,9 +74,8 @@ export function Dashboard() {
   const changeDay = useCallback((nextDay: string) => setUrlParams({ day: nextDay }), [setUrlParams]);
   const selectReach = (reachId: string) => setUrlParams({ reach: reachId, station: null });
   const selectNode = (nodeId: string) => setUrlParams({ station: nodeId, reach: null });
-  const switchGaugeOff = (nodeId: string | null) => setUrlParams({ gauge_off: nodeId });
-  // From the map, switching a gauge off also opens its panel, which explains the estimate and the affected forecasts.
-  const switchGaugeOffFromMap = (nodeId: string | null) =>
+  // Switching a gauge off also opens its panel, which compares the estimate and shows the affected forecasts.
+  const switchGaugeOff = (nodeId: string | null) =>
     setUrlParams(nodeId ? { gauge_off: nodeId, station: nodeId, reach: null } : { gauge_off: null });
   const closePanel = () => setUrlParams({ reach: null, station: null });
 
@@ -90,7 +89,7 @@ export function Dashboard() {
   // While another gauge's report loads, the previous one is still held, so check whose it is.
   const report = gaugeOffReport.data?.gauge_id === gaugeOff ? gaugeOffReport.data : undefined;
   const affectedBelow = report?.affected.filter((station) => station.node_id !== gaugeOff) ?? [];
-  const switchableGauges = network.data?.nodes.filter((node) => simulatedGauges.data?.includes(node.id)) ?? [];
+  const switchableGauges = simulatedGauges.data?.flatMap((id) => nodes?.get(id) ?? []) ?? [];
   const stateOf = (nodeId: string) => states.data?.find((s) => s.node_id === nodeId);
 
   return (
@@ -175,7 +174,7 @@ export function Dashboard() {
                   Show satellite flood water
                 </label>
                 {switchableGauges.length > 0 && (
-                  <MapGaugeSwitches gauges={switchableGauges} gaugeOff={gaugeOff} onChange={switchGaugeOffFromMap} />
+                  <GaugeOffSelect gauges={switchableGauges} gaugeOff={gaugeOff} onChange={switchGaugeOff} />
                 )}
                 <Collapsible title="Key" defaultOpen={false}>
                   <MapKey risks={risks.data ?? []} reachCount={network.data.reaches.length} />
@@ -205,11 +204,9 @@ export function Dashboard() {
               node={selectedNode}
               state={stateOf(selectedNode.id)}
               day={day}
-              canSwitchOff={simulatedGauges.data?.includes(selectedNode.id) ?? false}
               gaugeOff={gaugeOffNode ?? null}
               gaugeOffReport={report}
               gaugeOffError={gaugeOffReport.error}
-              onGaugeOffChange={switchGaugeOff}
               onSelectNode={selectNode}
               onClose={closePanel}
             />

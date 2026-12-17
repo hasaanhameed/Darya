@@ -3,7 +3,7 @@ import { formatDay } from "@/lib/format/time";
 
 const thousands = (flow_cfs: number | null) => (flow_cfs === null ? "–" : Math.round(flow_cfs / 1000));
 
-/** One station's 3-day forecast with the gauge on, with Darya's estimate, and with no estimate. */
+/** One station's 3-day forecast with the gauge on, with Darya's estimate, and with its long-term average instead. */
 export function AffectedForecastTable({ station }: { station: AffectedStation }) {
   if (station.forecast.length === 0) {
     return <p className="text-ink-2">No forecast for {station.name} on this day, with the gauge on or off.</p>;
@@ -17,7 +17,7 @@ export function AffectedForecastTable({ station }: { station: AffectedStation })
             <th className="py-1 text-left font-medium">Forecast for</th>
             <th className="py-1 text-right font-medium">Gauge on</th>
             <th className="py-1 text-right font-medium">Off, with estimate</th>
-            <th className="py-1 text-right font-medium">Off, no estimate</th>
+            <th className="py-1 text-right font-medium">Off, long-term average</th>
             <th className="py-1 text-right font-medium">What happened</th>
           </tr>
         </thead>
@@ -36,7 +36,7 @@ export function AffectedForecastTable({ station }: { station: AffectedStation })
       <p className="mt-1 text-meta text-ink-2">
         Thousand cusecs. Typical error {lastDay.lead_days} days ahead over past flood seasons:{" "}
         {Math.round(lastDay.gauge_on_error_pct)}% with the gauge on, {Math.round(lastDay.estimated_error_pct)}% with the
-        estimate, {Math.round(lastDay.average_fill_error_pct)}% without it.
+        estimate, {Math.round(lastDay.average_fill_error_pct)}% with the gauge&apos;s long-term average instead.
       </p>
     </>
   );

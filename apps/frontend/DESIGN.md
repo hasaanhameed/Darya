@@ -88,15 +88,15 @@ Defined once in `src/app/globals.css` (Tailwind `@theme`). Never write raw hex i
 - **`/` (map dashboard):**
   - Header (48px), then a disclaimer line.
   - Left rail (272px by default, drag or arrow keys to resize from 220 to 480px, remembered per browser): collapsible "Active alerts" (with Low, Medium and High tabs) and "River system" sections. Each river in the schematic collapses too, and shows its highest risk when closed.
-  - A box at the top-left of the map holds the flood water switch and the key (closed by default).
+  - A box at the top-left of the map holds the flood water switch, the gauge-off choice and the key (closed by default).
   - The map fills the rest of the screen. The day slider runs along the bottom and sets the day for the whole page.
 - **Reach and station panels:** 360px wide, over the right side of the map.
   - The risk level is the focal point (29px/600, at the top).
   - Then the reasons, satellite flood water (reaches only), values with their dates, the threshold staff, the flow chart, rain, and the sources.
-- **Gauge-off simulation:** one on-off switch per supported gauge in the box on the map, and the same switch in that gauge's station panel. Switching a gauge off on the map opens its panel.
+- **Gauge-off simulation:** one "Turn a gauge off" choice in the box on the map, listing the supported gauges from upstream down. Choosing a gauge opens its panel.
   - A bar above the map names the switched-off gauge and turns it back on.
   - The station's marker is dashed and larger. It and the affected stations keep their labels at every zoom.
-  - The panel shows the estimate beside the hidden reading, a two-week chart and table of estimate against real readings, how the estimate is made, and the changed forecasts.
+  - The panel compares the estimate with the real readings and shows the forecast it changes downstream. Daily values, the method and the gauge's own forecast are closed until asked for. The usual readings, flow chart and forecast scores are left out, because they would repeat this.
 - **Text pages (`/results`, `/sources`):** one left-aligned column of headings, short text and plain tables.
 - **Tables (e.g. `/alerts`):** plain rows separated by hairlines. Show the category as a small color square plus its name. Rows have no left stripe and are not cards.
 - **Alignment:** everything is left-aligned. Numbers in table columns are right-aligned.
