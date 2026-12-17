@@ -65,3 +65,9 @@ def test_alert_when_the_flow_is_already_medium_even_if_it_is_forecast_to_fall():
 def test_alert_starts_at_the_low_limit():
     assert alerts_for(assess(flow_cfs=200_000, forecast=[])) == [("low", "Flow is at the Low flood level at Guddu.")]
     assert alerts_for(assess(flow_cfs=199_000, forecast=[])) == []
+
+
+def test_missing_forecast_gives_the_real_reason():
+    assert "past week are missing" in assess(forecast=[])["reasons"][1]
+    assert "FFC publishes no daily flows" in assess(forecast=[], skill_by_lead={})["reasons"][1]
+    assert "only cover July to October" in assess(forecast=[], day=dt.date(2022, 10, 31))["reasons"][1]

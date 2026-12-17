@@ -19,7 +19,7 @@ RAINFALL_SOURCE = "GPM IMERG Late (satellite)"
 def describe_models(models_by_lead: dict[int, str]) -> str:
     """One line naming the model behind the forecast, per lead where they differ."""
     if not models_by_lead:
-        return "No forecast: FFC publishes no daily flows here"
+        return "No forecast"
     names = set(models_by_lead.values())
     if len(names) == 1:
         return MODEL_DESCRIPTIONS[names.pop()]

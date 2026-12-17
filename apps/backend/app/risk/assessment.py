@@ -40,6 +40,15 @@ def skill_reason(node_name: str, peak: ForecastPoint, skill_by_lead: dict[int, f
             f"no change (skill {pnse:+.2f}; 0 means equal, 1 is perfect).")
 
 
+def no_forecast_reason(node_name: str, skill_by_lead: dict[int, float], day: dt.date) -> str:
+    """The same reasons as the station card (StationReadings.tsx)."""
+    if not skill_by_lead:
+        return f"No forecast for {node_name}: FFC publishes no daily flows for this site."
+    if (day.month, day.day) == (10, 31):
+        return f"No forecast for {node_name} on this day: forecasts only cover July to October."
+    return f"No forecast for {node_name} on this day: some readings from the past week are missing."
+
+
 def assess_reach(reach_id: str, node_name: str, limits: dict[str, float] | None, flow_cfs: float | None,
                  flow_3_days_ago_cfs: float | None, forecast: list[ForecastPoint], skill_by_lead: dict[int, float],
                  day: dt.date, assessed_at: dt.datetime) -> dict | None:
@@ -61,7 +70,7 @@ def assess_reach(reach_id: str, node_name: str, limits: dict[str, float] | None,
         peak_on, low, high = peak.target_on, peak.low_cfs, peak.high_cfs
     else:
         peak, peak_category, peak_on, low, high = None, category, day, flow_cfs, flow_cfs
-        reasons.append(f"No forecast for {node_name}: FFC publishes no daily flows here.")
+        reasons.append(no_forecast_reason(node_name, skill_by_lead, day))
 
     if rank(peak_category) > rank(category):
         reasons.append(f"The forecast passes the {CATEGORY_LABEL[peak_category]} limit for {node_name} "
