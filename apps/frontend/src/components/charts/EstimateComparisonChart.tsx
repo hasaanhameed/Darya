@@ -25,8 +25,8 @@ export function EstimateComparisonChart({ days }: { days: ComparisonDay[] }) {
   return (
     <figure className="flex flex-col gap-2">
       <ul className="flex flex-wrap gap-x-4 gap-y-1 text-meta text-ink-2">
-        <LineKey label="Darya's estimate" stroke="var(--color-channel)" dash="5 4" />
-        <LineKey label="Real reading" stroke="var(--color-ink)" />
+        <LineKey label="Estimate" stroke="var(--color-channel)" dash="5 4" />
+        <LineKey label="Actual" stroke="var(--color-ink)" />
       </ul>
       <div className="h-48">
         <ResponsiveContainer width="100%" height="100%">
@@ -78,7 +78,7 @@ function ComparisonTooltip({ active, payload }: TooltipContentProps) {
   return (
     <ChartTooltipBox title={formatDay(day.date)}>
       <div>Estimate {formatCfs(day.estimated_cfs)} cusecs</div>
-      <div>{day.measured_cfs === null ? "No real reading" : `Real reading ${formatCfs(day.measured_cfs)} cusecs`}</div>
+      <div>{day.measured_cfs === null ? "No actual reading" : `Actual ${formatCfs(day.measured_cfs)} cusecs`}</div>
     </ChartTooltipBox>
   );
 }

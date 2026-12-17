@@ -15,12 +15,10 @@ interface StationReadingsProps {
   state: NodeState | undefined;
   day: string;
   gaugeOff: string | null;
-  /** False when the gauge is switched off: the panel already compares its flow above. */
-  showFlow?: boolean;
 }
 
 /** Everything known about the water at one station: readings, flood limits, flow chart and rain. */
-export function StationReadings({ node, state, day, gaugeOff, showFlow = true }: StationReadingsProps) {
+export function StationReadings({ node, state, day, gaugeOff }: StationReadingsProps) {
   const series = useNodeSeries(node.id, day, gaugeOff);
   const inflow = state?.inflow_cfs;
   const forecast = series.data?.forecast ?? [];
@@ -31,40 +29,38 @@ export function StationReadings({ node, state, day, gaugeOff, showFlow = true }:
 
   return (
     <>
-      {showFlow && (
-        <section>
-          <h3 className="font-semibold">
-            At {node.name} on {formatDay(day)}
-          </h3>
-          {readings.length > 0 ? (
-            <table className="mt-1 w-full tabular-nums">
-              <thead className="sr-only">
-                <tr>
-                  <th>Measure</th>
-                  <th>Value</th>
-                  <th>Updated</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-rule">
-                <ValueRow label="Flow in" reading={inflow} unit="cusecs" format={formatCfs} />
-                <ValueRow label="Flow out" reading={state?.outflow_cfs} unit="cusecs" format={formatCfs} />
-                <ValueRow label="Water level" reading={state?.level_ft} unit="ft" format={formatFt} />
-              </tbody>
-            </table>
-          ) : (
-            <p className="mt-1 text-ink-2">No readings for {node.name} on this day.</p>
-          )}
-          {inflow?.kind === "modelled" && (
-            <p className="mt-2 text-ink-2">
-              No gauge data here. This flow is a computer model&apos;s estimate, and it can miss flood peaks.
-            </p>
-          )}
-          {inflow?.kind === "estimated" && (
-            <p className="mt-2 text-ink-2">This gauge is off in the simulation. The flow is Darya&apos;s estimate.</p>
-          )}
-          {node.flow_note && <p className="mt-2 text-ink-2">{node.flow_note}</p>}
-        </section>
-      )}
+      <section>
+        <h3 className="font-semibold">
+          At {node.name} on {formatDay(day)}
+        </h3>
+        {readings.length > 0 ? (
+          <table className="mt-1 w-full tabular-nums">
+            <thead className="sr-only">
+              <tr>
+                <th>Measure</th>
+                <th>Value</th>
+                <th>Updated</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-rule">
+              <ValueRow label="Flow in" reading={inflow} unit="cusecs" format={formatCfs} />
+              <ValueRow label="Flow out" reading={state?.outflow_cfs} unit="cusecs" format={formatCfs} />
+              <ValueRow label="Water level" reading={state?.level_ft} unit="ft" format={formatFt} />
+            </tbody>
+          </table>
+        ) : (
+          <p className="mt-1 text-ink-2">No readings for {node.name} on this day.</p>
+        )}
+        {inflow?.kind === "modelled" && (
+          <p className="mt-2 text-ink-2">
+            No gauge data here. This flow is a computer model&apos;s estimate, and it can miss flood peaks.
+          </p>
+        )}
+        {inflow?.kind === "estimated" && (
+          <p className="mt-2 text-ink-2">This gauge is off in the simulation. The flow is Darya&apos;s estimate.</p>
+        )}
+        {node.flow_note && <p className="mt-2 text-ink-2">{node.flow_note}</p>}
+      </section>
 
       {inflow && node.flood_limits && (
         <section>
@@ -77,15 +73,15 @@ export function StationReadings({ node, state, day, gaugeOff, showFlow = true }:
         </section>
       )}
 
-      {showFlow && series.isPending && <Skeleton className="h-48 w-full" />}
+      {series.isPending && <Skeleton className="h-48 w-full" />}
       {series.isError && <p className="text-ink-2">{series.error.message}</p>}
-      {showFlow && series.data && series.data.observed.length > 0 && (
+      {series.data && series.data.observed.length > 0 && (
         <section>
           <h3 className="mb-2 font-semibold">Flow, past 2 weeks and 3-day forecast</h3>
           <TimeSeriesWithBand series={series.data} />
         </section>
       )}
-      {showFlow && series.data && <ForecastSkillTable skill={series.data.skill} />}
+      {series.data && <ForecastSkillTable skill={series.data.skill} />}
       {series.data && series.data.rainfall.length > 0 && (
         <section>
           <h3 className="font-semibold">Rain upstream, mm per day</h3>

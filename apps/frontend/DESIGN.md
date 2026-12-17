@@ -88,7 +88,7 @@ Defined once in `src/app/globals.css` (Tailwind `@theme`). Never write raw hex i
 - **`/` (map dashboard):**
   - Header (48px), then a disclaimer line.
   - Left rail (272px by default, drag or arrow keys to resize from 220 to 480px, remembered per browser): collapsible "Active alerts" (with Low, Medium and High tabs) and "River system" sections. Each river in the schematic collapses too, and shows its highest risk when closed.
-  - A box at the top-left of the map holds the flood water switch, the gauge-off choice and the key (closed by default).
+  - A box at the top-left of the map holds the gauge-off choice and the key (closed by default).
   - The map fills the rest of the screen. The day slider runs along the bottom and sets the day for the whole page.
 - **Reach and station panels:** 360px wide, over the right side of the map.
   - The risk level is the focal point (29px/600, at the top).
@@ -96,7 +96,7 @@ Defined once in `src/app/globals.css` (Tailwind `@theme`). Never write raw hex i
 - **Gauge-off simulation:** one "Turn a gauge off" choice in the box on the map, listing the supported gauges from upstream down. Choosing a gauge opens its panel.
   - A bar above the map names the switched-off gauge and turns it back on.
   - The station's marker is dashed and larger. It and the affected stations keep their labels at every zoom.
-  - The panel compares the estimate with the real readings and shows the forecast it changes downstream. Daily values, the method and the gauge's own forecast are closed until asked for. The usual readings, flow chart and forecast scores are left out, because they would repeat this.
+  - The panel shows only the estimate against the actual flow (the day, then two weeks as a chart) and the forecast it changes downstream. Nothing else goes here: the method and long-term errors are on `/results`.
 - **Text pages (`/results`, `/sources`):** one left-aligned column of headings, short text and plain tables.
 - **Tables (e.g. `/alerts`):** plain rows separated by hairlines. Show the category as a small color square plus its name. Rows have no left stripe and are not cards.
 - **Alignment:** everything is left-aligned. Numbers in table columns are right-aligned.
@@ -104,7 +104,7 @@ Defined once in `src/app/globals.css` (Tailwind `@theme`). Never write raw hex i
 ## Map
 - **Basemap:** OpenFreeMap Positron, tinted with `map-land` and `map-water`, with place names faded. Rivers and risk colors are the only strong color on the map.
 - **Reaches:** lines colored by risk, 4px wide (6px when selected). Solid when based on a gauge reading, dashed when based on modelled or estimated flow. A thin `sheet` edge keeps every risk color clear of the land. An invisible 16px line on top gives a bigger click target.
-- **Flood water:** a solid `flood` band under the reach line. It gets wider with the flooded area.
+- **Flood water:** a solid `flood` band under the reach line. It gets wider with the flooded area. Always shown, and explained in the key.
 - **Node markers:** small custom shapes by type, in `ink` on `sheet`.
 
 | Node type | Shape |

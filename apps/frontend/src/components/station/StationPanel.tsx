@@ -45,16 +45,18 @@ export function StationPanel({
   const affected = isOff ? undefined : gaugeOffReport?.affected.find((station) => station.node_id === node.id);
   return (
     <DetailPanel title={node.name} subtitle={`${TYPE_LABEL[node.type]}, ${node.river} river`} onClose={onClose}>
-      <section className="flex flex-col gap-1">
-        <RiskBadge category={category} />
-        <p className="text-ink-2">
-          {category
-            ? `${isOff ? "Darya's estimate of the flow" : "The flow"} on this day, compared with the FFC flood limits.`
-            : node.flood_limits
-              ? "There is no flow reading on this day."
-              : `FFC publishes no flood limits for ${node.name}.`}
-        </p>
-      </section>
+      {!isOff && (
+        <section className="flex flex-col gap-1">
+          <RiskBadge category={category} />
+          <p className="text-ink-2">
+            {category
+              ? "The flow on this day, compared with the FFC flood limits."
+              : node.flood_limits
+                ? "There is no flow reading on this day."
+                : `FFC publishes no flood limits for ${node.name}.`}
+          </p>
+        </section>
+      )}
       {isOff && gaugeOffError && <p className="text-ink-2">{gaugeOffError.message}</p>}
       {isOff && !gaugeOffError && !gaugeOffReport && <Skeleton className="h-48 w-full" />}
       {isOff && gaugeOffReport && (
@@ -63,14 +65,10 @@ export function StationPanel({
       {affected && gaugeOff && (
         <section>
           <h3 className="font-semibold">Forecast with the {gaugeOff.name} gauge off</h3>
-          <p className="text-ink-2">
-            {node.name}&apos;s own gauge still works. Its forecast also uses {gaugeOff.name}&apos;s flow, so it now runs on
-            Darya&apos;s estimate of that.
-          </p>
           <AffectedForecastTable station={affected} />
         </section>
       )}
-      <StationReadings node={node} state={state} day={day} gaugeOff={gaugeOff?.id ?? null} showFlow={!isOff} />
+      {!isOff && <StationReadings node={node} state={state} day={day} gaugeOff={gaugeOff?.id ?? null} />}
     </DetailPanel>
   );
 }
