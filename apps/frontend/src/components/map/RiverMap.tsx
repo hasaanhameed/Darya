@@ -3,7 +3,7 @@
 import "maplibre-gl/dist/maplibre-gl.css";
 
 import { setWorkerUrl, type ExpressionSpecification } from "maplibre-gl";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Map, {
   AttributionControl,
   Layer,
@@ -92,6 +92,11 @@ export default function RiverMap({
   const [cursor, setCursor] = useState("");
   const [zoom, setZoom] = useState(0);
 
+  // Next.js keeps this page hidden, not unmounted, while another page is open. Coming back builds a new map but
+  // leaves the markers on the old one, so a new key on leaving makes the map and markers start again together.
+  const [mapKey, setMapKey] = useState(0);
+  useEffect(() => () => setMapKey((key) => key + 1), []);
+
   const reachLines = useMemo(() => {
     const riskByReach = new globalThis.Map(risks.map((r) => [r.reach_id, r]));
     const waterByReach = new globalThis.Map((water ?? []).map((w) => [w.reach_id, w]));
@@ -122,6 +127,7 @@ export default function RiverMap({
 
   return (
     <Map
+      key={mapKey}
       initialViewState={{ bounds: NETWORK_BOUNDS, fitBoundsOptions: { padding: 32 } }}
       mapStyle={BASEMAP_STYLE}
       onLoad={tintBasemap}
