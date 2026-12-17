@@ -2,13 +2,14 @@
 
 import "maplibre-gl/dist/maplibre-gl.css";
 
-import { setWorkerUrl, type ExpressionSpecification } from "maplibre-gl";
-import { useEffect, useMemo, useState } from "react";
+import { setWorkerUrl, type ExpressionSpecification, type VectorTileSource } from "maplibre-gl";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Map, {
   AttributionControl,
   Layer,
   Marker,
   Source,
+  type ErrorEvent,
   type MapEvent,
   type MapLayerMouseEvent,
 } from "react-map-gl/maplibre";
@@ -23,6 +24,10 @@ setWorkerUrl(new URL("maplibre-gl/dist/maplibre-gl-worker.mjs", import.meta.url)
 
 // Muted, free basemap with no API key (ADR-010).
 const BASEMAP_STYLE = "https://tiles.openfreemap.org/styles/positron";
+// The source inside that style with the borders, water and place names.
+const BASEMAP_SOURCE_ID = "openmaptiles";
+const BASEMAP_SOURCE_URL = "https://tiles.openfreemap.org/planet";
+const BASEMAP_RETRY_MS = 3000;
 
 // Node names appear once the map is zoomed in enough for them not to overlap.
 const LABEL_MIN_ZOOM = 6.5;
@@ -102,6 +107,24 @@ export default function RiverMap({
   const [mapKey, setMapKey] = useState(0);
   useEffect(() => () => setMapKey((key) => key + 1), []);
 
+  // MapLibre never asks again for a basemap file that failed, so one dropped request would leave the map blank.
+  const basemapRetry = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(basemapRetry.current), []);
+
+  function retryBasemap(event: ErrorEvent) {
+    console.error(event.error);
+    const map = event.target;
+    const styleFailed = !map.getStyle();
+    const sourceFailed = "sourceId" in event && event.sourceId === BASEMAP_SOURCE_ID;
+    if (!styleFailed && !sourceFailed) return;
+
+    clearTimeout(basemapRetry.current);
+    basemapRetry.current = setTimeout(() => {
+      if (styleFailed) setMapKey((key) => key + 1);
+      else map.getSource<VectorTileSource>(BASEMAP_SOURCE_ID)?.setUrl(BASEMAP_SOURCE_URL);
+    }, BASEMAP_RETRY_MS);
+  }
+
   const reachLines = useMemo(() => {
     const riskByReach = new globalThis.Map(risks.map((r) => [r.reach_id, r]));
     const waterByReach = new globalThis.Map(water.map((w) => [w.reach_id, w]));
@@ -136,6 +159,7 @@ export default function RiverMap({
       initialViewState={{ bounds: NETWORK_BOUNDS, fitBoundsOptions: { padding: 32 } }}
       mapStyle={BASEMAP_STYLE}
       onLoad={tintBasemap}
+      onError={retryBasemap}
       interactiveLayerIds={["reach-hit"]}
       onClick={handleClick}
       onMouseEnter={() => setCursor("pointer")}
@@ -195,12 +219,12 @@ export default function RiverMap({
               title={node.name}
               className="relative block cursor-pointer p-1.5"
             >
-              <NodeShape type={node.type} size={isOff ? 30 : 12} isOff={isOff} />
+              <NodeShape type={node.type} size={isOff ? 22 : 12} isOff={isOff} />
               {(zoom >= LABEL_MIN_ZOOM || node.id === selectedNodeId || simulationNote) && (
                 // The switched-off label goes on the left, where the station panel can't cover it.
                 <span
-                  className={`absolute top-1/2 -translate-y-1/2 rounded-control whitespace-nowrap ${
-                    isOff ? "right-full mr-1 bg-ink px-2 py-0.5 font-semibold text-sheet" : "left-full ml-1 bg-sheet/90 px-1 text-meta font-medium text-ink"
+                  className={`absolute top-1/2 -translate-y-1/2 rounded-control bg-sheet/90 px-1 text-meta font-medium whitespace-nowrap text-ink ${
+                    isOff ? "right-full mr-1" : "left-full ml-1"
                   }`}
                 >
                   {node.name}

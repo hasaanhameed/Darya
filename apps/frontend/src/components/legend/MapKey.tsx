@@ -59,7 +59,7 @@ export function MapKey({ risks, reachCount }: { risks: ReachRisk[]; reachCount: 
             </li>
           ))}
           <li className="flex items-center gap-1.5">
-            <NodeShape type="gauge" size={14} isOff />
+            <NodeShape type="gauge" size={12} isOff />
             Gauge switched off
           </li>
         </ul>

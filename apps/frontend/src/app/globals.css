@@ -36,6 +36,8 @@
   --color-risk-exceptional: #672514;
   --color-not-assessed: #7a848b;
 
+  --color-gauge-off: #e0162b;
+
   --font-sans: var(--font-plex-sans), system-ui, sans-serif;
 
   /* Type scale, ratio 1.2 */
