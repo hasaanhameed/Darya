@@ -1,12 +1,14 @@
 "use client";
 
 import { PauseIcon, PlayIcon } from "@phosphor-icons/react";
+import { useIsFetching } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 
 import type { Timeline } from "@/lib/api/types";
 import { addDays, daysBetween, formatDay } from "@/lib/format/time";
 
-const PLAY_STEP_MS = 900;
+// How long Play shows each day once its data has loaded.
+const PLAY_STEP_MS = 600;
 
 interface TimeSliderProps {
   timeline: Timeline;
@@ -14,19 +16,21 @@ interface TimeSliderProps {
   onChange: (day: string) => void;
 }
 
-/** Picks the day the whole dashboard shows. Play steps through the days one by one. */
+/** Picks the day the whole dashboard shows. Play steps through the days, waiting for each one to load. */
 export function TimeSlider({ timeline, day, onChange }: TimeSliderProps) {
   const [playing, setPlaying] = useState(false);
   const isLastDay = day >= timeline.last_day;
+  const isLoading = useIsFetching() > 0;
 
   useEffect(() => {
-    if (!playing) return;
+    // Without waiting, a slow API would leave the map on an old day while the slider runs ahead.
+    if (!playing || isLoading) return;
     const timer = setTimeout(() => {
       if (isLastDay) setPlaying(false);
       else onChange(addDays(day, 1));
     }, PLAY_STEP_MS);
     return () => clearTimeout(timer);
-  }, [playing, isLastDay, day, onChange]);
+  }, [playing, isLoading, isLastDay, day, onChange]);
 
   function togglePlay() {
     if (!playing && isLastDay) onChange(timeline.first_day); // play again from the start
