@@ -27,7 +27,7 @@ export function GaugeOffDetails({ report, gaugeName, day, onSelectNode }: GaugeO
             <button type="button" onClick={() => onSelectNode(station.node_id)} className="text-channel underline">
               {station.name}
             </button>{" "}
-            forecast
+            forecast, next 3 days
           </h3>
           <AffectedForecastTable station={station} />
         </section>
