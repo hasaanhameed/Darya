@@ -434,7 +434,7 @@ This is a log of significant technical decisions, kept as lightweight ADRs.
   - **Served model:** for each season, an inner leave-one-season-out on the other seasons decides ridge or persistence (ridge only if its pNSE there is above 0). The same inner run gives the 80% range (10th–90th percentile of truth ÷ forecast).
   - **Storage:** two tables, `forecasts` (one row per node, issue day and lead) and `forecast_skill` (pNSE against persistence, range coverage overall and on flood days, per node and lead). Built by `python -m scripts.build_forecasts`, which replaces both.
 - Consequences:
-  - Skill shown in the UI is the served forecast's measured pNSE, including negative values. Flood-day range coverage is about 62–65%, not 80%, and is shown.
+  - The Model performance page shows the served forecast's median pNSE. The per-station scores, including negative ones, are in `forecast_skill` and the API but no longer on the station card. Flood-day range coverage is about 62–65%, not 80%.
   - Forecasts exist only for Jul–Oct of the FFC seasons. The 2022 replay (ADR-054) is covered; live forecasting is not built.
 
 ## ADR-054: The dashboard replays the 2022 flood season from memory

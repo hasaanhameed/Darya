@@ -2,11 +2,10 @@
 
 import { DailyBars } from "@/components/charts/DailyBars";
 import { TimeSeriesWithBand } from "@/components/charts/TimeSeriesWithBand";
-import { ForecastSkillTable } from "@/components/station/ForecastSkillTable";
 import { ThresholdStaff } from "@/components/station/ThresholdStaff";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { useNodeSeries } from "@/lib/api/hooks";
-import type { NodeState, Reading, RiverNode } from "@/lib/api/types";
+import type { NodeSeries, NodeState, Reading, RiverNode } from "@/lib/api/types";
 import { formatDay, formatObservedAt } from "@/lib/format/time";
 import { formatCfs, formatFt } from "@/lib/format/units";
 
@@ -79,9 +78,11 @@ export function StationReadings({ node, state, day, gaugeOff }: StationReadingsP
         <section>
           <h3 className="mb-2 font-semibold">Flow, past 2 weeks and 3-day forecast</h3>
           <TimeSeriesWithBand series={series.data} />
+          {series.data.forecast.length === 0 && (
+            <p className="mt-2 text-ink-2">{noForecastReason(series.data, day)}</p>
+          )}
         </section>
       )}
-      {series.data && <ForecastSkillTable skill={series.data.skill} />}
       {series.data && series.data.rainfall.length > 0 && (
         <section>
           <h3 className="font-semibold">Rain upstream, mm per day</h3>
@@ -95,6 +96,13 @@ export function StationReadings({ node, state, day, gaugeOff }: StationReadingsP
       {sources.size > 0 && <p className="text-meta text-ink-3">Station sources: {[...sources].join(", ")}.</p>}
     </>
   );
+}
+
+/** Forecasts need FFC flows, a full week of readings here and just upstream, and a target day in July to October. */
+function noForecastReason(series: NodeSeries, day: string): string {
+  if (series.skill.length === 0) return "No forecast here: FFC publishes no daily flows for this site.";
+  if (day.endsWith("-10-31")) return "No forecast on this day: forecasts only cover July to October.";
+  return "No forecast on this day: some readings from the past week are missing.";
 }
 
 interface ValueRowProps {

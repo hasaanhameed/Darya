@@ -125,7 +125,7 @@ export default function ResultsPage() {
         <p className="max-w-2xl text-ink-2">
           It works best on the lower Indus, where the flow arriving from upstream gauges sets what comes next: Sukkur
           scores about 0.5 and Guddu up to 0.5. It does worse than &ldquo;no change&rdquo; at Islam, Kotri and Trimmu, and
-          badly at Taunsa 2 and 3 days ahead. Each station&apos;s own scores are shown in its panel on the map.
+          badly at Taunsa 2 and 3 days ahead.
         </p>
       </TextSection>
 

@@ -60,7 +60,9 @@ export function TimeSeriesWithBand({ series }: { series: NodeSeries }) {
     <figure className="flex flex-col gap-2">
       <ul className="flex flex-wrap gap-x-4 gap-y-1 text-meta text-ink-2">
         <LineKey label={FLOW_LABEL[series.kind]} stroke="var(--color-channel)" />
-        <LineKey label="Forecast, likely range shaded" stroke="var(--color-channel)" dash="5 4" />
+        {series.forecast.length > 0 && (
+          <LineKey label="Forecast, likely range shaded" stroke="var(--color-channel)" dash="5 4" />
+        )}
         {series.outcome.length > 0 && <LineKey label="What happened" stroke="var(--color-ink)" />}
       </ul>
       <div className="h-48">
@@ -93,9 +95,7 @@ export function TimeSeriesWithBand({ series }: { series: NodeSeries }) {
           </ComposedChart>
         </ResponsiveContainer>
       </div>
-      <figcaption className="text-meta text-ink-2">
-        Thousand cusecs. The upright line is the day shown. Model: {series.model}.
-      </figcaption>
+      <figcaption className="text-meta text-ink-2">Thousand cusecs.</figcaption>
     </figure>
   );
 }

@@ -59,6 +59,7 @@ An independent review checked the planned sources (table in `docs/DATA.md`). Not
 - **For the later water-detection model,** consider Kuro Siwo, which is much larger than Sen1Floods11.
 
 ## Log
+- **2026-12-17** (Rohail): Simpler station card: the forecast score table is gone (overall scores stay on Model performance), and days without a forecast now give the real reason. Guddu has no forecast on 54 of the 123 replay days, Trimmu 48 and Khanki 45.
 - **2026-12-17** (Rohail): Gauge-off simulation on the map (ADR-056): switch off Taunsa, Guddu or Sukkur from the box on the map to compare Darya's estimate with the real readings and see the forecasts it changes. Run `python -m scripts.build_gauge_off` once, then restart the API.
 - **2026-12-17** (Rohail): Ran experiment V1 on 2022 and 2023. It **failed** its pass rule: the four upper gauges can't stand in for Guddu and Sukkur. Report: `apps/backend/experiments/reports/V1/REPORT.md`.
 - **2026-12-17** (Rohail): Dashboard fixes on top of the demo MVP: Play now waits for each day to load (the map could stay on an old day while the slider ran ahead), and alerts cover every reach at the Low flood level or above, in Low, Medium and High tabs (ADR-055). `/results` is now titled "Model performance", and the PMD-FFD links are gone. Station markers no longer vanish after visiting another page.
