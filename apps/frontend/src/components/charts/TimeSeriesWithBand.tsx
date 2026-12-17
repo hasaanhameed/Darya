@@ -63,7 +63,7 @@ export function TimeSeriesWithBand({ series }: { series: NodeSeries }) {
         {series.forecast.length > 0 && (
           <LineKey label="Forecast, likely range shaded" stroke="var(--color-channel)" dash="5 4" />
         )}
-        {series.outcome.length > 0 && <LineKey label="What happened" stroke="var(--color-ink)" />}
+        {series.outcome.length > 0 && <LineKey label="Actual" stroke="var(--color-ink)" />}
       </ul>
       <div className="h-48">
         <ResponsiveContainer width="100%" height="100%">
@@ -112,7 +112,7 @@ function FlowTooltip({ active, payload }: TooltipContentProps) {
           <div className="text-ink-2">
             Range {formatCfs(row.band[0] * 1000)} to {formatCfs(row.band[1] * 1000)} cusecs
           </div>
-          {row.outcome !== undefined && <div>What happened {formatCfs(row.outcome * 1000)} cusecs</div>}
+          {row.outcome !== undefined && <div>Actual {formatCfs(row.outcome * 1000)} cusecs</div>}
         </>
       )}
     </ChartTooltipBox>

@@ -19,8 +19,9 @@ It should feel **calm and exact, like a control-room schematic**.
   - A solid marker shows the current flow, and a hollow marker shows the forecast peak.
 
 ## Logo
-- **Waterline wordmark.** "Darya" in IBM Plex Sans 600, with a wavy water level about a third of the way up the letters. Above the line is `deep-ink`, a thin crest band at the surface is `#8FD0FF`, and the water below is `#3B9EF0`. It is drawn for the `deep` header.
+- **Waterline wordmark.** "Darya" in IBM Plex Sans 600, with a wavy water level about halfway up the letters. Above the line is white, a thin crest band at the surface is `#7DEBFF`, and the water below is `#12A9FF`. It is drawn for the `deep` header.
 - **Files.** `public/darya-wordmark.svg` (header) and `src/app/icon.svg` (tab icon: a waterline "D" on a `deep` tile). The letters are outlines, so the logo does not depend on the font loading.
+- **Size.** 106 × 45px in the header. The file has space above the letters, so the capital "D" (not the tail of the "y") is centred in the header and lines up with the menu.
 - The two logo blues belong to the logo only. Never use them in the UI.
 
 ## Color tokens
@@ -41,6 +42,7 @@ Defined once in `src/app/globals.css` (Tailwind `@theme`). Never write raw hex i
 | `shallows` | `#E3EBF0` | Left rail, reach panel header |
 | `shallows-2` / `shallows-3` | `#D3DFE7` / `#C6D5E0` | Section header bars, hover. Only `ink` and `ink-2` text on these |
 | `not-assessed` | `#7A848B` | Reaches with no reading or no FFD limits. Never show these as Normal |
+| `gauge-off` | `#E0162B` | **Switched-off gauge only**: its marker on the map and in the key |
 | `flood` | `#82ACCB` | Satellite flood water on the map |
 | `map-land` / `map-water` | `#D3D0C0` / `#9DBFD6` | Basemap tint (copied as hex in `RiverMap`) |
 
@@ -91,16 +93,16 @@ Defined once in `src/app/globals.css` (Tailwind `@theme`). Never write raw hex i
 
 ## Layout
 - **`/` (map dashboard):**
-  - Header (48px), then a disclaimer line.
+  - Header (56px), then a disclaimer line.
   - Left rail (272px by default, drag or arrow keys to resize from 220 to 480px, remembered per browser): collapsible "Active alerts" (with Low, Medium and High tabs) and "River system" sections. Each river in the schematic collapses too, and shows its highest risk when closed.
   - A box at the top-left of the map holds the gauge-off choice and the key (closed by default).
   - The map fills the rest of the screen. The day slider runs along the bottom and sets the day for the whole page.
 - **Reach and station panels:** 360px wide, over the right side of the map.
   - The risk level is the focal point (29px/600, at the top).
-  - Then the reasons, satellite flood water (reaches only), values with their dates, the threshold staff, the flow chart, rain, and the sources.
+  - Then the reasons, satellite flood water (reaches only), values with their dates, the threshold staff, the next 3 days as numbers (forecast, actual, difference), the flow chart, rain, and the sources.
 - **Gauge-off simulation:** one "Turn a gauge off" choice in the box on the map, listing the 19 FFC gauges by river, upstream first. Choosing a gauge opens its panel.
   - A bar above the map names the switched-off gauge and turns it back on.
-  - The station's marker is a 30px `ink` disc with a `sheet` cross, and its label is white on `ink`, so it is the strongest mark on the map. It and the affected stations keep their labels at every zoom.
+  - The station's marker is a 22px `gauge-off` red circle. It and the affected stations keep their labels at every zoom.
   - The panel starts with the estimate's typical error. Below that it shows only the estimate against the actual flow (the day, then two weeks as a chart) and the forecast it changes downstream. Nothing else goes here: the method and all results are on `/results`.
 - **Text pages (`/results`, `/sources`):** one left-aligned column of headings, short text and plain tables.
 - **Tables (e.g. `/alerts`):** plain rows separated by hairlines. Show the category as a small color square plus its name. Rows have no left stripe and are not cards.

@@ -68,7 +68,15 @@ export function StationPanel({
           <AffectedForecastTable station={affected} />
         </section>
       )}
-      {!isOff && <StationReadings node={node} state={state} day={day} gaugeOff={gaugeOff?.id ?? null} />}
+      {!isOff && (
+        <StationReadings
+          node={node}
+          state={state}
+          day={day}
+          gaugeOff={gaugeOff?.id ?? null}
+          showForecastTable={!affected}
+        />
+      )}
     </DetailPanel>
   );
 }

@@ -2,6 +2,7 @@
 
 import { DailyBars } from "@/components/charts/DailyBars";
 import { TimeSeriesWithBand } from "@/components/charts/TimeSeriesWithBand";
+import { ForecastTable } from "@/components/station/ForecastTable";
 import { ThresholdStaff } from "@/components/station/ThresholdStaff";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { useNodeSeries } from "@/lib/api/hooks";
@@ -14,10 +15,12 @@ interface StationReadingsProps {
   state: NodeState | undefined;
   day: string;
   gaugeOff: string | null;
+  /** False when the panel already shows this forecast in the gauge-off comparison. */
+  showForecastTable?: boolean;
 }
 
 /** Everything known about the water at one station: readings, flood limits, flow chart and rain. */
-export function StationReadings({ node, state, day, gaugeOff }: StationReadingsProps) {
+export function StationReadings({ node, state, day, gaugeOff, showForecastTable = true }: StationReadingsProps) {
   const series = useNodeSeries(node.id, day, gaugeOff);
   const inflow = state?.inflow_cfs;
   const forecast = series.data?.forecast ?? [];
@@ -74,13 +77,22 @@ export function StationReadings({ node, state, day, gaugeOff }: StationReadingsP
 
       {series.isPending && <Skeleton className="h-48 w-full" />}
       {series.isError && <p className="text-ink-2">{series.error.message}</p>}
+      {series.data && showForecastTable && (
+        <section>
+          <h3 className="font-semibold">Next 3 days, cusecs</h3>
+          {series.data.forecast.length > 0 ? (
+            <ForecastTable series={series.data} />
+          ) : (
+            <p className="mt-1 text-ink-2">{noForecastReason(series.data, day)}</p>
+          )}
+        </section>
+      )}
       {series.data && series.data.observed.length > 0 && (
         <section>
-          <h3 className="mb-2 font-semibold">Flow, past 2 weeks and 3-day forecast</h3>
+          <h3 className="mb-2 font-semibold">
+            {series.data.forecast.length > 0 ? "Flow, past 2 weeks and 3-day forecast" : "Flow, past 2 weeks"}
+          </h3>
           <TimeSeriesWithBand series={series.data} />
-          {series.data.forecast.length === 0 && (
-            <p className="mt-2 text-ink-2">{noForecastReason(series.data, day)}</p>
-          )}
         </section>
       )}
       {series.data && series.data.rainfall.length > 0 && (
