@@ -8,8 +8,11 @@ interface ThresholdStaffProps {
 }
 
 const HEIGHT = 220;
-const BAR_X = 22;
+const BAR_X = 36;
 const BAR_WIDTH = 10;
+// The two markers sit side by side, so neither hides the other when the flow is close to the forecast peak.
+const FLOW_MARKER_X = BAR_X - 3;
+const PEAK_MARKER_X = FLOW_MARKER_X - 14;
 
 /**
  * A vertical gauge staff showing the site's FFC flood limits, like the painted staff at a barrage.
@@ -34,9 +37,9 @@ export function ThresholdStaff({ limits, flow_kcfs, peak_kcfs }: ThresholdStaffP
   return (
     <figure className="flex flex-col gap-2">
       <svg
-        width="150"
+        width="164"
         height={HEIGHT + 8}
-        viewBox={`0 -4 150 ${HEIGHT + 8}`}
+        viewBox={`0 -4 164 ${HEIGHT + 8}`}
         role="img"
         aria-label={`FFC flood limits. Flow ${Math.round(flow_kcfs)} thousand cusecs${
           peak_kcfs ? `, forecast peak ${Math.round(peak_kcfs)} thousand cusecs` : ""
@@ -63,13 +66,13 @@ export function ThresholdStaff({ limits, flow_kcfs, peak_kcfs }: ThresholdStaffP
         ))}
         {/* Day shown: solid pointer */}
         <path
-          d={`M ${BAR_X - 3} ${y(flow_kcfs)} l -9 -6 v 12 z`}
+          d={`M ${FLOW_MARKER_X} ${y(flow_kcfs)} l -9 -6 v 12 z`}
           fill="var(--color-ink)"
         />
         {/* Forecast peak: hollow pointer */}
         {peak_kcfs !== null && (
           <path
-            d={`M ${BAR_X - 3} ${y(peak_kcfs)} l -9 -6 v 12 z`}
+            d={`M ${PEAK_MARKER_X} ${y(peak_kcfs)} l -9 -6 v 12 z`}
             fill="var(--color-sheet)"
             stroke="var(--color-ink)"
             strokeWidth="1.5"
