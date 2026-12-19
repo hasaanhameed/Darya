@@ -241,6 +241,7 @@ data/pmd/
 ### Units and the rainfall day
 - **Units:** millimetres (mm). The file doesn't say so, but the values (median 0, 99th percentile 35 mm) only make sense in mm. Columns are named `rainfall_mm`.
 - **The rainfall day:** the file doesn't say which 24 hours a "day" covers. PMD normally reports rain over the 24 hours ending at 08:00 PKT (03:00 UTC) *(to verify with PMD)*. We store the date exactly as written, as a `date`.
+  - **The stations agree with each other on the day.** A neighbour check (experiment X4, `experiments/novel_methods/`) found no station whose monsoon readings line up better with its neighbours' readings one day earlier or later: 89 of 91 stations line up best on the same day, and the 2 exceptions are not significant. This doesn't settle the convention itself, since all stations could share the same offset.
 
 ### Stations
 - **122 names as written, 120 stations.** Names are matched after upper-casing, trimming and collapsing spaces, which fixes `GUJRANWALA ` (trailing space) and `T.T.  SINGH` (double space). `LAHORE, UPPER MALL` (Aug–Sep 2015) is treated as the same gauge as `LAHORE UPPER MALL` (up to Jul 2015), because their months don't overlap; that alias lives in `app/ingest/pmd/station_names.py`.
@@ -356,6 +357,8 @@ Claims marked *(to verify)* came from desk research and have not been confirmed 
 | Sulemanki, Islam | 50 | 80 | 120 | 175 | 225 |
 
 These figures were taken from the FFD page in Oct 2026. Re-check them against the live page before relying on them.
+
+**Forecasting uses the FFC table instead.** That table is the FFC "Flood classification of major rivers" page, read on 2026-12-06. It is committed with design capacities and historic peaks as `apps/backend/app/forecast/reference/ffc_flood_thresholds.csv`. It differs from the FFD figures above at Panjnad (150 / 200 / 300 / 450 / 600) and gives Warsak and Nowshera an Exceptional level of 400 (see `apps/backend/experiments/reports/E0/REPORT.md`).
 
 ### FFC annual peak flows (2010–2025)
 **What it is:** the Federal Flood Commission (FFC) collects river readings from WAPDA, the provincial irrigation departments, IRSA and PMD. Each annual report has a table of every major site's highest flow that year and its date. These are measured values, not modelled.

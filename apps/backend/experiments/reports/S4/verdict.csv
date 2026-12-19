@@ -1,0 +1,5 @@
+variant,cells_passing,cells,bar_u,bar_n,short_lead_damage_cells
+clim_glofas,0,[],False,False,1
+clim_gauge,1,"[('jinnah_outflow', 14)]",False,False,1
+placebo,0,[],False,False,1
+calendar,0,[],False,False,1

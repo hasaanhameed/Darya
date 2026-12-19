@@ -1,0 +1,4 @@
+variant,cells_passing,passing,clearly_worse,meets_bar_u
+refit_weekly,0,[],[],False
+refit_weekly_decay,0,[],[],False
+refit_weekly_shuffled,0,[],"[('chashma_outflow', 1), ('chashma_outflow', 3), ('chashma_outflow', 7), ('chashma_outflow', 14), ('tarbela_inflow', 1), ('tarbela_inflow', 3), ('tarbela_inflow', 7), ('tarbela_inflow', 14)]",False

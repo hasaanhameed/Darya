@@ -2,6 +2,9 @@
 /data/
 /SatelliteDrivenDigitalTwinForRealTimeFloodMonitoringAndPrediction.pdf
 
+# --- Experiment run outputs and checkpoints (ADR-027; reports in experiments/reports/ are committed) ---
+/apps/backend/experiments/runs/
+
 # --- Large artifacts (anywhere) ---
 *.tif
 *.tiff

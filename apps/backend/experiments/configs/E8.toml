@@ -1,0 +1,17 @@
+# E8: regulation-aware routing graph, the flagship (docs/EXPERIMENTS_PLAN.md, E8; ADR-041)
+[dataset]
+file = "data/derived/forecast_dataset/observations_4950843294d9.csv"
+
+[folds]
+test_years = [2022, 2025]
+supplementary_years = [2023, 2024, 2026]
+
+[routing]
+steps = 400
+learning_rate = 0.03
+weight_decay = 0.001
+gate_penalty = 1.0       # chosen on the supplementary years (development grid, see report)
+lateral_default = false  # chosen on the supplementary years: rain-driven lateral inflow did not help there
+
+[what_if]
+scales = [0.5, 1.0, 1.5, 2.0, 3.0]

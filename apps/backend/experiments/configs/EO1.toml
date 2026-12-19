@@ -1,0 +1,38 @@
+# EO-1: Sentinel-1 water-extent baseline, what is feasible without labels (docs/EXPERIMENTS_PLAN.md, EO-1)
+# Used by scripts/run_experiment_eo1.py. Reads only the frozen dataset, never the database.
+
+[dataset]
+file = "data/derived/forecast_dataset/observations_4950843294d9.csv"   # E0 data plus Sentinel-1 (ADR-038)
+
+[run]
+seed = 20260206
+
+[coverage]
+min_covered_fraction = 0.9      # same limit as the partial_coverage flag; below it a pass sees only part of the strip
+
+[floods]
+years = [2022, 2025]
+peak_window_start = "08-01"     # monsoon peak window used to check whether passes could catch the peak
+peak_window_end = "09-30"
+
+[models]
+climatology_half_window_days = 10
+
+# Flow driver per reach. "wapda" = measured outflow_cfs at that node; GloFAS (end node of the reach, m3/s -> cfs)
+# is fitted for every reach as a second driver. Ghazi Barotha is not used (its WAPDA "inflow" is the power channel).
+[wapda_driver_node]
+tarbela_ghazi_barotha = "tarbela"
+ghazi_barotha_jinnah = "jinnah"
+jinnah_chashma = "chashma"
+nowshera_jinnah = "jinnah"
+warsak_nowshera = "warsak"
+chashma_taunsa = "chashma"
+mangla_rasul = "mangla"
+
+# Regions used to read the 2022 and 2025 pattern
+[regions]
+lower_indus_sindh = ["guddu_sukkur", "sukkur_kotri"]
+middle_indus = ["chashma_taunsa", "taunsa_guddu", "panjnad_guddu"]
+upper_indus_and_kabul = ["tarbela_ghazi_barotha", "ghazi_barotha_jinnah", "jinnah_chashma", "warsak_nowshera", "nowshera_jinnah"]
+eastern_rivers_punjab = ["marala_khanki", "khanki_qadirabad", "qadirabad_trimmu", "mangla_rasul", "rasul_trimmu",
+                         "trimmu_panjnad", "balloki_sidhnai", "sidhnai_panjnad", "sulemanki_islam", "islam_panjnad"]

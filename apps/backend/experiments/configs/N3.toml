@@ -1,0 +1,15 @@
+# N3: strict forward-in-time evaluation (docs/EXPERIMENTS_PLAN.md, next experiments)
+
+[dataset]
+file = "data/derived/forecast_dataset/observations_4950843294d9.csv"
+
+[folds]
+# 2022 has no earlier measured year, so it cannot be scored forward. 2023 has only a half year before it.
+forward_test_years = [2024, 2025, 2026]
+
+[ridge]
+alpha_grid = [1.0, 10.0, 100.0, 1000.0, 10000.0, 100000.0]
+
+[bootstrap]
+block_days = 10
+resamples = 300

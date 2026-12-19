@@ -1,0 +1,13 @@
+tail,series,fold_year,lightgbm,lightgbm_scaled_events,ridge,ridge_peak_weighted,ridge_peak_weighted_scaled_events,ridge_scaled_events
+at_or_above_FFC_Low,chashma_outflow,2022,0.9,0.89,0.9,0.9,0.92,0.91
+at_or_above_FFC_Low,chashma_outflow,2025,0.94,0.97,0.93,0.95,0.97,0.95
+at_or_above_FFC_Low,jinnah_outflow,2022,0.93,0.93,0.95,0.96,0.98,0.99
+at_or_above_FFC_Low,jinnah_outflow,2025,0.93,0.94,0.92,0.95,0.96,0.94
+at_or_above_FFC_Low,tarbela_outflow,2022,0.89,0.91,0.89,0.86,0.91,0.9
+at_or_above_FFC_Low,tarbela_outflow,2025,0.9,0.96,0.92,0.93,0.96,0.96
+at_or_above_FFC_Low,warsak_outflow,2022,0.77,0.85,0.78,0.78,0.86,0.85
+at_or_above_FFC_Low,warsak_outflow,2025,0.93,0.93,0.91,0.93,0.95,0.95
+at_or_above_FFC_Medium,chashma_outflow,2022,0.83,0.8,0.84,0.85,0.87,0.86
+at_or_above_FFC_Medium,chashma_outflow,2025,0.86,0.91,0.88,0.89,0.93,0.9
+at_or_above_FFC_Medium,jinnah_outflow,2025,0.85,0.88,0.84,0.86,0.88,0.86
+at_or_above_FFC_Medium,warsak_outflow,2022,0.61,0.73,0.61,0.62,0.73,0.72

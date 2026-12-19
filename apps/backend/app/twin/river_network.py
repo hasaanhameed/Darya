@@ -36,7 +36,7 @@ def flood_limits_kcfs(node_id: str, limits) -> dict | None:
 
 
 async def read_network(session: AsyncSession) -> dict:
-    limits, structures = read_flood_limits(), read_node_types()
+    limits, structures = read_flood_limits(), read_node_types().set_index("node_id")["structure"]
     nodes = (await session.execute(select(Node).order_by(Node.id))).scalars().all()
     path_json = func.ST_AsGeoJSON(func.ST_GeometryN(func.ST_Simplify(Reach.centerline, PATH_SIMPLIFY_DEGREES), 1))
     reaches = (await session.execute(

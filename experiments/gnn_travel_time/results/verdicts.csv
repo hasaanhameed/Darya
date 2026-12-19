@@ -1,0 +1,5 @@
+bar,rule,result,passed
+G4,report every node and lead including losses; Tarbela and Mangla separately,76 node-leads reported; GNN below ridge+upstream at 45,True
+G1,"median pNSE over 19 nodes >= ridge+upstream +0.05 at lead 2 or 3, seed spread > 0",lead 2 diff +0.025 (seeds -0.023 to +0.064); lead 3 diff +0.025 (seeds -0.009 to +0.044),False
+G2,"rising-day lead-2 GNN pNSE >= ridge+upstream (2-hop) at 2 of Guddu, Sukkur, Kotri",guddu GNN +0.17 vs ridge +0.56; kotri GNN +0.25 vs ridge +0.34; sukkur GNN +0.00 vs ridge +0.53,False
+G3,same peak lag in >= 4 of 5 seeds at >= 4 of 6 main-stem reaches,"6 of 6 stable (tarbela->jinnah 0 d 5/5 vs published 3, jinnah->chashma 0 d 5/5 vs published 0.5, chashma->taunsa 0 d 5/5 vs published 2.5, taunsa->guddu 1 d 5/5 vs published 4, guddu->sukkur 0 d 5/5 vs published 1, sukkur->kotri 4 d 5/5 vs published 3)",True

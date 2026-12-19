@@ -1,0 +1,5 @@
+variant,cells_passing,cells,bar_u_if_forecast
+forecast,1,"[('chashma_outflow', 3)]",False
+oracle,1,"[('chashma_outflow', 3)]",False
+shuffled_forecast,1,"[('chashma_outflow', 3)]",False
+climatology,1,"[('chashma_outflow', 3)]",False

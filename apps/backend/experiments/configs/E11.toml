@@ -1,0 +1,17 @@
+# E11: external benchmark against GloFAS (docs/EXPERIMENTS_PLAN.md, E11)
+
+[dataset]
+file = "data/derived/forecast_dataset/observations_4950843294d9.csv"
+
+[e1]
+forecasts = "experiments/runs/E1/forecasts.csv.gz"   # persistence and ridge, scored on identical rows
+
+[ridge]
+alpha_grid = [1.0, 10.0, 100.0, 1000.0, 10000.0, 100000.0]   # same grid as E1, for the as-of-legal ridge with GloFAS inputs
+
+[bootstrap]
+block_days = 10
+resamples = 300
+
+[extra_peak_nodes]
+nodes = ["nowshera", "qadirabad", "kotri", "marala", "panjnad"]   # no measured flow; GloFAS peak against the FFC record only

@@ -1,0 +1,71 @@
+FFC nodes: 19, seasons: [2015, 2016, 2017, 2018, 2020, 2021, 2022, 2023]
+  b1_ffc ridge: 1s
+  b1_ffc knn: 2s
+  b1_ffc svr: 1776s
+  b1_ffc gaussian_process: 100s
+  b1_ffc random_forest: 191s
+  b1_ffc extra_trees: 168s
+  b1_ffc lightgbm: 41s
+  b1_ffc mlp: 228s
+
+== b1_ffc: median over station ==
+                         nse  log_nse   kge  mape_pct  high_flow_bias_pct
+model                                                                    
+mlp                    0.746    0.754 0.783    26.438             -19.900
+random_forest          0.716    0.785 0.711    26.476             -25.490
+extra_trees            0.714    0.826 0.732    21.575             -22.391
+lightgbm               0.704    0.799 0.702    24.842             -26.472
+svr                    0.675    0.640 0.691    34.231             -25.235
+gaussian_process       0.618    0.629 0.659    34.961             -25.155
+knn                    0.563    0.687 0.613    32.947             -34.257
+glofas_bias_corrected  0.340    0.549 0.351    40.971             -44.781
+ridge                  0.318    0.474 0.373    42.179             -43.791
+doy_climatology        0.304    0.513 0.391    34.285             -54.952
+glofas_raw            -0.096   -0.100 0.296    74.207             -17.459
+
+station                balloki  chashma  guddu  ...  tarbela  taunsa  trimmu
+model                                           ...                         
+mlp                      0.665    0.919  0.879  ...    0.843   0.884   0.702
+random_forest            0.624    0.900  0.833  ...    0.890   0.862   0.620
+extra_trees              0.688    0.922  0.858  ...    0.910   0.883   0.606
+lightgbm                 0.647    0.854  0.804  ...    0.847   0.839   0.600
+svr                      0.213    0.705  0.757  ...    0.694   0.698   0.632
+gaussian_process         0.115    0.660  0.803  ...    0.681   0.776   0.591
+knn                      0.589    0.776  0.708  ...    0.772   0.765   0.555
+glofas_bias_corrected -143.264    0.470  0.501  ...    0.695   0.505   0.340
+ridge                   -0.591    0.618  0.370  ...    0.667   0.582   0.318
+doy_climatology          0.567    0.557  0.304  ...    0.733   0.474   0.115
+glofas_raw              -5.278    0.512 -0.452  ...    0.712   0.455  -0.196
+
+[11 rows x 19 columns]
+Traceback (most recent call last):
+  File "C:\Darya\.claude\worktrees\distracted-swanson-227696\experiments\virtual_sensors\run_flow_ffc.py", line 195, in <module>
+    main(sys.argv[1:] or ["b1", "b2", "b3"])
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Darya\.claude\worktrees\distracted-swanson-227696\experiments\virtual_sensors\run_flow_ffc.py", line 188, in main
+    score_experiment(f"{experiment}_ffc", samples, preds, "station")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Darya\.claude\worktrees\distracted-swanson-227696\experiments\virtual_sensors\run_flow.py", line 393, in score_experiment
+    pd.to_pickle((samples.drop(columns=["x", "seq"]), preds), RESULTS_DIR / f"flow_{experiment}_predictions.pkl")
+                  ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Darya\apps\backend\.venv\Lib\site-packages\pandas\core\frame.py", line 6302, in drop
+    return super().drop(
+           ~~~~~~~~~~~~^
+        labels=labels,
+        ^^^^^^^^^^^^^^
+    ...<5 lines>...
+        errors=errors,
+        ^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Darya\apps\backend\.venv\Lib\site-packages\pandas\core\generic.py", line 4632, in drop
+    obj = obj._drop_axis(labels, axis, level=level, errors=errors)
+  File "C:\Darya\apps\backend\.venv\Lib\site-packages\pandas\core\generic.py", line 4674, in _drop_axis
+    new_axis = axis.drop(labels, errors=errors)
+  File "C:\Darya\apps\backend\.venv\Lib\site-packages\pandas\core\indexes\base.py", line 7268, in drop
+    raise KeyError(f"{labels[mask].tolist()} not found in axis")
+KeyError: "['seq'] not found in axis"
+
+real	41m55.907s
+user	0m0.000s
+sys	0m0.015s

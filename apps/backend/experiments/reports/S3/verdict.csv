@@ -1,0 +1,6 @@
+variant,cells_passing,cells,bar_u,bar_n,gain_larger_in_2025,short_lead_damage_cells
+prior,0,[],False,False,False,0
+prior_calendar_only,1,"[('chashma_outflow', 3)]",False,False,False,0
+prior_dynamics_only,0,[],False,False,False,0
+prior_only,0,[],False,False,False,0
+calendar,0,[],False,False,False,0

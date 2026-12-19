@@ -1,0 +1,17 @@
+# E3: graph ablation, when does river topology help? (docs/EXPERIMENTS_PLAN.md, E3)
+[dataset]
+file = "data/derived/forecast_dataset/observations_4950843294d9.csv"
+
+[folds]
+test_years = [2022, 2025]
+seeds_pure = [0, 1, 2, 3, 4]
+seeds_hybrid = [0, 1, 2]
+random_graphs = 5            # randomly rewired graphs, one seed each
+
+[network]
+hidden = 16
+dropout = 0.3
+weight_decay = 0.001
+learning_rate = 0.002
+epochs_pure = 20             # no linear shortcut: the GRU needs a few more epochs than in E2
+epochs_hybrid = 15

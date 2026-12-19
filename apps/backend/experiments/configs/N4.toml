@@ -1,0 +1,10 @@
+# N4: dam release prediction as a hurdle model (docs/PLAN_ROUND2.md)
+[dataset]
+file = "data/derived/forecast_dataset/observations_4950843294d9.csv"
+[folds]
+test_years = [2022, 2025]            # primary, cross-validated
+forward_test_years = [2024, 2025, 2026]   # forward in time (N3 protocol)
+[hurdle]
+threshold = 0.10                     # a "move" is a change of more than 0.10 in log1p(flow), about 10%
+sensitivity_thresholds = [0.05, 0.20]
+alpha_grid = [1.0, 10.0, 100.0, 1000.0, 10000.0, 100000.0]

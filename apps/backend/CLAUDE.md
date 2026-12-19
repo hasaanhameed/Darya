@@ -34,6 +34,9 @@ pip install -r requirements.txt
 | Reaches | `python -m scripts.build_reaches [--dry-run]` (HydroRIVERS → `reaches`; downloads to `data/hydrorivers/raw/` once; review files in `data/hydrorivers/processed/`) |
 | Forecasts | `python -m scripts.build_forecasts [--dry-run]` (after the FFC load): replaces `forecasts` and `forecast_skill` with the graph ridge, tested one season at a time (ADR-053). About a minute |
 | Sentinel-1 load | `python -m scripts.ingest_sentinel1 --start YYYY-MM-DD --end YYYY-MM-DD [--dry-run]` (needs `GEE_PROJECT` and `earthengine authenticate` once; run `build_reaches` first) |
+| Forecast dataset | `python -m scripts.build_forecast_dataset` freezes the as-of long table to `data/derived/forecast_dataset/observations_<hash>.csv` and writes `experiments/reports/E0/dataset_manifest.json` |
+| Experiments | `python -m scripts.run_experiment_e1` … `e9`, `eo1` (config in `experiments/configs/<ID>.toml`, reports in `experiments/reports/<ID>/`, forecasts in `experiments/runs/<ID>/`); `python -m scripts.update_leaderboard` rebuilds `experiments/reports/LEADERBOARD.md`. Overall results: `experiments/reports/SUMMARY.md` |
+| E0 data card | `python -m scripts.run_data_audit` (reads only the frozen dataset; writes tables and figures to `experiments/reports/E0/`) |
 
 Configuration lives in `app/core/config.py`, which reads environment variables through `pydantic-settings`.
 - Put local values in `.env`, which is git-ignored. Keep `.env.example` committed and up to date.
@@ -69,11 +72,14 @@ app/
   ingest/<source>/ one package per further source (planned)
   twin/            replay_clock (what is known when), usable_values, node_readings, river_network,
                    replay_store (the replay window held in memory; ADR-054)
-  forecast/        graph_ridge (model + honest test), reference/ CSVs (edges, node types, FFC limits),
-                   reference_tables, load_to_db, forecast_reader (ADR-053)
+  forecast/        demo path: graph_ridge (model + honest test), reference_tables, load_to_db, forecast_reader (ADR-053)
+                   experiment path: long_table (all sources, with available_at) → asof_window (inputs/targets +
+                   leakage checks) → normalisation → dataset_freeze; data_audit (E0 checks); models and evaluation
+                   reference/ (committed CSVs: FFC thresholds, node types, river edges, data availability)
   risk/            categories, assessment (reasons, alerts; ADR-055)
 alembic/           migrations
 scripts/           CLI jobs, e.g. ingest_wapda.py, ingest_glofas.py, ingest_imerg.py
+experiments/       configs/ (TOML), reports/<id>/ (committed), runs/ (git-ignored). Plan: docs/EXPERIMENTS_PLAN.md
 tests/
 ```
 The API never imports `ingest`. Only scripts (and a scheduler, later) call it.

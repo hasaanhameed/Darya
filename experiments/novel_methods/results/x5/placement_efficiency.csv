@@ -1,0 +1,9 @@
+,value
+old_gauges,63.0
+new_gauges,50.0
+grid_points,1514.0
+variance_old,0.7861166522409898
+variance_old_plus_actual,0.7495395708831282
+variance_old_plus_optimal,0.6774785047902043
+share_of_optimal_reduction,0.33668727068851706
+optimal_sites_needed_to_match_actual,12.0

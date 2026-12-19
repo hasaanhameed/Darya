@@ -1,0 +1,10 @@
+# E5: gauge-outage robustness (docs/EXPERIMENTS_PLAN.md, E5)
+[dataset]
+file = "data/derived/forecast_dataset/observations_4950843294d9.csv"
+[folds]
+primary_years = [2022, 2025]
+ordering_years = [2023, 2024, 2026]   # used only to rank which outage hurts most (never the primary years)
+[outage]
+random_draws = 5
+dropout_copies = 3
+dropout_probability = 0.4

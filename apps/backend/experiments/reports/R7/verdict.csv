@@ -1,0 +1,4 @@
+variant,cells_passing,passing,clearly_worse,meets_bar_u
+ridge_plus_hbv,0,[],[],False
+ridge_plus_hbv_placebo,0,[],[],False
+hbv_esp,0,[],"[('tarbela_inflow', 3), ('tarbela_inflow', 7), ('tarbela_inflow', 14)]",False

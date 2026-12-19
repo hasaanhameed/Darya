@@ -1,0 +1,9 @@
+bet,bar,result,passed
+1,graph ridge clearly better than own-lag ridge at lead 2 in >= half of nodes with an upstream node,7 of 13 nodes,True
+2,rising-limb pNSE >= +0.20 at lead 2 with CI > 0 at 3 of 4 barrages,"3 of 4 pass (taunsa +0.21, guddu +0.55, sukkur +0.53, kotri +0.34)",True
+3,best-matching lag within 1 day of published at 4 of 6 reaches,"3 of 6 within 1 day (tarbela->jinnah 1 vs 3.0, jinnah->chashma 1 vs 0.5, chashma->taunsa 2 vs 2.5, taunsa->guddu 2 vs 4.0, guddu->sukkur 1 vs 1.0, sukkur->kotri 6 vs 3.0)",False
+4,pooled hit rate >= 50% and false-alarm ratio <= 50% at lead 2,64 of 316 onsets warned (hit rate 20%); 42 of 154 warnings false (FAR 27%),False
+6,AUC >= 0.75 at >= half of reaches with both flood and non-flood passes (2022-2023),6 of 13 reaches reach AUC 0.75 (median AUC 0.75),False
+7,lead-1 release pNSE >= +0.10 with CI > 0 at 2 of 3 dams,"0 of 3 pass (tarbela +0.04, mangla -0.12, chashma -0.21)",False
+8,a method gives 75-85% flood-day coverage at leads 1 and 2 with width <= 1.5x plain,lead 1 plain: 70% (1.00x); lead 1 flow_dependent: 74% (1.12x); lead 1 adaptive: 72% (1.06x); lead 2 plain: 64% (1.00x); lead 2 flow_dependent: 69% (1.28x); lead 2 adaptive: 68% (1.17x),False
+5,realistic GloFAS (to t-1) clearly improves lead-3 ridge at >= half of nodes,realistic clearly better at 10 of 18 nodes; oracle (target-day GloFAS) at 10,True

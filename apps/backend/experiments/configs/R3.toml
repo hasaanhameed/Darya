@@ -1,0 +1,18 @@
+# R3: error correction (docs/PLAN_ROUND6.md; pre-registered 12 Dec 2026)
+[dataset]
+file = "data/derived/forecast_dataset/observations_4950843294d9.csv"
+[folds]
+test_years = [2025, 2026]
+[leads]
+all = [1, 3, 7, 14]
+long = [7, 14]
+[ridge]
+alpha_grid = [1.0, 10.0, 100.0, 1000.0, 10000.0, 100000.0]
+[bar]
+series = ["tarbela_inflow", "jinnah_outflow", "chashma_outflow"]
+min_difference_by_lead = { 1 = 0.03, 3 = 0.03, 7 = 0.05, 14 = 0.05 }
+window = "may_sep"
+min_cells = 2
+[bootstrap]
+block_days = 10
+resamples = 1000

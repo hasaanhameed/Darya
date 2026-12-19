@@ -1,0 +1,71 @@
+17 reaches, 568 scene-days, years [np.int32(2022), np.int32(2023)]
+                reach                    kind  scenes  spearman_area  spearman_glofas  nse_glofas_raw  nse_pred_area  nse_pred_glofas  nse_pred_area+glofas  nse_ungauged_area  nse_ungauged_glofas  nse_ungauged_area+glofas
+      balloki_sidhnai            new with FFC      14           0.77             0.57          -10.93            NaN              NaN                   NaN              -0.30                -5.91                     -5.14
+       chashma_taunsa           below barrage      40           0.94             0.83            0.54           0.59             0.46                  0.86              -0.50                 0.20                      0.38
+         guddu_sukkur            new with FFC      20           0.89             0.63           -0.98           0.44            -0.01                  0.91               0.73                 0.12                      0.37
+       jinnah_chashma           below barrage      42           0.81             0.84            0.32           0.59             0.64                  0.73              -0.52                 0.45                      0.55
+     khanki_qadirabad            new with FFC      33           0.71             0.81            0.45           0.24             0.01                 -0.22               0.06                 0.19                      0.40
+         mangla_rasul               below dam      39           0.08            -0.78           -3.28          -0.24            -0.37                 -0.15              -0.70                -2.11                     -1.93
+        marala_khanki            new with FFC      57           0.71             0.88            0.64           0.56            -2.02                 -3.09               0.18                 0.41                      0.60
+      nowshera_jinnah river, plus Swat inflow      42           0.02             0.85            0.35          -0.21             0.54                  0.46              -0.51                -0.38                     -0.22
+        panjnad_guddu            new with FFC      29           0.72             0.76           -4.77          -9.85          -906.29               -211.24              -2.15                -0.99                     -1.22
+     qadirabad_trimmu            new with FFC      11           0.83             0.81            0.57            NaN              NaN                   NaN              -0.06                 0.29                      0.43
+         rasul_trimmu            new with FFC      18          -0.59            -0.35          -24.42          -0.24            -0.23                 -0.16             -11.56                -8.47                     -9.35
+      sidhnai_panjnad            new with FFC      27           0.20             0.55           -7.39          -0.88           -19.31                 -0.43              -0.08                -4.38                     -2.11
+         sukkur_kotri            new with FFC      21           0.83             0.86           -0.59         -16.84             0.16                 -0.48              -0.03                 0.34                      0.26
+      sulemanki_islam            new with FFC      34           0.57             0.18           -0.07          -0.19            -0.41                 -0.26               0.51                 0.10                      0.61
+tarbela_ghazi_barotha                dam pond      81           0.03             0.78           -0.08          -0.17             0.45                  0.46              -1.93                 0.02                     -0.30
+         taunsa_guddu            new with FFC      40           0.90             0.84            0.56           0.82             0.50                  0.73              -0.19                 0.41                      0.59
+       trimmu_panjnad            new with FFC      20           0.46             0.79           -0.81          -0.26            -0.21                 -0.24              -0.20                 0.36                      0.28
+                reach            candidate        baseline  nse_gain  ci_low  ci_high
+      balloki_sidhnai     pred_area+glofas     pred_glofas       NaN     NaN      NaN
+       chashma_taunsa     pred_area+glofas     pred_glofas      0.40    0.18     0.63
+         guddu_sukkur     pred_area+glofas     pred_glofas      0.91    0.44     1.67
+       jinnah_chashma     pred_area+glofas     pred_glofas      0.09   -0.06     0.23
+     khanki_qadirabad     pred_area+glofas     pred_glofas     -0.22   -0.53     0.26
+         mangla_rasul     pred_area+glofas     pred_glofas      0.22    0.07     0.43
+        marala_khanki     pred_area+glofas     pred_glofas     -1.07   -2.57     0.82
+      nowshera_jinnah     pred_area+glofas     pred_glofas     -0.08   -0.17    -0.02
+        panjnad_guddu     pred_area+glofas     pred_glofas    695.05    7.32  1549.95
+     qadirabad_trimmu     pred_area+glofas     pred_glofas       NaN     NaN      NaN
+         rasul_trimmu     pred_area+glofas     pred_glofas      0.07     NaN      NaN
+      sidhnai_panjnad     pred_area+glofas     pred_glofas     18.88   -0.77    78.41
+         sukkur_kotri     pred_area+glofas     pred_glofas     -0.64   -1.85     1.22
+      sulemanki_islam     pred_area+glofas     pred_glofas      0.15    0.10     0.35
+tarbela_ghazi_barotha     pred_area+glofas     pred_glofas      0.01   -0.00     0.02
+         taunsa_guddu     pred_area+glofas     pred_glofas      0.23    0.09     0.33
+       trimmu_panjnad     pred_area+glofas     pred_glofas     -0.03   -0.33     0.19
+      balloki_sidhnai            pred_area     pred_glofas       NaN     NaN      NaN
+       chashma_taunsa            pred_area     pred_glofas      0.13   -0.04     0.43
+         guddu_sukkur            pred_area     pred_glofas      0.44    0.16     1.45
+       jinnah_chashma            pred_area     pred_glofas     -0.05   -0.34     0.21
+     khanki_qadirabad            pred_area     pred_glofas      0.23   -0.08     1.06
+         mangla_rasul            pred_area     pred_glofas      0.13   -0.50     1.06
+        marala_khanki            pred_area     pred_glofas      2.58    0.77     5.72
+      nowshera_jinnah            pred_area     pred_glofas     -0.75   -1.00    -0.56
+        panjnad_guddu            pred_area     pred_glofas    896.44    2.46  2010.63
+     qadirabad_trimmu            pred_area     pred_glofas       NaN     NaN      NaN
+         rasul_trimmu            pred_area     pred_glofas     -0.01     NaN      NaN
+      sidhnai_panjnad            pred_area     pred_glofas     18.43   -1.45    78.32
+         sukkur_kotri            pred_area     pred_glofas    -17.00  -33.87     0.62
+      sulemanki_islam            pred_area     pred_glofas      0.22    0.17     0.41
+tarbela_ghazi_barotha            pred_area     pred_glofas     -0.63   -0.89    -0.28
+         taunsa_guddu            pred_area     pred_glofas      0.32    0.09     0.49
+       trimmu_panjnad            pred_area     pred_glofas     -0.04   -0.40     0.08
+      balloki_sidhnai ungauged_area+glofas ungauged_glofas      0.76   -0.05     4.57
+       chashma_taunsa ungauged_area+glofas ungauged_glofas      0.17    0.01     0.29
+         guddu_sukkur ungauged_area+glofas ungauged_glofas      0.26   -0.65     0.57
+       jinnah_chashma ungauged_area+glofas ungauged_glofas      0.11    0.01     0.22
+     khanki_qadirabad ungauged_area+glofas ungauged_glofas      0.21    0.05     0.31
+         mangla_rasul ungauged_area+glofas ungauged_glofas      0.18   -0.20     0.55
+        marala_khanki ungauged_area+glofas ungauged_glofas      0.19    0.08     0.25
+      nowshera_jinnah ungauged_area+glofas ungauged_glofas      0.17   -0.05     0.43
+        panjnad_guddu ungauged_area+glofas ungauged_glofas     -0.23   -0.64     0.18
+     qadirabad_trimmu ungauged_area+glofas ungauged_glofas      0.13    0.04     0.45
+         rasul_trimmu ungauged_area+glofas ungauged_glofas     -0.89   -3.80     1.58
+      sidhnai_panjnad ungauged_area+glofas ungauged_glofas      2.27   -0.06     9.28
+         sukkur_kotri ungauged_area+glofas ungauged_glofas     -0.09   -0.91     0.20
+      sulemanki_islam ungauged_area+glofas ungauged_glofas      0.51    0.40     0.64
+tarbela_ghazi_barotha ungauged_area+glofas ungauged_glofas     -0.32   -0.57    -0.08
+         taunsa_guddu ungauged_area+glofas ungauged_glofas      0.18    0.01     0.27
+       trimmu_panjnad ungauged_area+glofas ungauged_glofas     -0.08   -0.36     0.05

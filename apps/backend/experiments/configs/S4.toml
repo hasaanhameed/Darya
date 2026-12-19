@@ -1,0 +1,20 @@
+# S4: one seasonal-change column from seven GloFAS years (docs/PLAN_ROUND5.md; pre-registered 12 Dec 2026)
+[dataset]
+file = "data/derived/forecast_dataset/observations_4950843294d9.csv"
+[folds]
+test_years = [2025, 2026]
+purge_days = 30
+[leads]
+all = [1, 2, 3, 7, 14]
+long = [7, 14]
+[ridge]
+alpha_grid = [1.0, 10.0, 100.0, 1000.0, 10000.0, 100000.0]
+[bar]
+headline_series = ["tarbela_inflow", "jinnah_outflow", "chashma_outflow"]
+headline_leads = [7, 14]
+window = "may_sep"
+min_cells = 2
+min_difference = 0.05
+[bootstrap]
+block_days = 10
+resamples = 1000

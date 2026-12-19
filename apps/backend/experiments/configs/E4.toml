@@ -1,0 +1,17 @@
+# E4: rainfall inputs and leakage tiers (docs/EXPERIMENTS_PLAN.md, E4)
+[dataset]
+file = "data/derived/forecast_dataset/observations_4950843294d9.csv"
+
+[folds]
+test_years = [2022, 2025]
+seeds = [0, 1, 2]
+
+[ridge]
+alpha_grid = [1.0, 10.0, 100.0, 1000.0, 10000.0, 100000.0]
+
+[network]
+hidden = 16
+dropout = 0.3
+weight_decay = 0.001
+learning_rate = 0.002
+epochs = 15

@@ -1,0 +1,12 @@
+{
+  "chronos_forecasting_version": "3.0.0",
+  "amazon/chronos-bolt-tiny_ctx64_seconds": 13,
+  "amazon/chronos-bolt-tiny_ctx128_seconds": 17,
+  "amazon/chronos-bolt-small_ctx64_seconds": 37,
+  "amazon/chronos-bolt-small_ctx128_seconds": 38,
+  "learning_curve_seconds": 121,
+  "dataset_sha256_12": "4950843294d9",
+  "seed": 0,
+  "total_seconds": 302,
+  "torch_version": "2.15.0+cpu"
+}

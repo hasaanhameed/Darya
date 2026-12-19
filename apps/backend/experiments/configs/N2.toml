@@ -1,0 +1,9 @@
+# N2: sensitivity to the assumed WAPDA publication time (docs/EXPERIMENTS_PLAN.md, next experiments)
+[dataset]
+file = "data/derived/forecast_dataset/observations_4950843294d9.csv"
+[folds]
+test_years = [2022, 2025]
+[sensitivity]
+wapda_minimum_lags = [1, 2, 3]   # 1 = sheet known by 08:00 PKT next day (the assumption in use); 2 and 3 = one and two days later
+[ridge]
+alpha_grid = [1.0, 10.0, 100.0, 1000.0, 10000.0, 100000.0]

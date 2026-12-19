@@ -1,0 +1,19 @@
+# E10: transfer and foundation models, feasible subset (docs/EXPERIMENTS_PLAN.md, E10)
+
+[dataset]
+file = "data/derived/forecast_dataset/observations_4950843294d9.csv"
+
+[e1]
+forecasts = "experiments/runs/E1/forecasts.csv.gz"   # persistence and ridge (route d), scored on identical rows
+
+[chronos]
+models = ["amazon/chronos-bolt-tiny", "amazon/chronos-bolt-small"]   # Apache-2.0 weights from the Hugging Face Hub
+context_days = [64, 128]
+threads = 3
+
+[learning_curve]
+year_counts = [1, 2, 3, 10]    # 10 stands for "all other years"
+alpha_grid = [1.0, 10.0, 100.0, 1000.0, 10000.0, 100000.0]   # same grid as E1
+
+[bootstrap]
+resamples = 300

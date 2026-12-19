@@ -1,0 +1,10 @@
+# N10: a fair row for the foundation model: ridge that sees only the series' own past (docs/PLAN_ROUND2.md)
+[dataset]
+file = "data/derived/forecast_dataset/observations_4950843294d9.csv"
+[e10]
+forecasts = "experiments/runs/E10/forecasts.csv.gz"   # stored persistence, full ridge and Chronos forecasts (E10)
+headline_chronos = "chronos_small_ctx128"             # the E10 headline, chosen before any score was seen
+[ridge]
+alpha_grid = [1.0, 10.0, 100.0, 1000.0, 10000.0, 100000.0]
+[bootstrap]
+resamples = 1000
