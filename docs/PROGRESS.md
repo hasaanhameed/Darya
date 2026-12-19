@@ -62,6 +62,7 @@ An independent review checked the planned sources (table in `docs/DATA.md`). Not
 - **For the later water-detection model,** consider Kuro Siwo, which is much larger than Sen1Floods11.
 
 ## Log
+- **2026-12-19** (Ali): Branch `paper` gathers every experiment for the paper: the experiment line, the unpushed novel-methods round 3 and the hidden-barrage test are merged on top of `main`, with the team write-ups, small run records and an index of every experiment and its verdict, negatives included (`paper/README.md`, `paper/EXPERIMENTS.md`). U1 is included but has not been run.
 - **2026-12-17** (Rohail): The gauge-off estimate now also reads the water released directly upstream (ADR-059). Rasul's typical error falls from 48% to 19% and Kotri's from 31% to 16%. Run `python -m scripts.build_gauge_off` again, then restart the API.
 - **2026-12-17** (Hasaan): New logo: a waterline "Darya" wordmark in the header and a matching tab icon (`apps/frontend/DESIGN.md`, Logo).
 - **2026-12-17** (Rohail): Station and river stretch cards list the next 3 days as numbers: forecast, actual and difference. The day slider starts on 7 July, the first day a forecast is possible (restart the API). The logo is bigger and brighter, a switched-off gauge is a red circle, and the map background loads again by itself after a dropped connection.
