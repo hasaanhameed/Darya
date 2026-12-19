@@ -1,0 +1,37 @@
+node_id,method,above,below,other_branches,days,share_of_days_estimated,nse,bias_pct,mape_pct,high_flow_mape_pct,high_flow_bias_pct,low_flow_mape_pct,low_flow_bias_pct,peak_error_median_pct,peak_error_worst_pct,peak_error_2022_pct,range_coverage_pct,range_width_pct
+chashma,baseline,jinnah_outflow,taunsa_inflow,,1067,0.982,0.943,-7.642,10.019,8.327,-5.828,10.396,-7.292,-6.534,-23.708,3.236,88.472,38.4
+chashma,ridge,jinnah_outflow,taunsa_inflow,,973,0.895,0.968,-0.399,7.395,6.025,-1.878,8.408,0.64,-3.645,-18.846,-5.467,89.003,32.209
+chashma,ridge_up,jinnah_outflow,taunsa_inflow,,1033,0.95,0.943,-1.018,9.694,9.958,-9.595,10.667,1.115,-8.301,-20.868,-20.868,87.899,45.23
+guddu,baseline,taunsa_outflow + panjnad_outflow,sukkur_inflow,,922,0.847,0.967,-0.649,6.179,6.847,0.416,5.559,-1.089,3.465,12.085,12.085,90.564,25.78
+guddu,ridge,taunsa_outflow + panjnad_outflow,sukkur_inflow,,776,0.713,0.962,-1.095,6.512,7.491,-3.4,5.954,-1.171,-1.985,-43.397,3.914,89.304,30.065
+guddu,ridge_up,taunsa_outflow + panjnad_outflow,sukkur_inflow,,825,0.758,0.851,-4.012,12.33,19.53,-19.719,11.215,3.486,-13.278,-34.009,-7.042,90.061,58.31
+islam,baseline,sulemanki_outflow,panjnad_inflow,trimmu_outflow + sidhnai_outflow,787,0.74,0.883,22.319,76.663,28.446,15.29,115.531,69.645,17.72,50.357,36.767,90.724,40078.287
+islam,ridge,sulemanki_outflow,panjnad_inflow,trimmu_outflow + sidhnai_outflow,624,0.587,0.229,-44.373,70.1,68.207,-73.946,91.495,41.95,-33.596,-89.49,-18.661,93.59,1216.175
+islam,ridge_up,sulemanki_outflow,panjnad_inflow,trimmu_outflow + sidhnai_outflow,913,0.859,0.171,-50.374,71.942,72.88,-78.464,102.281,52.961,-56.929,-90.994,-53.47,91.238,989.735
+jinnah,baseline,tarbela_outflow + nowshera_inflow,chashma_inflow,,1061,0.975,0.919,4.752,11.142,8.547,5.715,13.993,3.435,3.623,33.084,33.084,86.051,52.484
+jinnah,ridge,tarbela_outflow + nowshera_inflow,chashma_inflow,,921,0.847,0.921,-0.845,10.67,9.608,-6.971,12.66,4.576,-6.104,-28.889,14.919,86.428,45.045
+jinnah,ridge_up,tarbela_outflow + nowshera_inflow,chashma_inflow,,995,0.915,0.883,-1.829,12.595,15.165,-14.445,14.925,5.721,-14.003,-41.353,6.423,87.638,54.211
+khanki,baseline,marala_outflow,qadirabad_inflow,,562,0.989,0.93,-8.489,17.956,14.705,-13.382,20.944,6.878,-13.71,-28.46,-28.46,89.146,73.345
+khanki,ridge,marala_outflow,qadirabad_inflow,,478,0.842,0.923,-1.868,16.348,13.473,-5.479,20.205,5.219,-9.878,-34.349,-29.268,89.54,66.145
+khanki,ridge_up,marala_outflow,qadirabad_inflow,,537,0.945,0.868,-4.744,17.718,18.279,-17.63,21.124,8.943,-40.395,-46.476,-46.476,88.827,80.14
+panjnad,baseline,trimmu_outflow + sidhnai_outflow + islam_outflow,guddu_inflow,taunsa_outflow,789,0.725,0.819,1.945,34.873,24.401,15.427,42.849,-30.063,30.852,39.527,3.432,89.1,425.731
+panjnad,ridge,trimmu_outflow + sidhnai_outflow + islam_outflow,guddu_inflow,taunsa_outflow,611,0.561,0.797,-4.667,26.328,18.945,-5.014,30.462,14.489,-5.742,64.323,-2.5,90.18,112.821
+panjnad,ridge_up,trimmu_outflow + sidhnai_outflow + islam_outflow,guddu_inflow,taunsa_outflow,644,0.591,0.474,-15.524,37.681,45.507,-50.152,43.52,29.267,-47.125,-77.147,-39.198,91.615,159.114
+qadirabad,baseline,marala_outflow,trimmu_inflow,rasul_outflow,855,0.79,0.618,-27.23,40.518,25.207,-24.071,58.61,-55.498,-21.235,-69.24,-32.853,89.357,383.093
+qadirabad,ridge,marala_outflow,trimmu_inflow,rasul_outflow,555,0.513,0.72,-8.244,20.169,23.475,-26.537,21.09,4.69,-11.215,-58.874,-58.874,90.09,88.161
+qadirabad,ridge_up,marala_outflow,trimmu_inflow,rasul_outflow,1007,0.931,0.658,-8.365,27.536,28.97,-34.912,36.035,6.225,-50.121,-76.117,-50.121,89.871,98.21
+rasul,baseline,mangla_outflow,trimmu_inflow,qadirabad_outflow,877,0.82,0.511,11.83,49.526,14.305,-12.103,83.771,51.206,9.722,-67.211,0.331,90.08,88.805
+rasul,ridge,mangla_outflow,trimmu_inflow,qadirabad_outflow,578,0.541,0.486,-0.618,27.058,22.994,-3.257,36.709,-5.566,5.412,-40.58,18.824,89.446,120.847
+rasul,ridge_up,mangla_outflow,trimmu_inflow,qadirabad_outflow,1008,0.943,0.551,-5.604,26.674,16.974,-20.52,39.57,0.902,-7.608,-74.657,-1.032,89.484,108.526
+sidhnai,baseline,balloki_outflow,panjnad_inflow,trimmu_outflow + islam_outflow,776,0.712,-1.271,-54.679,60.045,44.41,-41.871,68.773,-65.906,-13.209,-28.752,6.992,89.433,1336.923
+sidhnai,ridge,balloki_outflow,panjnad_inflow,trimmu_outflow + islam_outflow,568,0.521,0.478,-3.529,28.803,28.093,-29.294,40.091,10.998,-9.723,-51.339,10.897,89.613,83.832
+sidhnai,ridge_up,balloki_outflow,panjnad_inflow,trimmu_outflow + islam_outflow,746,0.684,0.365,-3.885,30.008,34.967,-36.512,42.186,13.171,-20.641,-58.664,-3.545,88.606,95.353
+sukkur,baseline,guddu_outflow,kotri_inflow,,1024,0.939,0.978,2.434,7.517,5.792,-1.298,8.756,3.457,0.496,4.07,-2.293,88.867,22.942
+sukkur,ridge,guddu_outflow,kotri_inflow,,962,0.883,0.983,-0.574,7.178,6.135,-1.769,8.598,1.392,-3.26,11.067,-4.502,90.541,23.817
+sukkur,ridge_up,guddu_outflow,kotri_inflow,,1029,0.944,0.982,-0.701,7.172,6.43,-2.084,8.277,1.722,-3.406,12.447,-5.017,89.602,24.644
+taunsa,baseline,chashma_outflow,guddu_inflow,panjnad_outflow,916,0.841,0.933,-4.591,7.564,8.145,-5.353,7.219,-2.338,-6.177,-17.11,-17.11,89.847,28.129
+taunsa,ridge,chashma_outflow,guddu_inflow,panjnad_outflow,767,0.704,0.882,-1.433,10.571,12.516,-8.741,11.632,5.126,-12.058,-39.052,-39.052,89.831,39.878
+taunsa,ridge_up,chashma_outflow,guddu_inflow,panjnad_outflow,1036,0.951,0.854,-2.966,9.454,17.684,-17.988,8.161,5.084,-19.274,-46.479,-46.479,88.514,41.098
+trimmu,baseline,rasul_outflow + qadirabad_outflow,panjnad_inflow,sidhnai_outflow + islam_outflow,618,0.57,0.58,-24.37,36.952,34.751,-16.01,39.652,-32.025,-5.238,63.428,7.427,89.159,290.089
+trimmu,ridge,rasul_outflow + qadirabad_outflow,panjnad_inflow,sidhnai_outflow + islam_outflow,322,0.297,0.662,-10.638,26.946,23.454,-23.916,31.141,13.204,-11.314,-62.357,-38.182,87.578,111.311
+trimmu,ridge_up,rasul_outflow + qadirabad_outflow,panjnad_inflow,sidhnai_outflow + islam_outflow,402,0.371,0.229,-25.359,52.003,54.884,-60.285,55.179,28.959,-32.369,-86.051,-75.713,87.562,248.356
