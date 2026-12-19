@@ -92,10 +92,10 @@ def mlp_model(tr_x, tr_y, te_x, **_):
     y_mean, y_std = tr_y.mean(), tr_y.std()
     preds = []
     for seed in range(N_SEEDS):
-        torch.manual_seed(seed)
+        torch.manual_seed(SEED + seed)
         net = nn.Sequential(nn.Linear(a.shape[1], 128), nn.GELU(), nn.Dropout(0.1), nn.Linear(128, 64), nn.GELU(),
                             nn.Linear(64, 1))
-        preds.append(fit_torch(net, [a], (tr_y - y_mean) / y_std, [b], seed) * y_std + y_mean)
+        preds.append(fit_torch(net, [a], (tr_y - y_mean) / y_std, [b], SEED + seed) * y_std + y_mean)
     return np.mean(preds, axis=0)
 
 
@@ -174,9 +174,9 @@ def sequence_model(kind):
         y_mean, y_std = tr_y.mean(), tr_y.std()
         preds = []
         for seed in range(N_SEEDS):
-            torch.manual_seed(seed)
+            torch.manual_seed(SEED + seed)
             net = SequenceNet(sa.shape[-1], a.shape[1], kind)
-            preds.append(fit_torch(net, [sa, a], (tr_y - y_mean) / y_std, [sb, b], seed) * y_std + y_mean)
+            preds.append(fit_torch(net, [sa, a], (tr_y - y_mean) / y_std, [sb, b], SEED + seed) * y_std + y_mean)
         return np.mean(preds, axis=0)
     return run
 

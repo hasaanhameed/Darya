@@ -48,7 +48,10 @@ def scale_neighbours(neigh):
 class ContextScaler:
     def fit(self, context):
         self.mean = np.nanmean(context, axis=0)
-        self.std = np.nanstd(context, axis=0) + 1e-6
+        std = np.nanstd(context, axis=0)
+        # a field that never varies in training (e.g. no gauge within 100 km on a thinned network) carries no
+        # information; dividing by ~0 would blow up any test row where it differs, so leave it unscaled
+        self.std = np.where(std < 1e-3, 1.0, std)
         return self
 
     def transform(self, context):

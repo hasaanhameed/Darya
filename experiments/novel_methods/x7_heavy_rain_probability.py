@@ -18,7 +18,10 @@ Scores: Brier skill score against the training-period monthly base rate at visib
 forecast vs observed frequency. A paired day-block bootstrap gives the Brier difference between the best method
 and amount_logistic.
 
-Run from this folder: python x7_heavy_rain_probability.py
+amount_logistic_season / indicator_logistic_season: the same calibrations fitted separately for the monsoon
+(Jun-Sep) and the other months, because one calibration under-forecast monsoon heavy rain.
+
+Run from this folder: python x7_heavy_rain_probability.py [variant]   (default main; seed1-seed4 for other folds)
 """
 
 import sys
@@ -149,18 +152,29 @@ def run_fold(data, xy, fold):
 
     test["fold"] = fold
     test["month"] = months[test["day"]]
+    train_season = season_of(months[train["day"]])
+    test_season = season_of(test["month"].to_numpy())
     for t in THRESHOLDS_MM:
         test[f"base_{t}"] = [base[(m, t)] for m in test["month"]]
         y = (train["obs"] >= t).astype(int)
         for name, with_ind in [("amount_logistic", False), ("indicator_logistic", True)]:
             model = LogisticRegression(C=1.0, max_iter=1000).fit(design(train, t, with_ind), y)
             test[f"{name}_{t}"] = model.predict_proba(design(test, t, with_ind))[:, 1]
+            # the same calibration fitted separately per season (monsoon, other)
+            test[f"{name}_season_{t}"] = 0.0
+            for season in ["monsoon", "other"]:
+                fit_rows, apply_rows = train_season == season, test_season == season
+                model = LogisticRegression(C=1.0, max_iter=1000).fit(design(train[fit_rows], t, with_ind),
+                                                                      y[fit_rows])
+                test.loc[apply_rows, f"{name}_season_{t}"] = model.predict_proba(
+                    design(test[apply_rows], t, with_ind))[:, 1]
     ind_rows = [{"fold": fold, "threshold_mm": t, "season": s, "nugget": p[0], "range_km": p[1]}
                 for t in THRESHOLDS_MM for s, p in ind_params[t].items()]
     return test, ind_rows
 
 
-METHODS = ["nearest", "fraction", "amount_logistic", "ik", "indicator_logistic"]
+METHODS = ["nearest", "fraction", "amount_logistic", "amount_logistic_season", "ik", "indicator_logistic",
+           "indicator_logistic_season"]
 
 
 def brier(p, y):
@@ -194,8 +208,10 @@ def bootstrap_difference(table, t, method, baseline, seed=0):
 
 
 def main():
-    RESULTS.mkdir(parents=True, exist_ok=True)
-    data = load_rain_data("main")
+    variant = sys.argv[1] if len(sys.argv) > 1 else "main"
+    out = RESULTS if variant == "main" else RESULTS / variant
+    out.mkdir(parents=True, exist_ok=True)
+    data = load_rain_data(variant)
     xy = projected_km(data.lat, data.lon)
     tables, ind_rows = [], []
     for fold in range(N_FOLDS):
@@ -207,17 +223,17 @@ def main():
     table = table[~np.isnan(table["obs"])]
 
     scores = score(table)
-    scores.to_csv(RESULTS / "probability_scores.csv", index=False)
+    scores.to_csv(out / "probability_scores.csv", index=False)
     ind = pd.DataFrame(ind_rows).groupby(["threshold_mm", "season"])[["nugget", "range_km"]].mean().reset_index()
-    ind.to_csv(RESULTS / "indicator_correlograms.csv", index=False)
+    ind.to_csv(out / "indicator_correlograms.csv", index=False)
 
     boot = []
     for t in THRESHOLDS_MM:
-        for method in ["ik", "indicator_logistic"]:
+        for method in ["ik", "indicator_logistic", "amount_logistic_season"]:
             mean, low, high = bootstrap_difference(table, t, method, "amount_logistic")
             boot.append({"threshold_mm": t, "method": method, "baseline": "amount_logistic",
                          "brier_difference": mean, "ci_low": low, "ci_high": high})
-    pd.DataFrame(boot).to_csv(RESULTS / "brier_difference_intervals.csv", index=False)
+    pd.DataFrame(boot).to_csv(out / "brier_difference_intervals.csv", index=False)
 
     # reliability table for the 20 mm threshold
     rel = []
@@ -227,7 +243,7 @@ def main():
         g = pd.DataFrame({"p": p, "y": table["obs"] >= 20}).groupby(bins, observed=True)
         rel.append(g.agg(n=("p", "size"), mean_forecast=("p", "mean"), observed=("y", "mean"))
                    .reset_index().assign(method=method))
-    pd.concat(rel).astype({"bin": str}).to_csv(RESULTS / "reliability_20mm.csv", index=False)
+    pd.concat(rel).astype({"bin": str}).to_csv(out / "reliability_20mm.csv", index=False)
 
     with pd.option_context("display.width", 200, "display.float_format", "{:.3f}".format):
         print(scores.to_string(index=False))

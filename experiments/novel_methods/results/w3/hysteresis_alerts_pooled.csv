@@ -1,0 +1,7 @@
+variant,p,events,events_warned,alert_episodes,false_episodes,switches,alert_days,mean_lead_days
+flow_only,0.1,66,56,48,7,94,1314,2.4242424242424243
+flow_only,0.2,66,47,60,11,119,1008,1.803030303030303
+flow_only,0.3,66,37,54,4,107,817,1.2424242424242424
+flow_plus_rain,0.1,66,56,64,19,127,1261,2.3636363636363638
+flow_plus_rain,0.2,66,51,78,25,155,1024,1.8484848484848484
+flow_plus_rain,0.3,66,42,76,18,152,876,1.393939393939394

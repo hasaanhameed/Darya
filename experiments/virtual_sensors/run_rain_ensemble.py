@@ -28,7 +28,8 @@ def main(models):
         weights, _ = nnls(preds[other], base["obs_mm"].to_numpy()[other])
         stack[folds == fold] = preds[folds == fold] @ weights
         print(f"fold {fold} weights: " + ", ".join(f"{m}={w:.2f}" for m, w in zip(models, weights)))
-    for name, pred in [("ensemble_mean", mean), ("ensemble_stack", stack)]:
+    suffix = models[0][models[0].index("@"):] if "@" in models[0] else ""  # keep the variant, e.g. @allyears
+    for name, pred in [(f"ensemble_mean{suffix}", mean), (f"ensemble_stack{suffix}", stack)]:
         for fold in range(N_FOLDS):
             part = base[folds == fold].assign(pred_mm=np.clip(pred[folds == fold], 0, None))
             part.to_pickle(PRED_DIR / f"{name}__fold{fold}.pkl")
