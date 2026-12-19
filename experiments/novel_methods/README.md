@@ -33,6 +33,22 @@ heavy-rain probabilities for Darya's virtual gauges, a useful product. But the "
 to the plain route. X8 turns X1b into a safe default but does not raise the ceiling. X9 is a null. The main
 Round 1 conclusion stands: skill is limited by how dense the gauge network is, not by the method.
 
+## Round 3: robustness, gauge-free regions and the warning layer (X10–X13, U1, W1–W3)
+
+| ID | Question | Answer |
+|---|---|---|
+| X13 | Do the rain results survive four more random splits of the gauges (seeds 1–4, plus the original 42)? | **Yes.** `kriging_auto` beats ordinary kriging in all 5 splits (−0.022 to −0.073 mm, mean −0.051; the 95% interval excludes zero in 4). `kriging_nested` wins in all 5 (mean −0.048; significant in 3). X7 Brier skill at 20 mm stays at 0.32–0.35 (AUC 0.95), and X6 coverage moves by under 0.003. Fitting the X7 calibration per season helps by about 0.0001 Brier: real but negligible. |
+| X11 | Do the rankings change on the 97 Indus-basin gauges only? | **No.** Rank correlation 0.994 with the all-gauge leaderboard. The kriging gains are slightly larger on Indus gauges (auto vs ordinary −0.085 mm). |
+| X12 | Do rain ensembles beat the best single model? | **Yes, a little.** The mean of auto kriging, MLP and LightGBM on `allyears` reaches 5.670 mm, the best rain score so far (−0.063 mm vs the best single model, significant). Kriging gets 35–59% of the stacking weight. After fixing two bugs (a scaler divided by ~0, and a graph model with no validation days), the deep models run on `thin25`. They lose clearly to ordinary kriging there (+0.27 to +0.33 mm): with sparse gauges, simple wins. |
+| X10 | Does B1's ML gap-filling of WAPDA flow beat standard hydrology methods? | **Yes, clearly.** Median NSE: MLP 0.946 (0.942–0.948 over 5 seeds), SVR 0.943, extra trees 0.931, against donor regression 0.694 and MOVE.1 0.640 (Hirsch 1982). The standard methods only match ML where a strongly correlated neighbour exists (Jinnah, Chashma ≈ 0.93). |
+| — | Back-fill missing WAPDA days from the "last year" columns (issue #2) | **Not possible here.** The code exists on `origin/feat/wapda-backfill` (ADR-048), but the 54 raw WAPDA workbooks are not on this machine. |
+| U1 | How good are virtual rain gauges where **no gauge exists for 50–300 km**, and does ERA5 help? | **Not run yet.** Code and pre-written method are ready (`u0_fetch_era5_points.py`, then `u1_ungauged_regions.py`); no results exist. |
+| W1 | When should a forecast become an **alert**? (WAPDA flows 2022–2026, FFD Low/Medium limits) | **Use probabilities, with hysteresis.** Acting on "probability > p" beats acting on the median forecast at every lead time and cost/loss ratio. At cost/loss 0.1 and 3 days ahead, value is 0.69 vs 0.40. Switching on at p and off only below p/2 warned 85% of 66 flood events, on average 2.4 days ahead, with 15% false-alarm episodes. A single forecast above p managed 79% and 32%, and EFAS-style 2-day persistence 74% and 32%. Hysteresis also flipped on and off 40% less. |
+| W2 | Can GloFAS flag floods at sites with no sensor? | **Only as a weak "watch".** Raw GloFAS against FFD limits caught 31% of Low events. Limits taken from GloFAS's own climate (EFAS-style quantile matching, leave-one-year-out) caught 46–47%, with large gains where GloFAS runs low (Warsak 0 → 43%). No method caught any Medium-level day. |
+| W3 | Does satellite catchment rain (IMERG) improve the alerts? | **Better probabilities, jumpier alerts.** Brier skill rose from 0.72 to 0.75 at 1 day and from 0.60 to 0.64 at 2 days. Alerts at p = 0.2 caught 51 events instead of 47 of 66, but switched on and off more often (155 vs 119) and raised more false episodes (25 vs 11). |
+
+Research notes with checked references: `research/warning_layer.md` and `research/ungauged_regions.md`.
+
 ## What is new here
 - **An information ceiling for rain virtual gauges**, measured from co-located gauge pairs, and the finding that
   the existing correlogram treats a third of the daily signal as noise.
@@ -55,6 +71,14 @@ Round 1 conclusion stands: skill is limited by how dense the gauge network is, n
 | `x7_heavy_rain_probability.py` | Heavy-rain probabilities: indicator kriging vs calibrated amount; Brier, AUC, reliability |
 | `x8_adaptive_correlogram.py` | Per-month choice of single or nested correlogram by leave-one-out RMSE (`kriging_auto`) |
 | `x9_coordinate_audit.py` | Locates each gauge from its rain correlations; split-half and recovery checks |
+| `x10_b1_standard_gapfill.py` | B1 flow gap-fill vs MOVE.1 and donor regression, over 5 seeds |
+| `x11_indus_rescore.py` | Rain leaderboard re-scored on Indus-basin gauges only |
+| `x13_seed_robustness.py` | Kriging, X6 and X7 results across 5 random station splits |
+| `u0_fetch_era5_points.py` | Downloads ERA5 daily rain at the 120 PMD points (Open-Meteo archive) |
+| `u1_ungauged_regions.py` | Exclusion-buffer test: kriging, ERA5, scaled ERA5, merged, climatology |
+| `w1_alert_rules.py` | Forecast-to-alert rules and economic value on WAPDA flows |
+| `w2_glofas_thresholds.py` | GloFAS alerts with raw vs model-climate flood limits |
+| `w3_rain_informed_alerts.py` | W1 forecaster with IMERG catchment rain added |
 | `make_figures.py` | Figures in `results/figures/` |
 
 ## Running
@@ -63,8 +87,10 @@ They read the caches of `../virtual_sensors/` (`C:/Darya/data/derived/virtual_se
 per-scene tables are derived data and go to `C:/Darya/data/derived/`, never into git.
 
 ## Limits
-- Rain: PMD 1981–2015 only, station coordinates approximate (±0.05°), one fold seed (42). Test years 2010–2015.
+- Rain: PMD 1981–2015 only, station coordinates approximate (±0.05°). Five fold seeds for kriging, X6 and X7 (X13); one (42) for the rest. Test years 2010–2015.
 - X2/X5 placement is judged by the kriging variance of one correlogram model. Held-out gauges sit where PMD
   already has gauges, so the empirical test cannot reward coverage of empty areas.
 - X3: about 100 full-coverage scenes per reach, 2022–2026, 7 gauged reaches; only 2 are wide braided reaches.
 - X6: heavy-rain coverage (48%) is still well below nominal.
+- W1–W3: only 4 monsoons of WAPDA flow (66 Low-level events, 24 Medium) at 5 sites; no Very High or Exceptional
+  days. The forecaster is deliberately simple and fitted leave-one-year-out; the build should use N6's.
