@@ -20,6 +20,7 @@ original and the experiment report it came from.
 | `mid_defence_talking_points_v3.md` | Darya mid defence talking points experiments and QA v3.docx | Talking points and expected questions on the experiments |
 | `talking_points.md` | Darya_Talking_Points.docx | Earlier talking points |
 | `mid_defence_presentation_final.md` | Darya_mid_defence_presentation_FINAL_FINAL.pptx | Slide text and notes of the final mid-defence deck |
+| `virtual_sensors_interim_2026-12-14.md` | virtual_sensors_REPORT.md (uncommitted, in a worktree) | Interim virtual-sensor results while flow B3 was still running; the final ones are in `experiments/virtual_sensors/README.md` |
 
 Left out on purpose: older drafts of the deck, SRS and SDS (the newest of each is here), the slide 5–6 script, and
 the NDMA meeting minutes, which name outside officials and this repository is public.
